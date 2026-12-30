@@ -95,7 +95,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
             </div>
           )}
 
-          <h3 className="text-base sm:text-lg font-bold font-serif-lumen text-theme-text group-hover:text-theme-accent transition-colors leading-snug">
+          <h3 className="text-base sm:text-lg font-bold font-editorial text-theme-text group-hover:text-theme-accent transition-colors leading-snug">
             {title}
           </h3>
 

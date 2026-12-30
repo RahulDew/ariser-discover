@@ -16,7 +16,7 @@ export const Brand: React.FC<BrandProps> = ({ className = "", size = "md" }) => 
   return (
     <div
       aria-label="Ariser Discover"
-      className={`inline-flex items-center font-serif-lumen font-normal tracking-tight italic select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center font-editorial font-normal tracking-tight italic select-none ${sizeClasses[size]} ${className}`}
     >
       <span className="inline-flex" aria-hidden="true">
         <span className="text-theme-text">Ariser Discov</span>

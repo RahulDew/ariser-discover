@@ -60,7 +60,7 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
             rel="noopener noreferrer"
             className="block mb-2 group"
           >
-            <h3 className="text-lg md:text-xl font-bold font-serif-lumen text-theme-accent group-hover:underline leading-snug transition-colors">
+            <h3 className="text-lg md:text-xl font-bold font-editorial text-theme-accent group-hover:underline leading-snug transition-colors">
               {item.title}
             </h3>
           </a>

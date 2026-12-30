@@ -1,103 +1,55 @@
-# Ariser Discover 🌅
+# Ariser Discover
 
-Discover the web, softly. A sleek, modern, and highly-animated search client designed to deliver organic search results and clean webpage reader views in under a second.
+Discover the web, softly. An editorial-first search and Deep Reader web client powered by React, TypeScript, TanStack Router/Query, Zustand, Framer Motion, and GSAP.
 
-🚀 **Live Demo:** [https://ariser-discover.web.app](https://ariser-discover.web.app)
+Live Demo: [https://ariser-discover.web.app](https://ariser-discover.web.app)
 
----
+## Features
 
-## 📸 Screenshots
-*Below are visual previews of Ariser Discover in action. (Add your custom screenshot URLs here)*
+### Multi-Mode Search
+Powered by [Serper.dev](https://serper.dev) APIs with keyboard navigation (`/` to focus floating dock, same-tab navigation) and localized filters (`hl`, `gl`, `tbs`, batch queries):
+- **All (Web)**: Highlights, Knowledge Graph quick facts, People Also Ask, Top Stories, Related Searches, and 1-click **Deep Read** triggers.
+- **Images**: Responsive Bento gallery with ScrollTrigger depth parallax and GSAP Flip lightbox viewer.
+- **Videos**: High-resolution thumbnail cascading with hover previews and inline viewer modal (`react-player`).
+- **News & Shopping**: Edge-to-edge media cards with hover-hidden bottom overlays.
+- **Maps & Places**: Local place cards with rating badges, hours, and Google/Apple Maps directions links.
+- **Scholar**: 2-column academic paper grid with citation metrics and 1-click **Deep Read**.
 
-### Home Page
-<img width="1492" height="920" alt="Screenshot 2026-06-06 at 11 16 34 PM" src="https://github.com/user-attachments/assets/97efc1bb-39bd-4ee0-b3e8-d015e8c27e74" />
+### Deep Reader Scraper
+Converts any pasted URL — or 1 click from Web/Scholar results — via Serper `/webpage` (`includeMarkdown: true`) into a distraction-free workspace:
+- **Reader View**: Formatted GFM Markdown (`react-markdown` + `remark-gfm`) with synced sticky Table of Contents outline, key article takeaways, word count, read-time estimate, and Copy Markdown / Export JSON actions.
+- **Facts & Schema**: Parsed Schema.org `jsonld` entities (`Article`, `Movie`, ratings, creators, reviews) alongside HTML/Open Graph metadata.
+- **Links & Media**: Filterable internal/external link explorer with 1-click chain reading and extracted media thumbnails.
 
-<img width="1485" height="924" alt="Screenshot 2026-06-06 at 11 16 58 PM" src="https://github.com/user-attachments/assets/2ddc437a-a86a-4663-a5e4-5317949d370c" />
+### Guided Onboarding & Dynamic Theme Engine
+- **`/get-started` Tour**: Three-step GSAP walkthrough featuring an interactive search workspace blueprint, embedded walkthrough video, and live palette selector persisted in `localStorage`.
+- **8 Adaptive Light & Dark Themes**: *Apricot*, *Marina*, *Bloom*, *Honey*, *Violet*, *Plum*, *Sage*, and *Rosewood*, switching cleanly with CSS RGB tokens and View Transitions across the top switcher and `/customize` studio.
 
-<img width="1490" height="924" alt="Screenshot 2026-06-06 at 11 18 55 PM" src="https://github.com/user-attachments/assets/039cce40-e9ac-4c16-b7e4-f6ab14e9e983" />
+## Tech Stack
+- **Core**: Vite, React 18, TypeScript, Tailwind CSS
+- **Routing & Data**: TanStack Router, TanStack Query, Zustand
+- **Motion & Markdown**: GSAP (`Flip`, `ScrollTrigger`), Framer Motion, `react-markdown`, `remark-gfm`, `react-player`
+- **PWA & SEO**: `vite-plugin-pwa`, dynamic titles, JSON-LD SearchAction, Open Graph metadata, and `sitemap.xml`
 
-<img width="1486" height="922" alt="Screenshot 2026-06-06 at 11 19 22 PM" src="https://github.com/user-attachments/assets/ddb60c31-3fab-4c26-80f0-0a441fb9a014" />
+## Local Development
 
----
-
-## ✨ Features
-
-### 🔍 Comprehensive Search Tabs
-Powered by **Serper.dev** Google Search API, Ariser Discover aggregates and filters real-time searches across:
-* **All (Web)**: Fast organic results with direct snippets and site links.
-* **Images**: Visual grid results with lazy loading.
-* **Videos**: Direct play links and metadata.
-* **News**: Chronological news coverage.
-* **Shopping**: Product comparison boxes.
-* **Scholar**: Scientific and academic papers.
-
-### 🌐 Deep Reader Scraper
-A built-in DOM scraper that queries Serper's `/webpage` endpoint. It extracts clean, structured body text, page titles, and clean descriptions from any URL directly in the app—bypassing heavy ads, trackers, and page clutter.
-
-### 🎨 Dynamic Theme Engine
-Configure the search engine to match your aesthetic:
-* **Themes**: Switch between *Apricot Sunrise*, *Kyoto Moss*, *Midnight Void*, and *Slate Dusk*.
-* **Light/Dark Toggle**: Fully synchronized CSS custom properties (`:root` tokens) managed globally.
-* Persistent selection saved automatically to browser storage.
-
-### ⚡ Blazing-Fast Stack
-* **Vite + React + TypeScript**: Standard fast bundling.
-* **TanStack Router**: Type-safe client-side routing with hover preloading (`intent`).
-* **TanStack Query**: Automatic query caching, synchronization, and background refetching.
-* **Zustand**: Fast, boilerplate-free global state store.
-* **Framer Motion**: Smooth entry layouts, spring-based animations, and responsive fluid spotlights.
-
-### 📱 Progressive Web App (PWA)
-* Fully offline-capable service workers (Vite PWA plugin).
-* Add to Home Screen support for iOS & Android devices.
-* Customizable standalone web app manifest.
-
-### 📈 Built-in SEO Optimization
-* **Dynamic Titles**: Page titles dynamically update based on query parameters (e.g. `[Query] - Ariser Discover`).
-* **Structured Data**: Injected JSON-LD Schema markup so search engines recognize the Sitelinks Searchbox.
-* **Open Graph (OG) Cards**: Clean card descriptions and branded image links for previews on WhatsApp, Discord, Slack, and Twitter/X.
-* **Sitemap & robots.txt**: Active sitemap listing static routes for search crawlers.
-
----
-
-## 🛠️ Local Development
-
-### 1. Clone & Install Dependencies
 ```bash
-git clone https://github.com/RahulDew/ariser-search.git
-cd ariser-search
+git clone https://github.com/RahulDew/ariser-discover.git
+cd ariser-discover
 npm install
 ```
 
-### 2. Configure Environment Variables
-Create a `.env` file in the root directory and add your Serper API Key:
+Add your Serper API key to `.env`:
+
 ```env
-# Get a free key with 2,500 queries at https://serper.dev
 VITE_SERPER_KEY=your_serper_api_key_here
 ```
 
-### 3. Run the Development Server
+Run tests, typecheck, dev server, or production build:
+
 ```bash
-npm run dev
-```
-
-### 4. Build for Production
-```bash
-npm run build
-```
-
----
-
-## ☁️ Deployment
-
-Ariser Discover is configured for **Firebase Hosting**.
-
-To deploy changes live:
-```bash
-# Initialize (already completed)
-firebase init
-
-# Build & Deploy
-npm run build
-firebase deploy
+npm run dev        # Start local Vite dev server
+npm run typecheck  # Verify TypeScript types
+npm test           # Run Vitest unit & component tests
+npm run build      # Generate code-split production build + PWA assets
 ```

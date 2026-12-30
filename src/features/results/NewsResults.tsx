@@ -61,7 +61,7 @@ const NewsCard: React.FC<{ item: NewsResult; variants: any }> = ({ item, variant
             <span className="opacity-50">&bull;</span>
             <span className="font-semibold flex-shrink-0">{item.date}</span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold font-serif-lumen text-white leading-snug line-clamp-2 drop-shadow-xs">
+          <h3 className="text-base sm:text-lg font-bold font-editorial text-white leading-snug line-clamp-2 drop-shadow-xs">
             {item.title}
           </h3>
           {item.snippet && (
@@ -90,7 +90,7 @@ const NewsCard: React.FC<{ item: NewsResult; variants: any }> = ({ item, variant
           <span className="text-theme-text opacity-35 select-none">&bull;</span>
           <span className="text-theme-muted font-semibold flex-shrink-0">{item.date}</span>
         </div>
-        <h3 className="text-base sm:text-lg font-bold font-serif-lumen text-theme-text group-hover:text-theme-accent transition-colors duration-200 leading-snug line-clamp-2">
+        <h3 className="text-base sm:text-lg font-bold font-editorial text-theme-text group-hover:text-theme-accent transition-colors duration-200 leading-snug line-clamp-2">
           {item.title}
         </h3>
         {item.snippet && (

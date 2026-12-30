@@ -182,7 +182,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                     {factsCard.type}
                   </span>
                 )}
-                <h3 className="font-serif-lumen italic text-white text-xl drop-shadow-md font-bold leading-tight">
+                <h3 className="font-editorial italic text-white text-xl drop-shadow-md font-bold leading-tight">
                   {factsCard.title}
                 </h3>
               </div>
@@ -190,11 +190,11 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
           ) : (
             <div className="px-5 py-4 border-b border-theme-border/30 bg-gradient-to-br from-theme-accent/10 via-theme-card/55 to-transparent space-y-2.5">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-9 h-9 rounded-xl bg-theme-accent/15 border border-theme-accent/25 text-theme-accent flex items-center justify-center flex-shrink-0 font-serif-lumen font-bold text-base select-none">
+                <span className="w-9 h-9 rounded-xl bg-theme-accent/15 border border-theme-accent/25 text-theme-accent flex items-center justify-center flex-shrink-0 font-editorial font-bold text-base select-none">
                   {factsCard.title.charAt(0).toUpperCase() || <FaBookOpen className="text-sm" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-lg font-bold font-serif-lumen text-theme-text leading-snug break-words">
+                  <h3 className="text-lg font-bold font-editorial text-theme-text leading-snug break-words">
                     {factsCard.title}
                   </h3>
                   {factsCard.website && (
@@ -279,7 +279,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
             <h4 className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent mb-2.5 flex items-center gap-1.5 select-none leading-none">
               <span>💡</span> Direct Answer
             </h4>
-            <h3 className="text-xl md:text-2xl font-bold font-serif-lumen text-theme-text mb-2.5">
+            <h3 className="text-xl md:text-2xl font-bold font-editorial text-theme-text mb-2.5">
               {data.answerBox.answer || data.answerBox.title}
             </h3>
             {data.answerBox.snippet && (
@@ -320,7 +320,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
             </h4>
             <div className="space-y-2 mb-4">
               {highlights.first && (
-                <p className="text-sm md:text-base text-theme-text/90 leading-relaxed font-serif-lumen italic">
+                <p className="text-sm md:text-base text-theme-text/90 leading-relaxed font-editorial italic">
                   {highlights.first}
                 </p>
               )}
@@ -384,7 +384,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                           <span className="truncate">{story.source}</span>
                           <span className="flex-shrink-0">&bull; {story.date}</span>
                         </div>
-                        <h5 className="text-xs font-bold font-serif-lumen text-white leading-tight line-clamp-2">
+                        <h5 className="text-xs font-bold font-editorial text-white leading-tight line-clamp-2">
                           {story.title}
                         </h5>
                       </div>
@@ -395,7 +395,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                         <span>{story.source}</span>
                         <span>&bull; {story.date}</span>
                       </div>
-                      <h5 className="text-xs font-bold font-serif-lumen text-theme-text group-hover:text-theme-accent transition-colors leading-tight line-clamp-3">
+                      <h5 className="text-xs font-bold font-editorial text-theme-text group-hover:text-theme-accent transition-colors leading-tight line-clamp-3">
                         {story.title}
                       </h5>
                     </div>
@@ -461,7 +461,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
 
                 {/* Title */}
                 <a href={safeLink} rel="noopener noreferrer" className="block mb-1.5">
-                  <h3 className="text-xl font-bold font-serif-lumen text-theme-accent hover:underline leading-tight transition-colors duration-150">
+                  <h3 className="text-xl font-bold font-editorial text-theme-accent hover:underline leading-tight transition-colors duration-150">
                     {item.title}
                   </h3>
                 </a>

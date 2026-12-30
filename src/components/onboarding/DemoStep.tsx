@@ -49,7 +49,7 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
       <div className="text-center max-w-xl mx-auto space-y-2">
         <h1
           data-gsap="demo-header"
-          className="text-2xl sm:text-4xl font-bold font-serif-lumen text-theme-text leading-tight"
+          className="text-2xl sm:text-4xl font-bold font-editorial text-theme-text leading-tight"
         >
           How a query unfolds in <span className="italic text-theme-accent">real time.</span>
         </h1>

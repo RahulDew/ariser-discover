@@ -124,8 +124,8 @@ function HelpComponent() {
           className="space-y-10"
         >
           <motion.div variants={itemVariants} className="text-center space-y-4">
-            <h1 className="text-3xl md:text-5xl font-bold font-serif-lumen text-theme-text leading-tight">
-              Using <span className="font-serif-lumen italic text-theme-accent">Ariser Discover</span>
+            <h1 className="text-3xl md:text-5xl font-bold font-editorial text-theme-text leading-tight">
+              Using <span className="font-editorial italic text-theme-accent">Ariser Discover</span>
             </h1>
             <p className="text-sm md:text-base text-theme-text/75 max-w-lg mx-auto font-medium leading-relaxed">
               An editorial search workspace for the open web — built for fast scanning, rich visual galleries, and deep article extraction.
@@ -135,7 +135,7 @@ function HelpComponent() {
           <hr className="border-theme-border/30" />
 
           <motion.div variants={itemVariants} className="space-y-6">
-            <h2 className="text-lg md:text-xl font-bold font-serif-lumen text-theme-accent flex items-center gap-2 select-none">
+            <h2 className="text-lg md:text-xl font-bold font-editorial text-theme-accent flex items-center gap-2 select-none">
               <FaBook className="text-xs" />
               <span>How To Use The App</span>
             </h2>
@@ -158,7 +158,7 @@ function HelpComponent() {
           <hr className="border-theme-border/30" />
 
           <motion.div variants={itemVariants} className="space-y-6">
-            <h2 className="text-lg md:text-xl font-bold font-serif-lumen text-theme-accent flex items-center gap-2 select-none">
+            <h2 className="text-lg md:text-xl font-bold font-editorial text-theme-accent flex items-center gap-2 select-none">
               <FaTerminal className="text-xs" />
               <span>API Details & Integration Specifications</span>
             </h2>
@@ -183,10 +183,10 @@ function HelpComponent() {
             <div className="p-6 border border-theme-border/35 bg-theme-card/20 rounded-3xl space-y-4 shadow-3xs">
               <h3 className="text-base font-bold text-theme-accent flex items-center gap-1.5 leading-none">
                 <FaCheckCircle className="text-xs" />
-                <span>Zero Latency Privacy Engine</span>
+                <span>Direct &amp; Local Privacy</span>
               </h3>
               <p className="text-xs md:text-sm text-theme-text/65 leading-relaxed font-medium">
-                To maximize your security, Ariser proxies all requests directly through high-performance edge layers. No personally identifiable details are passed to downstream providers or third parties.
+                Searches and Deep Reader scrapes request Serper directly using your configured API key while keeping your themes, preferences, and recent search history strictly in local browser storage with zero third-party ad trackers.
               </p>
             </div>
             

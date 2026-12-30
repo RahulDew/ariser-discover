@@ -157,7 +157,7 @@ export const QuotaExceeded: React.FC<QuotaExceededProps> = ({ onBack, isScraper 
         </svg>
       </div>
 
-      <h3 className="text-2xl md:text-3xl font-extrabold font-serif-lumen text-theme-accent mb-3.5">
+      <h3 className="text-2xl md:text-3xl font-extrabold font-editorial text-theme-accent mb-3.5">
         {isScraper ? "Deep Reader is Resting" : "Ariser is Softly Resting"}
       </h3>
 

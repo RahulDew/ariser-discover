@@ -67,7 +67,7 @@ function CustomizeComponent() {
             <FaArrowLeft className="text-sm" />
           </button>
           <Link to="/">
-            <div className="font-serif-lumen text-lg font-normal tracking-tight italic select-none">
+            <div className="font-editorial text-lg font-normal tracking-tight italic select-none">
               Ariser <span className="text-theme-accent">Customize</span>
             </div>
           </Link>
@@ -89,8 +89,8 @@ function CustomizeComponent() {
           className="space-y-8"
         >
           <motion.div variants={itemVariants} className="text-center space-y-3">
-            <h1 className="text-3xl md:text-5xl font-bold font-serif-lumen text-theme-text leading-tight">
-              Personalize <span className="font-serif-lumen italic text-theme-accent">Your Experience</span>
+            <h1 className="text-3xl md:text-5xl font-bold font-editorial text-theme-text leading-tight">
+              Personalize <span className="font-editorial italic text-theme-accent">Your Experience</span>
             </h1>
             <p className="text-sm md:text-base text-theme-text/70 max-w-lg mx-auto font-medium">
               Choose from curated color palettes and typographic pairings synced immediately across your session.
@@ -144,7 +144,7 @@ function CustomizeComponent() {
           <motion.div variants={itemVariants} className="border border-theme-border/35 bg-theme-card/50 rounded-3xl p-5 md:p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
               <div className="flex items-center gap-2.5">
-                <span className="font-serif-lumen italic text-lg text-theme-text">
+                <span className="font-editorial italic text-lg text-theme-text">
                   Ariser Discov<span className="text-theme-accent">e</span>r
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-theme-accent/15 border border-theme-accent/25 text-theme-accent text-[10px] font-extrabold uppercase tracking-wider">
@@ -165,7 +165,7 @@ function CustomizeComponent() {
                 <span className="px-3 py-1 rounded-full bg-theme-card text-theme-muted text-[11px] font-semibold">Images</span>
                 <span className="px-3 py-1 rounded-full bg-theme-card text-theme-muted text-[11px] font-semibold">Maps</span>
               </div>
-              <p className="font-serif-lumen text-base md:text-lg font-bold text-theme-accent">
+              <p className="font-editorial text-base md:text-lg font-bold text-theme-accent">
                 Discover the web, softly.
               </p>
               <p className="text-xs text-theme-muted leading-relaxed">

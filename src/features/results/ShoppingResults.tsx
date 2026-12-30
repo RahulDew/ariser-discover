@@ -79,7 +79,7 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
             </span>
           )}
         </div>
-        <h4 className="text-sm font-bold text-white leading-snug font-serif-lumen line-clamp-2 drop-shadow-xs">
+        <h4 className="text-sm font-bold text-white leading-snug font-editorial line-clamp-2 drop-shadow-xs">
           {item.title}
         </h4>
         {perkLabel && (
@@ -88,7 +88,7 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
           </span>
         )}
         <div className="flex items-center justify-between gap-2 pt-1">
-          <span className="text-base font-extrabold text-white font-serif-lumen italic">
+          <span className="text-base font-extrabold text-white font-editorial italic">
             {item.price}
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-theme-accent text-white rounded-full text-[11px] font-bold shadow-sm">
