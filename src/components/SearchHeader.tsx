@@ -140,7 +140,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             )}
           </AnimatePresence>
 
-          <div className="relative flex items-center gap-2 sm:gap-2.5 w-full py-2.5 sm:py-3 pl-4 sm:pl-6 pr-2 sm:pr-2.5 rounded-full bg-theme-input/95 backdrop-blur-2xl ring-1 ring-inset ring-theme-border/75 shadow-[0_16px_45px_-8px_rgba(0,0,0,0.45),0_0_0_1px_rgba(var(--rgb-accent),0.22)] hover:ring-theme-accent/60 focus-within:ring-2 focus-within:ring-theme-accent/80 transition-all duration-200 min-w-0">
+          <div className="relative flex items-center gap-2 sm:gap-2.5 w-full py-2.5 sm:py-3 pl-4 sm:pl-6 pr-2 sm:pr-2.5 rounded-full bg-theme-input/95 backdrop-blur-2xl border-[1.5px] border-theme-text/25 ring-1 ring-theme-accent/35 shadow-[0_18px_46px_-8px_rgba(0,0,0,0.45)] hover:border-theme-accent/70 focus-within:border-theme-accent focus-within:ring-2 focus-within:ring-theme-accent/40 transition-all duration-200 min-w-0">
             <span className="text-theme-accent flex-shrink-0 inline-flex" aria-hidden="true">
               {scrapeMode ? <FaGlobe className="text-sm sm:text-base" /> : <FaSearch className="text-sm sm:text-base" />}
             </span>
