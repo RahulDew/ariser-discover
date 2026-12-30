@@ -460,12 +460,20 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
       tabIndex={-1}
       className="fixed inset-0 z-50 flex flex-col justify-between p-3 sm:p-6 outline-none select-none"
     >
-      {/* Backdrop */}
+      {/* Backdrop with subtle theme-accent spotlight */}
       <div
         ref={backdropRef}
         onClick={requestClose}
-        className="absolute inset-0 bg-black/90 backdrop-blur-xl"
-      />
+        className="absolute inset-0 bg-neutral-950/95 backdrop-blur-xl"
+      >
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 42%, rgb(var(--rgb-accent) / 0.14), transparent 62%)",
+          }}
+        />
+      </div>
 
       {/* Top toolbar */}
       <div className="relative z-20 flex items-center justify-between gap-3 max-w-6xl w-full mx-auto">
@@ -591,7 +599,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
       </div>
 
       {/* Bottom metadata & mobile arrows */}
-      <div className="relative z-20 max-w-3xl w-full mx-auto flex flex-col gap-2.5 bg-white/10 border border-white/20 backdrop-blur-md rounded-2xl px-4 py-3 text-white">
+      <div className="relative z-20 max-w-3xl w-full mx-auto flex flex-col gap-2.5 bg-neutral-900/90 border border-white/15 backdrop-blur-md rounded-2xl px-4 py-3 text-white shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
             <h2 className="text-xs sm:text-sm font-bold text-white/95 line-clamp-2 leading-snug">

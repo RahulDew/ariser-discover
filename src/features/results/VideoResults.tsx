@@ -37,14 +37,14 @@ const VideoFallback: React.FC<{ title: string; source: string }> = ({
   title,
   source,
 }) => (
-  <div className="w-full h-full flex flex-col items-center justify-center bg-theme-card/60 gap-2.5 px-3">
-    <div className="w-10 h-10 rounded-full bg-theme-accent/15 flex items-center justify-center">
-      <FaVideo className="text-theme-accent/60 text-base" />
+  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-theme-card to-theme-bg gap-2.5 px-4">
+    <div className="w-11 h-11 rounded-2xl bg-theme-accent/15 border border-theme-accent/25 flex items-center justify-center">
+      <FaVideo className="text-theme-accent text-base" />
     </div>
-    <p className="text-[10px] text-theme-text/45 font-semibold text-center line-clamp-2 leading-snug">
+    <p className="text-xs text-theme-text/75 font-semibold text-center line-clamp-2 leading-snug max-w-[85%]">
       {title}
     </p>
-    <span className="text-[9px] text-theme-text/30 uppercase tracking-wider font-bold">
+    <span className="text-[9px] text-theme-muted uppercase tracking-widest font-extrabold">
       {source}
     </span>
   </div>
@@ -148,7 +148,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
       variants={variants}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      className={`group flex flex-col min-w-0 rounded-2xl overflow-hidden border border-theme-border bg-theme-card/45 backdrop-blur-sm shadow-xs hover:shadow-md hover:border-theme-accent/35 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
+      className={`group flex flex-col min-w-0 rounded-2xl overflow-hidden border border-theme-border bg-theme-card/65 backdrop-blur-sm shadow-xs hover:shadow-lg hover:border-theme-accent/50 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
     >
       <button
         ref={(el) => registerTriggerEl(index, el)}

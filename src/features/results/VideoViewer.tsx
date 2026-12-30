@@ -240,7 +240,15 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
 
   return createPortal(
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={activeVideo.title || "Video viewer"} tabIndex={-1} className="fixed inset-0 z-50 flex flex-col justify-between p-3 sm:p-6 outline-none select-none">
-      <div ref={backdropRef} onClick={requestClose} className="absolute inset-0 bg-black/90 backdrop-blur-xl" />
+      <div ref={backdropRef} onClick={requestClose} className="absolute inset-0 bg-neutral-950/95 backdrop-blur-xl">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 42%, rgb(var(--rgb-accent) / 0.14), transparent 62%)",
+          }}
+        />
+      </div>
 
       <div className="relative z-20 flex items-center justify-between gap-3 max-w-6xl w-full mx-auto">
         <div className="flex items-center gap-2 min-w-0">
@@ -314,7 +322,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
         <button type="button" onClick={() => navigateBy(1)} disabled={!canNext} aria-label="Next video" className="hidden sm:flex absolute right-2 z-30 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white items-center justify-center disabled:opacity-25"><NextIcon className="text-sm" /></button>
       </div>
 
-      <div className="relative z-20 max-w-3xl w-full mx-auto bg-white/10 border border-white/20 backdrop-blur-md rounded-2xl px-4 py-3 text-white flex items-center justify-between gap-3">
+      <div className="relative z-20 max-w-3xl w-full mx-auto bg-neutral-900/90 border border-white/15 backdrop-blur-md rounded-2xl px-4 py-3 text-white shadow-2xl flex items-center justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
           <h2 className="text-xs sm:text-sm font-bold text-white line-clamp-1">{activeVideo.title}</h2>
           <p className="text-[11px] text-white/70 truncate">{activeVideo.channel ? `${activeVideo.channel} · ${activeVideo.source}` : activeVideo.source}{activeVideo.date && ` · ${activeVideo.date}`}</p>
