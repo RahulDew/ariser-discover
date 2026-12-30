@@ -499,36 +499,43 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                   </div>
                 )}
 
-                {/* Real metadata pills only */}
-                {(i === 0 || item.date || ratingValid || item.priceRange) && (
-                  <div className="flex flex-wrap items-center gap-2 select-none">
-                    {i === 0 && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-full text-3xs font-extrabold uppercase tracking-wide">
-                        <FaRegStar className="text-[10px]" /> Top Result
-                      </span>
-                    )}
-                    {ratingValid && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-theme-card/70 border border-theme-border/35 text-theme-text rounded-full text-3xs font-bold">
-                        <FaStar className="text-amber-500 text-[9px]" />
-                        <span>{item.rating}</span>
-                        {item.ratingCount ? (
-                          <span className="text-theme-muted">({item.ratingCount.toLocaleString()})</span>
-                        ) : null}
-                      </span>
-                    )}
-                    {item.priceRange && (
-                      <span className="inline-flex items-center px-2.5 py-1 bg-theme-text/5 text-theme-text/70 rounded-full text-3xs font-bold">
-                        {item.priceRange}
-                      </span>
-                    )}
-                    {item.date && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-theme-text/5 text-theme-muted rounded-full text-3xs font-bold">
-                        <FaRegClock className="text-[10px]" />
-                        {item.date}
-                      </span>
-                    )}
-                  </div>
-                )}
+                {/* Real metadata pills + 1-click Deep Read action */}
+                <div className="flex flex-wrap items-center gap-2 select-none">
+                  {i === 0 && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-full text-3xs font-extrabold uppercase tracking-wide">
+                      <FaRegStar className="text-[10px]" /> Top Result
+                    </span>
+                  )}
+                  {ratingValid && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-theme-card/70 border border-theme-border/35 text-theme-text rounded-full text-3xs font-bold">
+                      <FaStar className="text-amber-500 text-[9px]" />
+                      <span>{item.rating}</span>
+                      {item.ratingCount ? (
+                        <span className="text-theme-muted">({item.ratingCount.toLocaleString()})</span>
+                      ) : null}
+                    </span>
+                  )}
+                  {item.priceRange && (
+                    <span className="inline-flex items-center px-2.5 py-1 bg-theme-text/5 text-theme-text/70 rounded-full text-3xs font-bold">
+                      {item.priceRange}
+                    </span>
+                  )}
+                  {item.date && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-theme-text/5 text-theme-muted rounded-full text-3xs font-bold">
+                      <FaRegClock className="text-[10px]" />
+                      {item.date}
+                    </span>
+                  )}
+                  <Link
+                    to="/search"
+                    search={{ q: item.link, type: "search", scrape: true }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-theme-border/35 bg-theme-card/55 hover:border-theme-accent/60 hover:bg-theme-accent/10 text-3xs font-bold text-theme-text/80 hover:text-theme-accent transition"
+                    title="Extract clean article & structured data with Deep Reader"
+                  >
+                    <FaBookOpen className="text-[9px] text-theme-accent" />
+                    <span>Deep Read</span>
+                  </Link>
+                </div>
               </div>
             );
           })}

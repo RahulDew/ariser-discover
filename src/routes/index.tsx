@@ -86,13 +86,22 @@ function HomeComponent() {
     });
   };
 
-  const suggestionChips = [
-    "kyoto in spring",
-    "matcha latte",
-    "sourdough starter",
-    "cabin in catskills",
-    "film photography",
+  const searchChips = [
+    { label: "kyoto in spring", value: "kyoto in spring" },
+    { label: "matcha latte", value: "matcha latte" },
+    { label: "sourdough starter", value: "sourdough starter" },
+    { label: "cabin in catskills", value: "cabin in catskills" },
+    { label: "film photography", value: "film photography" },
   ];
+
+  const scrapeChips = [
+    { label: "wikipedia · Thor", value: "https://en.wikipedia.org/wiki/Thor_(2011_film)" },
+    { label: "imdb · Thor (2011)", value: "https://www.imdb.com/title/tt0800369/" },
+    { label: "react · v19 Release", value: "https://react.dev/blog/2024/12/05/react-19" },
+    { label: "nasa · James Webb", value: "https://science.nasa.gov/mission/webb/" },
+  ];
+
+  const suggestionChips = scrapeMode ? scrapeChips : searchChips;
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -299,7 +308,7 @@ function HomeComponent() {
 
           <p className="text-[10px] md:text-xs text-theme-text/50 font-medium h-4 transition-all duration-300">
             {scrapeMode 
-              ? "Deep Web Scraper — Fetch, extract clean text & metadata." 
+              ? "Deep Reader — Extract clean Markdown, Schema facts, outline & links." 
               : "Search the web — All, Images, Videos & More."}
           </p>
         </motion.div>
@@ -315,10 +324,10 @@ function HomeComponent() {
             {suggestionChips.map((chip, index) => (
               <button
                 key={index}
-                onClick={() => executeSearch(chip)}
+                onClick={() => executeSearch(chip.value)}
                 className="px-3 py-1 md:px-4 md:py-1.5 bg-theme-card/40 hover:bg-theme-accent/15 border border-theme-border/40 hover:border-theme-accent/55 text-theme-text hover:text-theme-accent rounded-full text-[10px] md:text-xs font-semibold shadow-2xs transition-all duration-150 hover:scale-102 active:scale-98"
               >
-                {chip}
+                {chip.label}
               </button>
             ))}
           </div>
