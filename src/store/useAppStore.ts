@@ -398,10 +398,13 @@ export interface AppState {
   themeId: string;
   mode: "light" | "dark";
   searchHistory: string[];
+  hasCompletedOnboarding: boolean;
   themeCustomizeOpen: boolean;
   setThemeCustomizeOpen: (val: boolean) => void;
   setTheme: (themeId: string) => void;
   toggleMode: () => void;
+  completeOnboarding: () => void;
+  resetOnboarding: () => void;
   addToHistory: (query: string) => void;
   clearHistory: () => void;
   removeFromHistory: (query: string) => void;
@@ -413,8 +416,11 @@ export const useAppStore = create<AppState>()(
       themeId: "apricot",
       mode: "light",
       searchHistory: [],
+      hasCompletedOnboarding: false,
       themeCustomizeOpen: false,
       setThemeCustomizeOpen: (val) => set({ themeCustomizeOpen: val }),
+      completeOnboarding: () => set({ hasCompletedOnboarding: true }),
+      resetOnboarding: () => set({ hasCompletedOnboarding: false }),
 
       setTheme: (themeId) => {
         const mode = get().mode;
@@ -461,6 +467,7 @@ export const useAppStore = create<AppState>()(
         themeId: state.themeId,
         mode: state.mode,
         searchHistory: state.searchHistory,
+        hasCompletedOnboarding: state.hasCompletedOnboarding,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
