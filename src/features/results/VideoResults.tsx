@@ -254,7 +254,6 @@ const VideoCard: React.FC<VideoCardProps> = ({
 
         <a
           href={vid.link}
-          target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open ${vid.title} on ${vid.source}`}
           onClick={(e) => e.stopPropagation()}

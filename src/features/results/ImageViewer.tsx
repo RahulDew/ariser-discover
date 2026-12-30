@@ -491,7 +491,6 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
         <div className="flex items-center gap-2 flex-shrink-0">
           <a
             href={activeImage.link}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-lg transition"
           >
@@ -558,7 +557,6 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
                 </div>
                 <a
                   href={activeImage.link}
-                  target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold transition"
                 >

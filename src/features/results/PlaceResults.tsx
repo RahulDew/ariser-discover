@@ -151,7 +151,6 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
       <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-theme-border/35">
         <a
           href={googleDirectionsUrl}
-          target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-sm hover:-translate-y-0.5 transition-all duration-150"
         >
@@ -161,7 +160,6 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
 
         <a
           href={appleMapsUrl}
-          target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border/40 bg-theme-bg/70 hover:border-theme-accent/60 text-theme-text hover:text-theme-accent text-xs font-bold transition"
         >
@@ -172,7 +170,6 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
         {validWebsite && (
           <a
             href={validWebsite}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border/40 bg-theme-bg/70 hover:border-theme-accent/60 text-theme-text hover:text-theme-accent text-xs font-bold transition ml-auto"
           >

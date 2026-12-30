@@ -78,7 +78,7 @@ function HelpComponent() {
       title: "Core Search Engine API",
       value: (
         <span>
-          <a href="https://serper.dev" target="_blank" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> Google Search API (Blazing fast live scraping engine delivering organic results under 1s)
+          <a href="https://serper.dev" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> Google Search API (Blazing fast live scraping engine delivering organic results under 1s)
         </span>
       )
     },
@@ -87,7 +87,7 @@ function HelpComponent() {
       title: "Deep Scraper API",
       value: (
         <span>
-          <a href="https://serper.dev" target="_blank" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> /webpage Endpoint proxy (Scrapes, parses and structures static DOM body copy)
+          <a href="https://serper.dev" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> /webpage Endpoint proxy (Scrapes, parses and structures static DOM body copy)
         </span>
       )
     },

@@ -27,7 +27,6 @@ const NewsCard: React.FC<{ item: NewsResult; variants: any }> = ({ item, variant
     return (
       <motion.a
         href={item.link}
-        target="_blank"
         rel="noopener noreferrer"
         variants={variants}
         aria-label={`${item.title} (${item.source})`}
@@ -65,7 +64,6 @@ const NewsCard: React.FC<{ item: NewsResult; variants: any }> = ({ item, variant
   return (
     <motion.a
       href={item.link}
-      target="_blank"
       rel="noopener noreferrer"
       variants={variants}
       className="group block p-5 rounded-3xl bg-theme-card/45 hover:bg-theme-card/75 ring-1 ring-inset ring-theme-border/25 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3"

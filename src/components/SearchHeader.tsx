@@ -3,6 +3,8 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { FaSearch, FaTimes, FaArrowLeft, FaGlobe } from "react-icons/fa";
 import { Brand } from "./Brand";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+import { useAppStore } from "../store/useAppStore";
+import { fetchAutocompleteSuggestions } from "../lib/autocomplete";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface SearchHeaderProps {
@@ -23,6 +25,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   setScrapeMode,
 }) => {
   const router = useRouter();
+  const searchHistory = useAppStore((state) => state.searchHistory);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const desktopInputRef = useRef<HTMLInputElement>(null);
@@ -37,24 +40,19 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(
-          `https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(trimmed)}`,
-          { signal: controller.signal }
-        );
-        if (!res.ok) return;
-        const data = await res.json();
-        setSuggestions(Array.isArray(data?.[1]) ? data[1] : []);
-      } catch {
-        // Ignore abort or cross-origin restrictions cleanly
-      }
+      const next = await fetchAutocompleteSuggestions(
+        trimmed,
+        searchHistory,
+        controller.signal
+      );
+      setSuggestions(next);
     }, 180);
 
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [inputVal]);
+  }, [inputVal, searchHistory]);
 
   useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {

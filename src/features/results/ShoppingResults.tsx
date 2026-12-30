@@ -29,7 +29,6 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
   return (
     <motion.a
       href={item.link}
-      target="_blank"
       rel="noopener noreferrer"
       variants={variants}
       aria-label={`${item.title} — ${item.price} on ${item.source}`}
