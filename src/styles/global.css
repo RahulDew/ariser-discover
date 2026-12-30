@@ -59,3 +59,45 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Prevent mismatched CSS transitions from running mid-snapshot during View Transitions */
+html.theme-view-transitioning *,
+html.theme-view-transitioning *::before,
+html.theme-view-transitioning *::after {
+  transition: none !important;
+}
+
+/* Fallback synchronized theme transition when View Transitions API is unavailable */
+html.theme-fallback-switching *,
+html.theme-fallback-switching *::before,
+html.theme-fallback-switching *::after {
+  transition-property: background-color, color, border-color, fill, stroke, box-shadow !important;
+  transition-duration: 220ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes theme-view-crossfade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-view-crossfade 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+}

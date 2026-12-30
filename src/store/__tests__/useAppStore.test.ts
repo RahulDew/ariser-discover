@@ -1,10 +1,35 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { applyThemeColors, hexToRgbTriplet, THEMES } from "../useAppStore";
+import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
+import { applyThemeColors, hexToRgbTriplet, THEMES, useAppStore } from "../useAppStore";
 
 describe("theme RGB tokens and font pairing", () => {
+  type StartVTDoc = Document & {
+    startViewTransition?: (cb: () => void) => {
+      ready?: Promise<void>;
+      finished: Promise<void>;
+      skipTransition?: () => void;
+    };
+  };
+  const docWithVT = document as StartVTDoc;
+  const originalStartVT = docWithVT.startViewTransition;
+
   beforeEach(() => {
+    vi.useFakeTimers();
     document.documentElement.removeAttribute("style");
     document.documentElement.className = "";
+    useAppStore.setState({ themeId: "apricot", mode: "light" });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    if (originalStartVT === undefined) {
+      Reflect.deleteProperty(docWithVT, "startViewTransition");
+    } else {
+      Object.defineProperty(docWithVT, "startViewTransition", {
+        value: originalStartVT,
+        configurable: true,
+        writable: true,
+      });
+    }
   });
 
   it("converts hex colors to space-separated RGB triplets", () => {
@@ -33,5 +58,30 @@ describe("theme RGB tokens and font pairing", () => {
         expect(document.documentElement.classList.contains("dark")).toBe(mode === "dark");
       }
     }
+  });
+
+  it("synchronizes theme mode switching via View Transitions when available and falls back cleanly", async () => {
+    const startViewTransition = vi.fn((cb: () => void) => {
+      cb();
+      return { ready: Promise.resolve(), finished: Promise.resolve(), skipTransition: vi.fn() };
+    });
+    Object.defineProperty(docWithVT, "startViewTransition", {
+      value: startViewTransition,
+      configurable: true,
+      writable: true,
+    });
+
+    useAppStore.getState().toggleMode();
+    expect(startViewTransition).toHaveBeenCalledTimes(1);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.documentElement.classList.contains("theme-view-transitioning")).toBe(false);
+
+    Reflect.deleteProperty(docWithVT, "startViewTransition");
+    useAppStore.getState().setTheme("marina");
+    expect(document.documentElement.classList.contains("theme-fallback-switching")).toBe(true);
+    vi.advanceTimersByTime(250);
+    expect(document.documentElement.classList.contains("theme-fallback-switching")).toBe(false);
   });
 });

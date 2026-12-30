@@ -1,5 +1,7 @@
+import { flushSync } from "react-dom";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import { prefersReducedMotion } from "../lib/motion";
 
 export interface ThemePalette {
   bg: string;
@@ -298,6 +300,100 @@ export const applyThemeColors = (themeId: string, mode: "light" | "dark") => {
   }
 };
 
+let fallbackTransitionTimer: number | null = null;
+let activeViewTransition: { skipTransition?: () => void } | null = null;
+
+function getPersistStorage(): StateStorage {
+  try {
+    const ls = typeof window !== "undefined" ? window.localStorage : undefined;
+    if (ls && typeof ls.getItem === "function" && typeof ls.setItem === "function") {
+      return ls;
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+  const memory = new Map<string, string>();
+  return {
+    getItem: (name) => memory.get(name) ?? null,
+    setItem: (name, value) => {
+      memory.set(name, value);
+    },
+    removeItem: (name) => {
+      memory.delete(name);
+    },
+  };
+}
+
+function runSynchronizedThemeChange(applyChange: () => void): void {
+  if (typeof document === "undefined") {
+    applyChange();
+    return;
+  }
+
+  const root = document.documentElement;
+  if (prefersReducedMotion()) {
+    activeViewTransition?.skipTransition?.();
+    activeViewTransition = null;
+    applyChange();
+    return;
+  }
+
+  const startViewTransition = (
+    document as Document & {
+      startViewTransition?: (cb: () => void) => {
+        ready?: Promise<void>;
+        finished: Promise<void>;
+        skipTransition?: () => void;
+      };
+    }
+  ).startViewTransition;
+
+  if (typeof startViewTransition === "function" && !document.hidden) {
+    activeViewTransition?.skipTransition?.();
+    root.classList.add("theme-view-transitioning");
+    try {
+      const transition = startViewTransition.call(document, () => {
+        try {
+          flushSync(applyChange);
+        } catch {
+          applyChange();
+        }
+      });
+      activeViewTransition = transition;
+      const clearSnapshotGuard = () => {
+        if (activeViewTransition === transition) {
+          root.classList.remove("theme-view-transitioning");
+        }
+      };
+      if (transition.ready) {
+        transition.ready.catch(() => {}).finally(clearSnapshotGuard);
+      }
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          clearSnapshotGuard();
+          if (activeViewTransition === transition) {
+            activeViewTransition = null;
+          }
+        });
+      return;
+    } catch {
+      activeViewTransition = null;
+      root.classList.remove("theme-view-transitioning");
+    }
+  }
+
+  if (fallbackTransitionTimer !== null) {
+    window.clearTimeout(fallbackTransitionTimer);
+  }
+  root.classList.add("theme-fallback-switching");
+  applyChange();
+  fallbackTransitionTimer = window.setTimeout(() => {
+    root.classList.remove("theme-fallback-switching");
+    fallbackTransitionTimer = null;
+  }, 240);
+}
+
 export interface AppState {
   themeId: string;
   mode: "light" | "dark";
@@ -322,8 +418,10 @@ export const useAppStore = create<AppState>()(
 
       setTheme: (themeId) => {
         const mode = get().mode;
-        set({ themeId });
-        applyThemeColors(themeId, mode);
+        runSynchronizedThemeChange(() => {
+          set({ themeId });
+          applyThemeColors(themeId, mode);
+        });
       },
 
       toggleMode: () => {
@@ -331,8 +429,10 @@ export const useAppStore = create<AppState>()(
         const nextMode = currentMode === "light" ? "dark" : "light";
         const themeId = get().themeId;
 
-        set({ mode: nextMode });
-        applyThemeColors(themeId, nextMode);
+        runSynchronizedThemeChange(() => {
+          set({ mode: nextMode });
+          applyThemeColors(themeId, nextMode);
+        });
       },
 
       addToHistory: (query) => {
@@ -356,6 +456,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: "ariser-discover-store",
+      storage: createJSONStorage(getPersistStorage),
       partialize: (state) => ({
         themeId: state.themeId,
         mode: state.mode,
