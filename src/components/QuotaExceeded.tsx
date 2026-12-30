@@ -171,7 +171,7 @@ export const QuotaExceeded: React.FC<QuotaExceededProps> = ({ onBack, isScraper 
         {onBack ? (
           <button
             onClick={onBack}
-            className="flex items-center gap-2 px-5 py-2.5 bg-theme-card border border-theme-border hover:border-theme-accent text-theme-text hover:text-theme-accent rounded-full text-xs md:text-sm font-extrabold transition duration-150 shadow-sm"
+            className="flex items-center gap-2 px-5 py-2.5 bg-theme-card border border-theme-border/40 hover:border-theme-accent text-theme-text hover:text-theme-accent rounded-full text-xs md:text-sm font-extrabold transition duration-150 shadow-sm"
           >
             <FaArrowLeft className="text-xs" />
             <span>Go Back</span>
