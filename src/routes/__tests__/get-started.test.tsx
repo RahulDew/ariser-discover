@@ -34,7 +34,9 @@ describe("GetStarted onboarding flow", () => {
       screen.getByRole("img", { name: /Architectural skeleton of the Ariser Discover search workspace/i }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /See How Search Works/i }));
+    const ctaBtn = screen.getByRole("button", { name: "See how search works" });
+    expect(ctaBtn).toBeInTheDocument();
+    fireEvent.click(ctaBtn);
     expect(progress).toHaveAttribute("aria-valuenow", "2");
     expect(screen.queryByText(/HD TOUR/i)).not.toBeInTheDocument();
 
