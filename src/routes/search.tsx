@@ -47,8 +47,6 @@ function SearchComponent() {
   const [activeBatchIndex, setActiveBatchIndex] = useState(0);
   const [scrapeMode, setScrapeMode] = useState(scrape);
   const [mapsAnchorLl, setMapsAnchorLl] = useState<string | undefined>(undefined);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [showDropdown, setShowDropdown] = useState(false);
 
   useEffect(() => {
     setInputVal(q);
@@ -61,23 +59,6 @@ function SearchComponent() {
   useEffect(() => {
     document.title = q ? `${q} - Ariser Discover` : "Ariser Discover";
   }, [q]);
-
-  useEffect(() => {
-    if (!inputVal.trim()) {
-      setSuggestions([]);
-      return;
-    }
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(inputVal)}`);
-        const data = await res.json();
-        setSuggestions(data[1] || []);
-      } catch (e) {
-        console.error("Autocomplete failed:", e);
-      }
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [inputVal]);
 
   const handleScrapeModeToggle = (val: boolean) => {
     setScrapeMode(val);

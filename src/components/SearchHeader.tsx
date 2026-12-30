@@ -43,45 +43,48 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     return () => clearTimeout(timer);
   }, [inputVal]);
 
-  const renderSwitcherPill = () => (
-    <div className="flex p-0.5 bg-theme-card/60 backdrop-blur-md border border-theme-border rounded-full shadow-sm relative flex-shrink-0">
-      <button
-        type="button"
-        onClick={() => setScrapeMode(false)}
-        className={`flex-shrink-0 flex items-center justify-center gap-1 px-3 py-1 rounded-full text-[10px] md:text-xs font-extrabold transition-all relative duration-300 z-10 ${
-          !scrapeMode ? "text-white" : "text-theme-text opacity-70 hover:opacity-100"
-        }`}
-      >
-        {!scrapeMode && (
-          <motion.div
-            layoutId="activeHeaderTab"
-            transition={{ type: "spring", stiffness: 550, damping: 36 }}
-            className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-sm"
-          />
-        )}
-        <FaSearch className="text-[9px] md:text-[10px]" />
-        <span>Search</span>
-      </button>
+  const renderSwitcherPill = (isMobile: boolean) => {
+    const layoutId = isMobile ? "activeHeaderTabMobile" : "activeHeaderTabDesktop";
+    return (
+      <div className="flex p-0.5 bg-theme-card/60 backdrop-blur-md border border-theme-border rounded-full shadow-sm relative flex-shrink-0">
+        <button
+          type="button"
+          onClick={() => setScrapeMode(false)}
+          className={`flex-shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-extrabold transition-all relative duration-300 z-10 ${
+            !scrapeMode ? "text-white" : "text-theme-text opacity-70 hover:opacity-100"
+          }`}
+        >
+          {!scrapeMode && (
+            <motion.div
+              layoutId={layoutId}
+              transition={{ type: "spring", stiffness: 550, damping: 36 }}
+              className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-sm"
+            />
+          )}
+          <FaSearch className="text-[9px] md:text-[10px]" />
+          <span>Search</span>
+        </button>
 
-      <button
-        type="button"
-        onClick={() => setScrapeMode(true)}
-        className={`flex-shrink-0 flex items-center justify-center gap-1 px-3 py-1 rounded-full text-[10px] md:text-xs font-extrabold transition-all relative duration-300 z-10 ${
-          scrapeMode ? "text-white" : "text-theme-text opacity-70 hover:opacity-100"
-        }`}
-      >
-        {scrapeMode && (
-          <motion.div
-            layoutId="activeHeaderTab"
-            transition={{ type: "spring", stiffness: 550, damping: 36 }}
-            className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-sm"
-          />
-        )}
-        <FaGlobe className="text-[9px] md:text-[10px]" />
-        <span>Scrape</span>
-      </button>
-    </div>
-  );
+        <button
+          type="button"
+          onClick={() => setScrapeMode(true)}
+          className={`flex-shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-extrabold transition-all relative duration-300 z-10 ${
+            scrapeMode ? "text-white" : "text-theme-text opacity-70 hover:opacity-100"
+          }`}
+        >
+          {scrapeMode && (
+            <motion.div
+              layoutId={layoutId}
+              transition={{ type: "spring", stiffness: 550, damping: 36 }}
+              className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-sm"
+            />
+          )}
+          <FaGlobe className="text-[9px] md:text-[10px]" />
+          <span>Scrape</span>
+        </button>
+      </div>
+    );
+  };
 
   const renderSearchForm = (isMobile: boolean) => (
     <form 
@@ -95,31 +98,30 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       }}
     >
       <div className="relative group flex items-center">
-        <div className="absolute -inset-0.5 bg-gradient-to-r from-theme-accent to-theme-text rounded-full blur opacity-5 group-hover:opacity-15 group-focus-within:opacity-25 transition duration-300" />
-        <input
-          type="text"
-          className="relative w-full py-2 pl-4 pr-[135px] rounded-full border border-theme-border bg-theme-input text-theme-text outline-none shadow-sm focus:border-theme-accent transition duration-300 font-medium"
-          placeholder={scrapeMode ? "Enter URL to scrape..." : "Search the web softly..."}
-          value={inputVal}
-          onChange={(e) => setInputVal(e.target.value)}
-          onFocus={() => setShowDropdown(true)}
-          onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
-        />
-        
-        {inputVal && (
-          <div className="absolute right-[112px] top-1/2 -translate-y-1/2 z-10 text-theme-text opacity-50 flex items-center">
-            <button 
-              type="button" 
-              onClick={() => setInputVal("")} 
-              className="hover:opacity-100 transition p-1"
+        <div className="absolute -inset-0.5 bg-gradient-to-r from-theme-accent to-theme-text rounded-full blur opacity-5 group-hover:opacity-15 group-focus-within:opacity-25 transition duration-300 pointer-events-none" />
+        <div className="relative flex items-center gap-1.5 w-full py-1 pl-3.5 sm:pl-4 pr-1 rounded-full border border-theme-border bg-theme-input shadow-sm focus-within:border-theme-accent transition duration-300 min-w-0">
+          <input
+            type="text"
+            className="flex-1 min-w-0 py-1 bg-transparent text-theme-text outline-none font-medium text-xs sm:text-sm"
+            placeholder={scrapeMode ? "Enter URL to scrape..." : isMobile ? "Search softly..." : "Search the web softly..."}
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            onFocus={() => setShowDropdown(true)}
+            onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
+          />
+
+          {inputVal && (
+            <button
+              type="button"
+              onClick={() => setInputVal("")}
+              aria-label="Clear search query"
+              className="flex-shrink-0 text-theme-text opacity-50 hover:opacity-100 transition p-1"
             >
               <FaTimes className="text-2xs" />
             </button>
-          </div>
-        )}
+          )}
 
-        <div className="absolute right-1 top-1/2 -translate-y-1/2 z-10">
-          {renderSwitcherPill()}
+          {renderSwitcherPill(isMobile)}
         </div>
 
         <AnimatePresence>

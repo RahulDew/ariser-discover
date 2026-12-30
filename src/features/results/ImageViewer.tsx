@@ -464,20 +464,20 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
       <div
         ref={backdropRef}
         onClick={requestClose}
-        className="absolute inset-0 bg-black/85 backdrop-blur-xl"
+        className="absolute inset-0 bg-black/90 backdrop-blur-xl"
       />
 
       {/* Top toolbar */}
       <div className="relative z-20 flex items-center justify-between gap-3 max-w-6xl w-full mx-auto">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white/90 text-xs font-extrabold tracking-wide backdrop-blur-md">
+          <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 text-xs font-extrabold tracking-wide backdrop-blur-md">
             {selectedIndex + 1} / {images.length}
           </span>
-          <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white/80 text-xs font-semibold truncate max-w-[220px] backdrop-blur-md">
+          <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 text-xs font-semibold truncate max-w-[220px] backdrop-blur-md">
             {sourceLabel}
           </span>
           {!isErrored && activeImage.imageWidth && activeImage.imageHeight && (
-            <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white/75 text-[11px] font-mono font-bold backdrop-blur-md">
+            <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white/75 text-[11px] font-mono font-bold backdrop-blur-md">
               {activeImage.imageWidth}×{activeImage.imageHeight}
             </span>
           )}
@@ -536,18 +536,18 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
           {/* Flip Target Wrapper */}
           <div
             ref={flipStageRef}
-            className="pointer-events-auto relative max-w-full max-h-full rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-neutral-950/90 flex items-center justify-center"
+            className="pointer-events-auto relative max-w-full max-h-full rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-neutral-950/90 flex items-center justify-center"
           >
             {isErrored ? (
               <div className="w-[min(86vw,440px)] py-12 px-6 flex flex-col items-center justify-center text-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-white/50">
+                <div className="w-14 h-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white/50">
                   <FaImage className="text-2xl" />
                 </div>
                 <div className="space-y-1.5">
                   <p className="text-sm font-bold text-white/90 line-clamp-2">
                     {activeImage.title}
                   </p>
-                  <p className="text-xs text-white/55">
+                  <p className="text-xs text-white/60">
                     Preview could not be loaded directly in the viewer.
                   </p>
                 </div>
@@ -591,13 +591,13 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
       </div>
 
       {/* Bottom metadata & mobile arrows */}
-      <div className="relative z-20 max-w-3xl w-full mx-auto flex flex-col gap-2.5 bg-white/10 border border-white/15 backdrop-blur-md rounded-2xl px-4 py-3 text-white">
+      <div className="relative z-20 max-w-3xl w-full mx-auto flex flex-col gap-2.5 bg-white/10 border border-white/20 backdrop-blur-md rounded-2xl px-4 py-3 text-white">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
             <h2 className="text-xs sm:text-sm font-bold text-white/95 line-clamp-2 leading-snug">
               {activeImage.title}
             </h2>
-            <p className="text-[11px] text-white/65 truncate">
+            <p className="text-[11px] text-white/70 truncate">
               {sourceLabel}
               {!isErrored &&
                 activeImage.imageWidth &&
@@ -606,7 +606,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
             </p>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45 flex-shrink-0 pt-0.5">
+          <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/50 flex-shrink-0 pt-0.5">
             <span>← → Navigate</span>
             <span>·</span>
             <span>Esc Close</span>

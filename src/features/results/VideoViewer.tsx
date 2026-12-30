@@ -233,7 +233,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
 
   const renderNeighbor = (video: VideoResult | null, label: string, posClass: string, delta: -1 | 1) =>
     video ? (
-      <button type="button" onClick={() => navigateBy(delta)} aria-label={`${label}: ${video.title}`} className={`hidden md:flex absolute z-0 rounded-2xl overflow-hidden border border-white/15 bg-neutral-900/80 opacity-40 hover:opacity-65 transition duration-200 scale-90 ${posClass}`}>
+      <button type="button" onClick={() => navigateBy(delta)} aria-label={`${label}: ${video.title}`} className={`hidden md:flex absolute z-0 rounded-2xl overflow-hidden border border-white/20 bg-neutral-900/80 opacity-40 hover:opacity-70 transition duration-200 scale-90 ${posClass}`}>
         {video.imageUrl ? <img src={video.imageUrl} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-white/30"><FaVideo /></div>}
       </button>
     ) : null;
@@ -244,8 +244,8 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
 
       <div className="relative z-20 flex items-center justify-between gap-3 max-w-6xl w-full mx-auto">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white text-xs font-extrabold">{selectedIndex + 1} / {videos.length}</span>
-          <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white/80 text-xs font-semibold truncate max-w-[200px]">{provider}</span>
+          <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-xs font-extrabold">{selectedIndex + 1} / {videos.length}</span>
+          <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 text-xs font-semibold truncate max-w-[200px]">{provider}</span>
         </div>
         <div className="flex items-center gap-2">
           <a href={activeVideo.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-lg transition">
@@ -270,6 +270,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
           <div ref={playerWrapperRef} className={`relative w-full bg-black ${isPortrait ? "aspect-[9/16] max-h-[62vh]" : "aspect-video max-h-[64vh]"}`}>
             {!isEmbedFailed ? (
               <ReactPlayer
+                key={`${selectedIndex}-${activeVideo.link}`}
                 ref={playerRef}
                 url={activeVideo.link}
                 playing={playing}
@@ -309,16 +310,16 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
           </div>
         </div>
 
-        <button type="button" onClick={() => navigateBy(-1)} disabled={!canPrev} aria-label="Previous video" className="hidden sm:flex absolute left-2 z-30 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 border border-white/20 text-white items-center justify-center disabled:opacity-25"><PrevIcon className="text-sm" /></button>
-        <button type="button" onClick={() => navigateBy(1)} disabled={!canNext} aria-label="Next video" className="hidden sm:flex absolute right-2 z-30 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 border border-white/20 text-white items-center justify-center disabled:opacity-25"><NextIcon className="text-sm" /></button>
+        <button type="button" onClick={() => navigateBy(-1)} disabled={!canPrev} aria-label="Previous video" className="hidden sm:flex absolute left-2 z-30 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white items-center justify-center disabled:opacity-25"><PrevIcon className="text-sm" /></button>
+        <button type="button" onClick={() => navigateBy(1)} disabled={!canNext} aria-label="Next video" className="hidden sm:flex absolute right-2 z-30 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white items-center justify-center disabled:opacity-25"><NextIcon className="text-sm" /></button>
       </div>
 
-      <div className="relative z-20 max-w-3xl w-full mx-auto bg-white/10 border border-white/15 backdrop-blur-md rounded-2xl px-4 py-3 text-white flex items-center justify-between gap-3">
+      <div className="relative z-20 max-w-3xl w-full mx-auto bg-white/10 border border-white/20 backdrop-blur-md rounded-2xl px-4 py-3 text-white flex items-center justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
           <h2 className="text-xs sm:text-sm font-bold text-white line-clamp-1">{activeVideo.title}</h2>
-          <p className="text-[11px] text-white/65 truncate">{activeVideo.channel ? `${activeVideo.channel} · ${activeVideo.source}` : activeVideo.source}{activeVideo.date && ` · ${activeVideo.date}`}</p>
+          <p className="text-[11px] text-white/70 truncate">{activeVideo.channel ? `${activeVideo.channel} · ${activeVideo.source}` : activeVideo.source}{activeVideo.date && ` · ${activeVideo.date}`}</p>
         </div>
-        <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45 flex-shrink-0">
+        <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/50 flex-shrink-0">
           <span>{isPortrait ? "Swipe ↑ ↓" : "Swipe ← →"}</span>
           <span>·</span>
           <span>Esc Close</span>

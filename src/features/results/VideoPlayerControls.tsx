@@ -129,7 +129,7 @@ export const VideoEmbedFallback: React.FC<VideoEmbedFallbackProps> = ({
         <FaVideo className="text-lg" />
       </span>
       <p className="text-xs sm:text-sm font-bold text-white/95 line-clamp-2">{title}</p>
-      <p className="text-[11px] text-white/65">
+      <p className="text-[11px] text-white/70">
         Inline playback is unavailable for {provider}. Watch directly on {source}.
       </p>
       <a

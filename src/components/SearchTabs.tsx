@@ -60,8 +60,8 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
     <div className="border-b border-theme-border bg-theme-bg/40 backdrop-blur-sm px-4 md:px-8 py-2 md:py-2.5 transition-colors duration-300">
       <div className="max-w-7xl mx-auto flex flex-col">
         
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
-          <div className="flex items-center gap-1.5 p-1 bg-theme-card/60 border border-theme-border rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 xl:gap-3">
+          <div className="flex items-center gap-1 p-1 bg-theme-card/60 border border-theme-border rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none">
             {tabs.map((tab) => {
               const isActive = type === tab.id;
               let displayLabel = tab.label;
@@ -72,7 +72,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => onTabChange(tab.id)}
-                  className={`py-1.5 px-4 rounded-full flex items-center gap-2 font-bold text-xs md:text-sm relative transition-all duration-150 flex-shrink-0 z-10 ${
+                  className={`py-1.5 px-2.5 sm:px-3 rounded-full flex items-center gap-1.5 font-bold text-xs relative transition-all duration-150 flex-shrink-0 z-10 ${
                     isActive
                       ? "text-white font-extrabold shadow-xs"
                       : "text-theme-text/80 hover:text-theme-accent"
@@ -105,7 +105,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
                     <button
                       key={filter.id}
                       onClick={() => onFiltersChange({ tbs: filter.id })}
-                      className={`px-4 py-1.5 rounded-full border text-xs font-semibold relative transition-all duration-150 flex-shrink-0 z-10 ${
+                      className={`px-3 py-1 rounded-full border text-xs font-semibold relative transition-all duration-150 flex-shrink-0 z-10 ${
                         isSelected
                           ? "border-theme-accent text-theme-accent font-bold"
                           : "border-theme-border bg-theme-card/30 hover:border-theme-accent text-theme-text/80 hover:text-theme-accent"
@@ -129,7 +129,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
 
             <button
               onClick={() => setShowDrawer(!showDrawer)}
-              className={`px-4 py-1.5 rounded-full border text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-full border text-xs font-bold transition-all duration-200 flex items-center gap-1.5 flex-shrink-0 ${
                 showDrawer
                   ? "border-theme-accent bg-theme-accent text-white shadow-sm"
                   : "border-theme-border bg-theme-card/30 hover:border-theme-accent text-theme-text/80 hover:text-theme-accent"
