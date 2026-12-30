@@ -1,10 +1,17 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import ReactPlayer from "react-player";
-import { FaPlay, FaVideo } from "react-icons/fa";
+import { FaExternalLinkAlt, FaPlay, FaVideo } from "react-icons/fa";
 import { NoData } from "../../components/NoData";
+import {
+  buildStableResultKeys,
+  getVideoBentoSpanClasses,
+  getVideoBentoVariant,
+} from "../../lib/bento";
+import { useMotionCapabilities } from "../../lib/motion";
+import { detectVideoProvider, isPlayableVideoUrl } from "../../lib/video";
 
-interface VideoResult {
+export interface VideoResult {
   title: string;
   link: string;
   snippet: string;
@@ -13,6 +20,8 @@ interface VideoResult {
   source: string;
   channel?: string;
   date?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
 interface VideoResultsProps {
@@ -20,139 +29,296 @@ interface VideoResultsProps {
   cardVariants: any;
 }
 
+const HOVER_PREVIEW_DELAY_MS = 350;
+
 /** Fallback thumbnail shown when no imageUrl or it fails to load */
-const VideoFallback: React.FC<{ title: string; source: string }> = ({ title, source }) => (
+const VideoFallback: React.FC<{ title: string; source: string }> = ({
+  title,
+  source,
+}) => (
   <div className="w-full h-full flex flex-col items-center justify-center bg-theme-card/60 gap-2.5 px-3">
     <div className="w-10 h-10 rounded-full bg-theme-accent/15 flex items-center justify-center">
       <FaVideo className="text-theme-accent/60 text-base" />
     </div>
-    <p className="text-[10px] text-theme-text/40 font-semibold text-center line-clamp-2 leading-snug">
+    <p className="text-[10px] text-theme-text/45 font-semibold text-center line-clamp-2 leading-snug">
       {title}
     </p>
-    <span className="text-[9px] text-theme-text/25 uppercase tracking-wider font-bold">{source}</span>
+    <span className="text-[9px] text-theme-text/30 uppercase tracking-wider font-bold">
+      {source}
+    </span>
   </div>
 );
 
-/** Single video card with lazy mount via IntersectionObserver */
-const VideoCard: React.FC<{ vid: VideoResult; variants: any }> = ({ vid, variants }) => {
-  const ref   = useRef<HTMLDivElement>(null);
+interface VideoCardProps {
+  vid: VideoResult;
+  index: number;
+  spanClasses: string;
+  isFeatured: boolean;
+  variants: any;
+  finePointer: boolean;
+  reducedMotion: boolean;
+  isHoveredPreview: boolean;
+  onRequestHoverPreview: (index: number | null) => void;
+  onOpenCard: (index: number) => void;
+  onNaturalDimensions?: (index: number, dims: { width: number; height: number }) => void;
+}
+
+/** Single Bento video card with IntersectionObserver lazy thumbnail and 350ms muted hover preview */
+const VideoCard: React.FC<VideoCardProps> = ({
+  vid,
+  index,
+  spanClasses,
+  isFeatured,
+  variants,
+  finePointer,
+  reducedMotion,
+  isHoveredPreview,
+  onRequestHoverPreview,
+  onOpenCard,
+  onNaturalDimensions,
+}) => {
+  const cardRef = useRef<HTMLElement>(null);
+  const hoverTimerRef = useRef<number | null>(null);
   const [inView, setInView] = useState(false);
   const [thumbError, setThumbError] = useState(false);
+  const [previewErrored, setPreviewErrored] = useState(false);
 
-  // Only mount ReactPlayer once the card scrolls into view
+  const playable = useMemo(() => isPlayableVideoUrl(vid.link), [vid.link]);
+  const provider = useMemo(() => detectVideoProvider(vid.link), [vid.link]);
+
   useEffect(() => {
-    const el = ref.current;
+    const el = cardRef.current;
     if (!el) return;
+
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); observer.disconnect(); } },
-      { rootMargin: "200px" } // start loading 200px before visible
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const hasThumb = !!vid.imageUrl && !thumbError;
+  const clearHoverTimer = useCallback(() => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  }, []);
 
-  // Decide what to pass as `light` to ReactPlayer
-  // - true  → ReactPlayer auto-fetches the YouTube/Vimeo thumbnail
-  // - string → use our explicit imageUrl
-  // - false  → no light mode (auto-play iframe)
-  const lightProp = hasThumb ? vid.imageUrl : true;
+  useEffect(() => clearHoverTimer, [clearHoverTimer]);
+
+  const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
+    if (!finePointer || reducedMotion || !playable || previewErrored) return;
+    if (e.pointerType !== "mouse") return;
+    clearHoverTimer();
+    hoverTimerRef.current = window.setTimeout(() => {
+      onRequestHoverPreview(index);
+    }, HOVER_PREVIEW_DELAY_MS);
+  };
+
+  const handlePointerLeave = () => {
+    clearHoverTimer();
+    if (isHoveredPreview) {
+      onRequestHoverPreview(null);
+    }
+  };
+
+  const hasThumb = !!vid.imageUrl && !thumbError;
+  const showMutedPreview = inView && isHoveredPreview && playable && !previewErrored;
 
   return (
-    <motion.div
-      ref={ref}
+    <motion.article
+      ref={cardRef}
       variants={variants}
-      whileHover={{ y: -2 }}
-      className="group flex flex-col rounded-2xl overflow-hidden border border-theme-border bg-theme-card/40 backdrop-blur-sm shadow-xs hover:shadow-md transition-all duration-200"
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      className={`group flex flex-col min-w-0 rounded-2xl overflow-hidden border border-theme-border bg-theme-card/45 backdrop-blur-sm shadow-xs hover:shadow-md hover:border-theme-accent/35 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
     >
-      {/* Player area */}
-      <div className="relative w-full bg-black" style={{ aspectRatio: "16/9" }}>
-        {inView ? (
-          <ReactPlayer
-            url={vid.link}
-            controls
-            width="100%"
-            height="100%"
-            style={{ position: "absolute", top: 0, left: 0 }}
-            light={lightProp}
+      <button
+        type="button"
+        onClick={() => {
+          clearHoverTimer();
+          onRequestHoverPreview(null);
+          onOpenCard(index);
+        }}
+        aria-label={`Play video: ${vid.title}`}
+        className={`relative w-full bg-black overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-inset cursor-pointer ${
+          isFeatured ? "aspect-video sm:aspect-[21/10]" : "aspect-video"
+        }`}
+      >
+        {inView && hasThumb ? (
+          <img
+            src={vid.imageUrl}
+            alt={vid.title}
+            loading="lazy"
+            decoding="async"
+            onLoad={(e) => {
+              const imgEl = e.currentTarget;
+              if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+                onNaturalDimensions?.(index, {
+                  width: imgEl.naturalWidth,
+                  height: imgEl.naturalHeight,
+                });
+              }
+            }}
             onError={() => setThumbError(true)}
-            playIcon={
-              <div className="w-10 h-10 bg-theme-accent text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition cursor-pointer">
-                <FaPlay className="text-sm ml-0.5" />
-              </div>
-            }
-            fallback={
-              <div className="absolute inset-0">
-                <VideoFallback title={vid.title} source={vid.source} />
-              </div>
-            }
+            className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
           />
         ) : (
-          /* Placeholder shown before card enters viewport */
-          <div className="absolute inset-0">
-            {hasThumb ? (
-              <img
-                src={vid.imageUrl}
-                alt={vid.title}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-                onError={() => setThumbError(true)}
-              />
-            ) : (
-              <VideoFallback title={vid.title} source={vid.source} />
-            )}
-            {/* Static play button overlay while not in view */}
-            <div className="absolute inset-0 flex items-center justify-center bg-black/25">
-              <div className="w-10 h-10 bg-theme-accent/80 text-white rounded-full flex items-center justify-center shadow-lg">
-                <FaPlay className="text-sm ml-0.5" />
-              </div>
-            </div>
+          <VideoFallback title={vid.title} source={vid.source} />
+        )}
+
+        {showMutedPreview && (
+          <div className="absolute inset-0 z-10 pointer-events-none bg-black">
+            <ReactPlayer
+              url={vid.link}
+              playing
+              muted
+              controls={false}
+              playsinline
+              width="100%"
+              height="100%"
+              onError={() => {
+                setPreviewErrored(true);
+                onRequestHoverPreview(null);
+              }}
+            />
           </div>
         )}
 
-        {/* Duration badge */}
+        <div
+          className={`absolute inset-0 z-20 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-opacity duration-200 ${
+            showMutedPreview ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          <div className="w-11 h-11 bg-theme-accent text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-150">
+            <FaPlay className="text-sm ml-0.5" />
+          </div>
+        </div>
+
+        {showMutedPreview && (
+          <span className="absolute top-2 left-2 z-20 px-2 py-0.5 rounded-full bg-black/70 text-white text-[9px] font-bold uppercase tracking-wider backdrop-blur-sm">
+            Preview · Muted
+          </span>
+        )}
+
         {vid.duration && (
-          <span className="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[10px] font-bold px-1.5 py-0.5 rounded select-none z-10 pointer-events-none">
+          <span className="absolute bottom-2 right-2 z-20 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded select-none pointer-events-none">
             {vid.duration}
           </span>
         )}
-      </div>
+      </button>
 
-      {/* Info */}
-      <div className="p-3 flex flex-col gap-2.5 flex-grow justify-between">
-        <div className="space-y-1">
-          <a href={vid.link} target="_blank" rel="noopener noreferrer">
+      <div className="p-3.5 flex flex-col gap-2.5 flex-grow justify-between min-w-0">
+        <div className="space-y-1 min-w-0">
+          <a
+            href={vid.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block focus:outline-none focus-visible:underline"
+          >
             <h3 className="text-xs sm:text-sm font-bold text-theme-text group-hover:text-theme-accent transition-colors duration-150 leading-snug line-clamp-2">
               {vid.title}
             </h3>
           </a>
-          <p className="text-[11px] text-theme-text/50 font-medium truncate">
+          <p className="text-[11px] text-theme-text/55 font-medium truncate">
             {vid.channel ? `${vid.channel} · ${vid.source}` : vid.source}
             {vid.date && ` · ${vid.date}`}
           </p>
         </div>
-        <span className="w-fit inline-flex items-center px-2 py-0.5 bg-theme-accent/10 border border-theme-accent/20 rounded-full text-[9px] font-extrabold uppercase tracking-widest text-theme-accent select-none leading-none">
-          Video
-        </span>
+
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <span className="w-fit inline-flex items-center px-2 py-0.5 bg-theme-accent/10 border border-theme-accent/20 rounded-full text-[9px] font-extrabold uppercase tracking-widest text-theme-accent select-none leading-none">
+            {playable ? provider : "Video"}
+          </span>
+          <a
+            href={vid.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${vid.title} on ${vid.source}`}
+            className="inline-flex items-center gap-1 text-[10px] font-bold text-theme-text/55 hover:text-theme-accent transition"
+          >
+            <span>Open</span>
+            <FaExternalLinkAlt className="text-[8px]" />
+          </a>
+        </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 };
 
-export const VideoResults: React.FC<VideoResultsProps> = ({ data, cardVariants }) => {
+export const VideoResults: React.FC<VideoResultsProps> = ({
+  data,
+  cardVariants,
+}) => {
   const videosList = data?.videos || [];
+  const { finePointer, reducedMotion } = useMotionCapabilities();
+  const [hoveredPreviewIdx, setHoveredPreviewIdx] = useState<number | null>(null);
+  const [activeInlineIdx, setActiveInlineIdx] = useState<number | null>(null);
+
+  const stableKeys = useMemo(
+    () =>
+      buildStableResultKeys(
+        videosList,
+        (vid) => `${vid.link || ""}|${vid.title || ""}`
+      ),
+    [videosList]
+  );
+
+  const resultsIdentity = stableKeys.join("::");
+
+  useEffect(() => {
+    setHoveredPreviewIdx(null);
+    setActiveInlineIdx(null);
+  }, [resultsIdentity]);
+
+  const handleOpenCard = useCallback(
+    (index: number) => {
+      const target = videosList[index];
+      if (!target) return;
+      if (isPlayableVideoUrl(target.link)) {
+        setActiveInlineIdx((prev) => (prev === index ? null : index));
+      } else {
+        window.open(target.link, "_blank", "noopener,noreferrer");
+      }
+    },
+    [videosList]
+  );
 
   if (videosList.length === 0) {
     return <NoData resultType="videos" />;
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-4 animate-fade-in">
-      {videosList.map((vid, i) => (
-        <VideoCard key={i} vid={vid} variants={cardVariants} />
-      ))}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-flow-dense gap-3 md:gap-4 animate-fade-in min-w-0">
+      {videosList.map((vid, i) => {
+        const variant = getVideoBentoVariant(i);
+        const spanClasses = getVideoBentoSpanClasses(variant);
+        const isFeatured = variant === "featured" || variant === "wide";
+        const isActivePreview =
+          hoveredPreviewIdx === i || activeInlineIdx === i;
+
+        return (
+          <VideoCard
+            key={stableKeys[i]}
+            vid={vid}
+            index={i}
+            spanClasses={spanClasses}
+            isFeatured={isFeatured}
+            variants={cardVariants}
+            finePointer={finePointer}
+            reducedMotion={reducedMotion}
+            isHoveredPreview={isActivePreview}
+            onRequestHoverPreview={setHoveredPreviewIdx}
+            onOpenCard={handleOpenCard}
+          />
+        );
+      })}
     </div>
   );
 };
