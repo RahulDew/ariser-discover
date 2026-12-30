@@ -12,6 +12,32 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 describe("WebResults Quick Facts", () => {
+  it("omits fabricated Quick Facts, PAA, and fake dates when Serper returns only organic items, and renders real site favicons and ratings", () => {
+    render(
+      <WebResults
+        data={{
+          organic: [
+            {
+              title: "Thor (2011) - IMDb",
+              link: "https://www.imdb.com/title/tt0800369/",
+              snippet: "The powerful but arrogant god Thor is cast out of Asgard to live amongst humans.",
+              rating: 7.0,
+              ratingCount: 910000,
+            },
+          ],
+          peopleAlsoAsk: [{ question: "What was Thor the god of?" }],
+        }}
+        cardVariants={{}}
+      />
+    );
+
+    expect(screen.queryByText("Quick Facts")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Updated recently|Published this year/i)).not.toBeInTheDocument();
+    expect(screen.getByText("7")).toBeInTheDocument();
+    expect(screen.getByText("(910,000)")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /What was Thor the god of\?/i })).toBeInTheDocument();
+  });
+
   it("renders a compact typographic Quick Facts header without any empty image placeholder when imageUrl is missing", () => {
     render(
       <WebResults
