@@ -83,7 +83,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         <button
           type="button"
           onClick={() => setScrapeMode(false)}
-          className={`flex-shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
+          className={`flex-shrink-0 flex items-center justify-center gap-1 px-2 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
             !scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
           }`}
         >
@@ -101,7 +101,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         <button
           type="button"
           onClick={() => setScrapeMode(true)}
-          className={`flex-shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
+          className={`flex-shrink-0 flex items-center justify-center gap-1 px-2 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
             scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
           }`}
         >
@@ -131,7 +131,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       }}
     >
       <div className="relative group flex items-center">
-        <div className="relative flex items-center gap-1.5 w-full py-1 pl-3.5 sm:pl-4 pr-1 rounded-full border border-theme-border bg-theme-input shadow-xs group-hover:border-theme-accent/50 focus-within:border-theme-accent focus-within:shadow-md transition-all duration-200 min-w-0">
+        <div className="relative flex items-center gap-1.5 w-full py-1 pl-3 sm:pl-4 pr-1 rounded-full border border-theme-border bg-theme-input shadow-xs group-hover:border-theme-accent/50 focus-within:border-theme-accent focus-within:shadow-md transition-all duration-200 min-w-0">
           <input
             ref={isMobile ? mobileInputRef : desktopInputRef}
             type="text"
@@ -227,18 +227,24 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   return (
     <header className="border-b border-theme-border bg-theme-bg/90 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-4 py-2.5 md:px-8 transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
-        <div className="flex md:hidden items-center gap-2 w-full">
-          <Link
-            to="/"
-            className="p-2 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition duration-150 flex-shrink-0"
-            title="Go back to Home"
-          >
-            <FaArrowLeft className="text-xs" />
-          </Link>
+        <div className="flex md:hidden flex-col gap-2 w-full">
+          <div className="flex items-center justify-between gap-2 w-full">
+            <div className="flex items-center gap-2 min-w-0">
+              <Link
+                to="/"
+                className="p-1.5 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition duration-150 flex-shrink-0"
+                title="Go back to Home"
+              >
+                <FaArrowLeft className="text-xs" />
+              </Link>
+              <Link to="/" className="truncate pr-1.5 focus-visible:outline-none">
+                <Brand size="sm" />
+              </Link>
+            </div>
+            {renderQuickThemeControls()}
+          </div>
 
-          <div className="flex-grow min-w-0">{renderSearchForm(true)}</div>
-
-          {renderQuickThemeControls()}
+          <div className="w-full min-w-0">{renderSearchForm(true)}</div>
         </div>
 
         <div className="hidden md:flex items-center justify-between gap-6 w-full">
