@@ -170,7 +170,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
       variants={variants}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      className={`group relative min-w-0 rounded-2xl overflow-hidden bg-black ring-1 ring-inset ring-theme-border/25 shadow-xs hover:shadow-xl transition-shadow duration-200 ${
+      className={`group relative min-w-0 rounded-2xl overflow-hidden bg-theme-card/55 ring-1 ring-inset ring-theme-border/30 shadow-xs hover:shadow-xl transition-shadow duration-200 ${
         isFeatured ? "aspect-video sm:aspect-[21/10]" : "aspect-video"
       } ${spanClasses}`}
     >
@@ -183,7 +183,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
           onOpenCard(index);
         }}
         aria-label={`Play video: ${vid.title}`}
-        className="relative block w-full h-full bg-black overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-inset cursor-pointer"
+        className="relative block w-full h-full bg-theme-card/55 overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-inset cursor-pointer"
       >
         <div ref={flipTargetRef} className="relative w-full h-full overflow-hidden">
         {inView && hasThumb ? (
