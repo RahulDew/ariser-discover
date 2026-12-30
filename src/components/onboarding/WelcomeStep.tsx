@@ -133,7 +133,7 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedId(item.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors duration-200 cursor-pointer ${
                   active
                     ? "bg-theme-accent text-white shadow-sm"
                     : "bg-theme-bg/60 border border-theme-border/35 text-theme-muted hover:text-theme-text hover:border-theme-accent/40"

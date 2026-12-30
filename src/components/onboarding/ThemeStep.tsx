@@ -106,7 +106,7 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
               data-gsap="theme-swatch"
               onClick={() => setTheme(theme.id)}
               aria-pressed={isSelected}
-              className={`group text-left p-3 rounded-2xl border transition-all cursor-pointer flex flex-col gap-2.5 ${
+              className={`group text-left p-3 rounded-2xl border transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out transform-gpu cursor-pointer flex flex-col gap-2.5 ${
                 isSelected
                   ? "bg-theme-card border-theme-accent ring-2 ring-theme-accent/25 shadow-md"
                   : "bg-theme-card/45 border-theme-border/35 hover:bg-theme-card/80 hover:-translate-y-0.5"
