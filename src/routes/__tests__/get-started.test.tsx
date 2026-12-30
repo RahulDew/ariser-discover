@@ -22,7 +22,7 @@ describe("GetStarted onboarding flow", () => {
     });
   });
 
-  it("renders minimal 3-column editorial overview and completes 3-step timeline flow", () => {
+  it("renders architectural search workspace SVG skeleton and completes 3-step timeline flow", () => {
     render(<GetStartedComponent />);
 
     const progress = screen.getByRole("progressbar", { name: /Onboarding progress/i });
@@ -30,9 +30,9 @@ describe("GetStarted onboarding flow", () => {
     expect(screen.queryByRole("button", { name: /01 Overview/i })).not.toBeInTheDocument();
 
     expect(screen.getByText(/Discover the web/i)).toBeInTheDocument();
-    expect(screen.getByText(/Answer Calmly/i)).toBeInTheDocument();
-    expect(screen.getByText(/Browse Visually/i)).toBeInTheDocument();
-    expect(screen.getByText(/Make It Yours/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: /Architectural skeleton of the Ariser Discover search workspace/i }),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /See How Search Works/i }));
     expect(progress).toHaveAttribute("aria-valuenow", "2");
