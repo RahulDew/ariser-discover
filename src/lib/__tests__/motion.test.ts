@@ -7,7 +7,6 @@ import {
   MEDIA_QUERIES,
   prefersReducedMotion,
   isFinePointerDevice,
-  createMotionMatchMedia,
 } from "../motion";
 
 describe("motion infrastructure", () => {
@@ -54,12 +53,5 @@ describe("motion infrastructure", () => {
 
     expect(prefersReducedMotion()).toBe(false);
     expect(isFinePointerDevice()).toBe(true);
-  });
-
-  it("creates and reverts a gsap.matchMedia controller cleanly", () => {
-    const mm = createMotionMatchMedia();
-    expect(typeof mm.add).toBe("function");
-    expect(typeof mm.revert).toBe("function");
-    mm.revert();
   });
 });

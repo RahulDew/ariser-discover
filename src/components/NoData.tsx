@@ -1,6 +1,5 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { FaCompass, FaArrowLeft } from "react-icons/fa";
 
 interface NoDataProps {
   resultType: string;

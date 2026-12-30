@@ -8,17 +8,14 @@ import { searchRoute } from "./routes/search";
 import { helpRoute } from "./routes/help";
 import { customizeRoute } from "./routes/customize";
 
-// Load global and modern styling
 import "./styles/global.css";
 import "./styles/fonts.css";
 
-// Programmatically build route tree
 const routeTree = rootRoute.addChildren([indexRoute, getStartedRoute, searchRoute, helpRoute, customizeRoute]);
 
-// Initialize the router instance
 const router = createRouter({
   routeTree,
-  defaultPreload: "intent", // Preload search content on hover/intent
+  defaultPreload: "intent",
 });
 
 const App = () => {

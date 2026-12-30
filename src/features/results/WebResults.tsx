@@ -269,7 +269,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
       {/* LEFT / MAIN COLUMN */}
       <div className={hasRightRail ? "lg:col-span-8 space-y-5" : "lg:col-span-12 max-w-4xl space-y-5"}>
 
-        {/* 💡 Direct Answer (answerBox) */}
+        {/* Direct Answer */}
         {data.answerBox && (
           <motion.div
             variants={cardVariants}
@@ -308,7 +308,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
           </motion.div>
         )}
 
-        {/* ✨ Top Highlights */}
+        {/* Top Highlights */}
         {(highlights.first || highlights.second) && (
           <motion.div
             variants={cardVariants}
@@ -346,7 +346,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
           </motion.div>
         )}
 
-        {/* 📰 Top Stories (inline news) */}
+        {/* Top Stories */}
         {data.topStories && data.topStories.length > 0 && (
           <motion.div
             variants={cardVariants}
