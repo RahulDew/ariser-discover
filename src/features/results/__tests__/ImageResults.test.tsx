@@ -63,6 +63,12 @@ describe("ImageResults and ImageViewer", () => {
       "https://example.com/blog/broken"
     );
 
+    // Overlay caption is rendered inside the image tile with a dark gradient that hides on hover
+    const firstCard = firstTrigger.closest("article");
+    const overlayCaption = firstCard?.querySelector('[class*="from-black/85"]');
+    expect(overlayCaption).toBeInTheDocument();
+    expect(overlayCaption).toHaveClass("group-hover:opacity-0");
+
     // Close via Escape and verify scroll unlock
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => {

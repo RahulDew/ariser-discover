@@ -541,7 +541,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
           {/* Flip Target Wrapper */}
           <div
             ref={flipStageRef}
-            className="pointer-events-auto relative max-w-full max-h-full rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-neutral-950/90 flex items-center justify-center"
+            className="pointer-events-auto relative max-w-full max-h-full rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-neutral-950/90 flex items-center justify-center"
           >
             {isErrored ? (
               <div className="w-[min(86vw,440px)] py-12 px-6 flex flex-col items-center justify-center text-center gap-4">
@@ -596,7 +596,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
       </div>
 
       {/* Bottom metadata & mobile arrows */}
-      <div className="relative z-20 max-w-3xl w-full mx-auto flex flex-col gap-2.5 bg-neutral-900/90 border border-white/15 backdrop-blur-md rounded-2xl px-4 py-3 text-white shadow-2xl">
+      <div className="relative z-20 max-w-3xl w-full mx-auto flex flex-col gap-2.5 bg-neutral-900/90 border border-white/10 backdrop-blur-md rounded-2xl px-4 py-3 text-white shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
             <h2 className="text-xs sm:text-sm font-bold text-white/95 line-clamp-2 leading-snug">
