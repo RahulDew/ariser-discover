@@ -1,24 +1,16 @@
 import React, { useRef, useState } from "react";
 import { FaArrowLeft, FaArrowRight, FaPause, FaPlay, FaVideo } from "react-icons/fa";
-import { DEMO_SEARCH_VIDEO_URL, DEMO_WALKTHROUGH_CHAPTERS } from "../../lib/demoMedia";
+import { DEMO_SEARCH_VIDEO_URL } from "../../lib/demoMedia";
 import { gsap, useGSAP, prefersReducedMotion } from "../../lib/motion";
-import {
-  SearchArtworkSvg,
-  VideosArtworkSvg,
-  SearchTypesArtworkSvg,
-} from "./svg/OnboardingSvgs";
 
 interface DemoStepProps {
   onBack: () => void;
   onNext: () => void;
 }
 
-const CHAPTER_ARTWORK = [SearchArtworkSvg, VideosArtworkSvg, SearchTypesArtworkSvg];
-
 export default function DemoStep({ onBack, onNext }: DemoStepProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [activeChapter, setActiveChapter] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [videoFailed, setVideoFailed] = useState(false);
 
@@ -30,19 +22,12 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
         "[data-gsap='demo-header']",
         { y: 18, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.42, clearProps: "transform" },
-      )
-        .fromTo(
-          "[data-gsap='demo-player']",
-          { y: 92, opacity: 0, scale: 0.9, rotationX: 14, transformOrigin: "50% 100%" },
-          { y: 0, opacity: 1, scale: 1, rotationX: 0, duration: 0.85, ease: "power3.out", clearProps: "transform" },
-          "-=0.2",
-        )
-        .fromTo(
-          "[data-gsap='demo-chapter']",
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.4, stagger: 0.08, clearProps: "transform" },
-          "-=0.35",
-        );
+      ).fromTo(
+        "[data-gsap='demo-player']",
+        { y: 92, opacity: 0, scale: 0.9, rotationX: 14, transformOrigin: "50% 100%" },
+        { y: 0, opacity: 1, scale: 1, rotationX: 0, duration: 0.85, ease: "power3.out", clearProps: "transform" },
+        "-=0.2",
+      );
     },
     { scope: containerRef },
   );
@@ -59,20 +44,8 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
     }
   };
 
-  const selectChapter = (idx: number) => {
-    setActiveChapter(idx);
-    const video = videoRef.current;
-    if (!video || videoFailed) return;
-    const total = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 12;
-    video.currentTime = (total * idx) / DEMO_WALKTHROUGH_CHAPTERS.length;
-    if (video.paused) {
-      video.play().catch(() => {});
-      setIsPlaying(true);
-    }
-  };
-
   return (
-    <div ref={containerRef} className="space-y-5" style={{ perspective: "1200px" }}>
+    <div ref={containerRef} className="space-y-6" style={{ perspective: "1200px" }}>
       <div className="text-center max-w-xl mx-auto">
         <h1
           data-gsap="demo-header"
@@ -92,7 +65,7 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
               <FaVideo className="text-2xl text-theme-accent" />
               <p className="text-sm font-semibold">Walkthrough preview ready on home screen</p>
               <p className="text-xs text-white/60 max-w-md">
-                {DEMO_WALKTHROUGH_CHAPTERS[activeChapter]?.detail}
+                Try live instant suggestions, visual Bento grids, and adaptive palettes directly from search.
               </p>
             </div>
           ) : (
@@ -123,37 +96,6 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
             </button>
           )}
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {DEMO_WALKTHROUGH_CHAPTERS.map((chapter, idx) => {
-          const isActive = idx === activeChapter;
-          const ChapterSvg = CHAPTER_ARTWORK[idx] || SearchArtworkSvg;
-          return (
-            <button
-              key={chapter.id}
-              type="button"
-              data-gsap="demo-chapter"
-              onClick={() => selectChapter(idx)}
-              className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
-                isActive
-                  ? "bg-theme-card border-theme-accent/55 shadow-xs"
-                  : "bg-theme-card/45 border-theme-border/35 hover:bg-theme-card/75"
-              }`}
-            >
-              <div className="w-12 h-9 rounded-lg bg-theme-bg/75 border border-theme-border/30 p-1 shrink-0 mt-0.5">
-                <ChapterSvg className="w-full h-full" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 mb-0.5">
-                  <span className="text-[10px] font-extrabold text-theme-accent">{chapter.step}</span>
-                  <span className="text-xs font-bold text-theme-text truncate">{chapter.title}</span>
-                </div>
-                <p className="text-[11px] text-theme-muted leading-relaxed line-clamp-2">{chapter.detail}</p>
-              </div>
-            </button>
-          );
-        })}
       </div>
 
       <div className="flex items-center justify-between pt-1">
