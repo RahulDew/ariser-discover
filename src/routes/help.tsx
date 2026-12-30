@@ -2,6 +2,7 @@ import React from "react";
 import { createRoute, Link } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { motion } from "framer-motion";
+import { AmbientBackdrop } from "../components/AmbientBackdrop";
 import { Brand } from "../components/Brand";
 import Footer from "../components/Footer";
 import { ThemeSwitcher } from "../components/ThemeSwitcher";
@@ -16,7 +17,6 @@ import {
   FaCheckCircle, 
   FaTerminal 
 } from "react-icons/fa";
-import { useAppStore, THEMES } from "../store/useAppStore";
 
 export const helpRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -25,14 +25,9 @@ export const helpRoute = createRoute({
 });
 
 function HelpComponent() {
-  const { themeId, mode } = useAppStore();
-
   React.useEffect(() => {
     document.title = "Help & Features - Ariser Discover";
   }, []);
-
-  const activeTheme = THEMES[themeId] || THEMES.apricot;
-  const currentAccentHover = mode === "dark" ? activeTheme.dark.accentHover : activeTheme.light.accentHover;
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -100,29 +95,7 @@ function HelpComponent() {
 
   return (
     <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between relative bg-theme-bg transition-colors duration-300">
-      
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <motion.div
-          animate={{
-            x: [0, 20, -15, 0],
-            y: [0, -16, 12, 0],
-            scale: [1, 1.05, 0.98, 1],
-          }}
-          transition={{ duration: 25, repeat: Infinity, repeatType: "mirror" as const, ease: "easeInOut" }}
-          style={{ backgroundColor: currentAccentHover, opacity: 0.18 }}
-          className="absolute top-[-5%] left-[-5%] w-[35vw] h-[35vw] rounded-full blur-[80px] pointer-events-none select-none z-0 transform-gpu"
-        />
-        <motion.div
-          animate={{
-            x: [0, -15, 20, 0],
-            y: [0, 12, -16, 0],
-            scale: [1, 0.98, 1.02, 1],
-          }}
-          transition={{ duration: 30, repeat: Infinity, repeatType: "mirror" as const, ease: "easeInOut" }}
-          style={{ backgroundColor: currentAccentHover, opacity: 0.12 }}
-          className="absolute bottom-[-5%] right-[-5%] w-[30vw] h-[30vw] rounded-full blur-[70px] pointer-events-none select-none z-0 transform-gpu"
-        />
-      </div>
+      <AmbientBackdrop />
 
       <header className="border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-md sticky top-0 z-40 px-4 py-3.5 md:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">

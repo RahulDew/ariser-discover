@@ -1,8 +1,47 @@
 const SERPER_BASE_URL = "https://google.serper.dev";
 
+export type SearchTabType =
+  | "search"
+  | "images"
+  | "videos"
+  | "news"
+  | "shopping"
+  | "maps"
+  | "places"
+  | "scholar";
+
 export interface SerperExtraOptions {
   location?: string;
   ll?: string;
+}
+
+async function postSerperJson<T>(
+  endpointPath: string,
+  payload: unknown,
+  errorPrefix: string
+): Promise<T> {
+  const apiKey = import.meta.env.VITE_SERPER_KEY;
+  if (!apiKey) {
+    throw new Error("Serper API Key is not configured. Please add VITE_SERPER_KEY to your .env file.");
+  }
+
+  const response = await fetch(`${SERPER_BASE_URL}/${endpointPath}`, {
+    method: "POST",
+    headers: {
+      "X-API-KEY": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    if (response.status === 403 || response.status === 429) {
+      throw new Error("QUOTA_EXCEEDED");
+    }
+    throw new Error(`${errorPrefix}: ${response.status} ${response.statusText}`);
+  }
+
+  return response.json();
 }
 
 /**
@@ -67,18 +106,12 @@ export const fetchSerperResults = async (
   batch = false,
   options?: SerperExtraOptions
 ) => {
-  const apiKey = import.meta.env.VITE_SERPER_KEY;
-
-  if (!apiKey) {
-    throw new Error("Serper API Key is not configured. Please add VITE_SERPER_KEY to your .env file.");
-  }
-
   const queries = batch
     ? q.split(/,|\n/).map((s) => s.trim()).filter(Boolean)
     : [q];
 
   const activeQueries = queries.length > 0 ? queries : [q];
-  const endpoint = `${SERPER_BASE_URL}/${type === "search" ? "search" : type}`;
+  const endpointPath = type === "search" ? "search" : type;
 
   const payload = batch
     ? activeQueries.map((query) =>
@@ -86,23 +119,7 @@ export const fetchSerperResults = async (
       )
     : buildSerperRequestPayload(q, type, page, hl, gl, tbs, options);
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "X-API-KEY": apiKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    if (response.status === 403 || response.status === 429) {
-      throw new Error("QUOTA_EXCEEDED");
-    }
-    throw new Error(`API error: ${response.status} ${response.statusText}`);
-  }
-
-  return response.json();
+  return postSerperJson<any>(endpointPath, payload, "API error");
 };
 
 export interface SerperWebpageResponse {
@@ -121,27 +138,9 @@ export interface SerperWebpageResponse {
 export const fetchSerperWebpage = async (
   url: string
 ): Promise<SerperWebpageResponse> => {
-  const apiKey = import.meta.env.VITE_SERPER_KEY;
-
-  if (!apiKey) {
-    throw new Error("Serper API Key is not configured.");
-  }
-
-  const response = await fetch(`${SERPER_BASE_URL}/webpage`, {
-    method: "POST",
-    headers: {
-      "X-API-KEY": apiKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ url, includeMarkdown: true }),
-  });
-
-  if (!response.ok) {
-    if (response.status === 403 || response.status === 429) {
-      throw new Error("QUOTA_EXCEEDED");
-    }
-    throw new Error(`Webpage scrape failed: ${response.status} ${response.statusText}`);
-  }
-
-  return response.json();
+  return postSerperJson<SerperWebpageResponse>(
+    "webpage",
+    { url, includeMarkdown: true },
+    "Webpage scrape failed"
+  );
 };

@@ -1,9 +1,10 @@
 import React from "react";
 import { createRoute, useRouter, Link } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
-import { useAppStore, THEMES, ThemeConfig } from "../store/useAppStore";
+import { useAppStore, THEMES } from "../store/useAppStore";
 import { FaArrowLeft, FaSun, FaMoon, FaCheck, FaPalette } from "react-icons/fa";
 import { motion } from "framer-motion";
+import { AmbientBackdrop } from "../components/AmbientBackdrop";
 import Footer from "../components/Footer";
 
 export const customizeRoute = createRoute({
@@ -14,17 +15,19 @@ export const customizeRoute = createRoute({
 
 function CustomizeComponent() {
   const router = useRouter();
-  const { themeId, mode, setTheme, toggleMode } = useAppStore();
+  const themeId = useAppStore((s) => s.themeId);
+  const mode = useAppStore((s) => s.mode);
+  const setTheme = useAppStore((s) => s.setTheme);
+  const toggleMode = useAppStore((s) => s.toggleMode);
 
   React.useEffect(() => {
     document.title = "Customize Theme - Ariser Discover";
   }, []);
 
   const activeTheme = THEMES[themeId] || THEMES.apricot;
-  const currentAccentHover = mode === "dark" ? activeTheme.dark.accentHover : activeTheme.light.accentHover;
 
   const handleBack = () => {
-    if (window.history.length > 1) {
+    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) {
       window.history.back();
     } else {
       router.navigate({ to: "/" });
@@ -52,29 +55,7 @@ function CustomizeComponent() {
 
   return (
     <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between relative bg-theme-bg">
-      
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <motion.div
-          animate={{
-            x: [0, 20, -15, 0],
-            y: [0, -16, 12, 0],
-            scale: [1, 1.05, 0.98, 1],
-          }}
-          transition={{ duration: 25, repeat: Infinity, repeatType: "mirror" as const, ease: "easeInOut" }}
-          style={{ backgroundColor: currentAccentHover, opacity: 0.15 }}
-          className="absolute top-[-5%] left-[-5%] w-[35vw] h-[35vw] rounded-full blur-[80px] pointer-events-none select-none z-0 transform-gpu"
-        />
-        <motion.div
-          animate={{
-            x: [0, -15, 20, 0],
-            y: [0, 12, -16, 0],
-            scale: [1, 0.98, 1.02, 1],
-          }}
-          transition={{ duration: 30, repeat: Infinity, repeatType: "mirror" as const, ease: "easeInOut" }}
-          style={{ backgroundColor: currentAccentHover, opacity: 0.1 }}
-          className="absolute bottom-[-5%] right-[-5%] w-[30vw] h-[30vw] rounded-full blur-[70px] pointer-events-none select-none z-0 transform-gpu"
-        />
-      </div>
+      <AmbientBackdrop />
 
       <header className="border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-md sticky top-0 z-40 px-4 py-3.5 md:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">

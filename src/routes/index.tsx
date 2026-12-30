@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { createRoute, useRouter } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
-import { useAppStore, THEMES } from "../store/useAppStore";
+import { useAppStore } from "../store/useAppStore";
+import { AmbientBackdrop } from "../components/AmbientBackdrop";
 import { FaSearch, FaHistory, FaTimes, FaGlobe } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brand } from "../components/Brand";
@@ -18,7 +19,10 @@ export const indexRoute = createRoute({
 
 function HomeComponent() {
   const router = useRouter();
-  const { searchHistory, clearHistory, removeFromHistory, themeId, mode, hasCompletedOnboarding } = useAppStore();
+  const searchHistory = useAppStore((s) => s.searchHistory);
+  const clearHistory = useAppStore((s) => s.clearHistory);
+  const removeFromHistory = useAppStore((s) => s.removeFromHistory);
+  const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
   const [localSearch, setLocalSearch] = useState("");
   const [scrapeMode, setScrapeMode] = useState(false);
 
@@ -46,9 +50,6 @@ function HomeComponent() {
     searchHistory,
     disabled: isLikelyUrl(localSearch),
   });
-
-  const activeTheme = THEMES[themeId] || THEMES.apricot;
-  const currentAccentHover = mode === "dark" ? activeTheme.dark.accentHover : activeTheme.light.accentHover;
 
   const handleSearchSubmit = (e: React.FormEvent) => {
      e.preventDefault();
@@ -117,39 +118,8 @@ function HomeComponent() {
       <div className="w-full max-w-7xl mx-auto px-4 md:px-8 pt-4 flex items-center justify-end z-30">
         <ThemeSwitcher showThemeName />
       </div>
-      
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <motion.div
-          animate={{
-            x: [0, 20, -15, 0],
-            y: [0, -16, 12, 0],
-            scale: [1, 1.06, 0.97, 1],
-          }}
-          transition={{
-            duration: 22,
-            repeat: Infinity,
-            repeatType: "mirror" as const,
-            ease: "easeInOut",
-          }}
-          style={{ backgroundColor: currentAccentHover, opacity: 0.25 }}
-          className="absolute top-[-4%] left-[-4%] w-[28vw] h-[28vw] rounded-full blur-[65px] pointer-events-none select-none transition-colors duration-300 z-0 transform-gpu"
-        />
-        <motion.div
-          animate={{
-            x: [0, -15, 20, 0],
-            y: [0, 12, -16, 0],
-            scale: [1, 0.97, 1.03, 1],
-          }}
-          transition={{
-            duration: 26,
-            repeat: Infinity,
-            repeatType: "mirror" as const,
-            ease: "easeInOut",
-          }}
-          style={{ backgroundColor: currentAccentHover, opacity: 0.18 }}
-          className="absolute bottom-[-4%] right-[-4%] w-[24vw] h-[24vw] rounded-full blur-[55px] pointer-events-none select-none transition-colors duration-300 z-0 transform-gpu"
-        />
-      </div>
+
+      <AmbientBackdrop variant="home" />
 
       <motion.main 
         variants={containerVariants}

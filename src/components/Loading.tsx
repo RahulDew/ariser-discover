@@ -75,23 +75,20 @@ function renderSkeletons(type: string) {
         </div>
       );
 
-    /* ── NEWS ────────────────────────────────────────────── */
     case "news":
       return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex gap-4 justify-between items-center p-5 rounded-3xl bg-theme-card/35 ring-1 ring-inset ring-theme-border/25">
-              <div className="flex-grow space-y-2.5">
+            <div key={i} className="relative aspect-[16/10] sm:aspect-[16/9] rounded-3xl overflow-hidden bg-theme-card/30 ring-1 ring-inset ring-theme-border/25">
+              <div className="w-full h-full bg-theme-accent/8" />
+              <div className="absolute inset-x-5 bottom-4 space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded-full bg-theme-text/10" />
-                  <div className={`h-2.5 w-20 ${shimmerAccent}`} />
-                  <div className={`h-2.5 w-14 ${shimmer}`} />
+                  <div className="w-4 h-4 rounded-full bg-theme-text/15" />
+                  <div className={`h-2.5 w-24 ${shimmerAccent}`} />
                 </div>
                 <div className={`h-4 w-4/5 ${shimmer}`} style={{ borderRadius: "6px" }} />
-                <div className={`h-4 w-3/5 ${shimmer}`} style={{ borderRadius: "6px" }} />
-                <div className={`h-3 w-5/6 ${shimmer}`} />
+                <div className={`h-3 w-2/3 ${shimmer}`} />
               </div>
-              <div className="w-24 h-24 rounded-2xl bg-theme-accent/10 shrink-0" />
             </div>
           ))}
         </div>
@@ -141,11 +138,10 @@ function renderSkeletons(type: string) {
         </div>
       );
 
-    /* ── SCHOLAR ────────────────────────────────────────── */
     case "scholar":
       return (
-        <div className="space-y-6 max-w-4xl">
-          {Array.from({ length: 4 }).map((_, i) => (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="p-6 border border-theme-border/35 bg-theme-card/20 rounded-3xl space-y-4">
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
