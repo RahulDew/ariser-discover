@@ -9,7 +9,14 @@ import {
   getVideoBentoVariant,
 } from "../../lib/bento";
 import { Flip, useMotionCapabilities } from "../../lib/motion";
-import { detectVideoProvider, isPlayableVideoUrl } from "../../lib/video";
+import {
+  detectVideoProvider,
+  getVideoThumbnailCandidates,
+  HIGH_QUALITY_PLAYER_CONFIG,
+  isPlayableVideoUrl,
+  requestPreferredPlaybackQuality,
+} from "../../lib/video";
+import { VideoThumbnail } from "./VideoThumbnail";
 import { VideoViewer } from "./VideoViewer";
 
 export interface VideoResult {
@@ -84,6 +91,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
 }) => {
   const cardRef = useRef<HTMLElement>(null);
   const flipTargetRef = useRef<HTMLDivElement>(null);
+  const previewPlayerRef = useRef<ReactPlayer | null>(null);
   const hoverTimerRef = useRef<number | null>(null);
   const [inView, setInView] = useState(false);
   const [thumbError, setThumbError] = useState(false);
@@ -139,7 +147,9 @@ const VideoCard: React.FC<VideoCardProps> = ({
     }
   };
 
-  const hasThumb = !!vid.imageUrl && !thumbError;
+  const hasThumb =
+    useMemo(() => getVideoThumbnailCandidates(vid.link, vid.imageUrl).length > 0, [vid.link, vid.imageUrl]) &&
+    !thumbError;
   const showMutedPreview = inView && isHoveredPreview && playable && !previewErrored;
 
   return (
@@ -148,7 +158,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
       variants={variants}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      className={`group flex flex-col min-w-0 rounded-2xl overflow-hidden border border-theme-border bg-theme-card/65 backdrop-blur-sm shadow-xs hover:shadow-lg hover:border-theme-accent/50 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
+      className={`group flex flex-col min-w-0 rounded-2xl overflow-hidden border border-theme-border bg-theme-card/80 shadow-xs hover:shadow-lg hover:border-theme-accent/50 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
     >
       <button
         ref={(el) => registerTriggerEl(index, el)}
@@ -165,21 +175,14 @@ const VideoCard: React.FC<VideoCardProps> = ({
       >
         <div ref={flipTargetRef} className="relative w-full h-full overflow-hidden">
         {inView && hasThumb ? (
-          <img
-            src={vid.imageUrl}
+          <VideoThumbnail
+            link={vid.link}
+            imageUrl={vid.imageUrl}
             alt={vid.title}
             loading="lazy"
-            decoding="async"
-            onLoad={(e) => {
-              const imgEl = e.currentTarget;
-              if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
-                onNaturalDimensions?.(index, {
-                  width: imgEl.naturalWidth,
-                  height: imgEl.naturalHeight,
-                });
-              }
-            }}
-            onError={() => setThumbError(true)}
+            fallback={<VideoFallback title={vid.title} source={vid.source} />}
+            onDimensions={(dims) => onNaturalDimensions?.(index, dims)}
+            onAllFailed={() => setThumbError(true)}
             className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
           />
         ) : (
@@ -189,6 +192,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
         {showMutedPreview && (
           <div className="absolute inset-0 z-10 pointer-events-none bg-black">
             <ReactPlayer
+              ref={previewPlayerRef}
               url={vid.link}
               playing
               muted
@@ -196,6 +200,8 @@ const VideoCard: React.FC<VideoCardProps> = ({
               playsinline
               width="100%"
               height="100%"
+              config={HIGH_QUALITY_PLAYER_CONFIG}
+              onReady={() => requestPreferredPlaybackQuality(previewPlayerRef.current, "hd720")}
               onError={() => {
                 setPreviewErrored(true);
                 onRequestHoverPreview(null);

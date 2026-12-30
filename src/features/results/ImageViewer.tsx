@@ -65,7 +65,6 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const isClosingRef = useRef(false);
-  const hasEnteredRef = useRef(false);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const selectedIndexRef = useRef(selectedIndex);
   selectedIndexRef.current = selectedIndex;
@@ -248,12 +247,9 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [navigateBy, requestClose]);
 
-  // Initial Flip open animation (runs once on mount)
+  // Initial Flip open animation (runs cleanly across React 18 StrictMode)
   useGSAP(
     () => {
-      if (hasEnteredRef.current) return;
-      hasEnteredRef.current = true;
-
       const stageEl = flipStageRef.current;
       const backdropEl = backdropRef.current;
       if (!stageEl || !backdropEl) return;
@@ -263,11 +259,12 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
         return;
       }
 
-      gsap.fromTo(
-        backdropEl,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.28, ease: "power2.out" }
-      );
+      gsap.from(backdropEl, {
+        opacity: 0,
+        duration: 0.28,
+        ease: "power2.out",
+        clearProps: "opacity",
+      });
 
       if (initialFlipState) {
         try {
@@ -304,7 +301,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
         opacity: 0,
         duration: 0.26,
         ease: MOTION_CONFIG.viewerSnapEase,
-        clearProps: "transform",
+        clearProps: "transform,opacity",
       });
     },
     { scope: dialogRef, dependencies: [] }
