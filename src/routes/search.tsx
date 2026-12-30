@@ -12,6 +12,8 @@ import { NewsResults } from "../features/results/NewsResults";
 import { ShoppingResults } from "../features/results/ShoppingResults";
 import { ScholarResults } from "../features/results/ScholarResults";
 import { ScraperResults } from "../features/results/ScraperResults";
+import { PlaceResults } from "../features/results/PlaceResults";
+import { extractMapsViewportLl } from "../lib/maps";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaSearch, FaGlobe, FaImage, FaRegNewspaper, FaVideo, FaShoppingCart, FaGraduationCap, FaTimes, FaArrowLeft, FaPalette } from "react-icons/fa";
 import { Link } from "@tanstack/react-router";
@@ -31,17 +33,20 @@ export const searchRoute = createRoute({
     tbs: (search.tbs as string) || "anytime",
     batch: (search.batch === "true" || search.batch === true) ? true : false,
     scrape: (search.scrape === "true" || search.scrape === true) ? true : false,
+    location: typeof search.location === "string" && search.location.trim() ? search.location.trim() : undefined,
+    ll: typeof search.ll === "string" && search.ll.trim() ? search.ll.trim() : undefined,
   }),
   component: SearchComponent,
 });
 
 function SearchComponent() {
   const router = useRouter();
-  const { q, type, hl, gl, tbs, batch, scrape } = searchRoute.useSearch();
+  const { q, type, hl, gl, tbs, batch, scrape, location, ll } = searchRoute.useSearch();
   const [inputVal, setInputVal] = useState(q);
   const [page, setPage] = useState(1);
   const [activeBatchIndex, setActiveBatchIndex] = useState(0);
   const [scrapeMode, setScrapeMode] = useState(scrape);
+  const [mapsAnchorLl, setMapsAnchorLl] = useState<string | undefined>(undefined);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
 
@@ -50,7 +55,8 @@ function SearchComponent() {
     setPage(1); 
     setActiveBatchIndex(0); 
     setScrapeMode(scrape);
-  }, [q, scrape]);
+    setMapsAnchorLl(undefined);
+  }, [q, scrape, type, gl, location]);
 
   useEffect(() => {
     document.title = q ? `${q} - Ariser Discover` : "Ariser Discover";
@@ -86,7 +92,26 @@ function SearchComponent() {
     (!q.includes(" ") && q.includes(".") && q.length > 4);
   const shouldScrape = scrape && isUrl;
 
-  const { data, isLoading, isError, error } = useSearchQuery(q, type, page, hl, gl, tbs, batch, !scrape);
+  const resolvedLl = ll || (type === "maps" && page > 1 ? mapsAnchorLl : undefined);
+  const { data, isLoading, isError, error } = useSearchQuery(
+    q,
+    type,
+    page,
+    hl,
+    gl,
+    tbs,
+    batch,
+    !scrape,
+    location,
+    resolvedLl
+  );
+
+  useEffect(() => {
+    if (type !== "maps" || page !== 1 || !data) return;
+    const item = Array.isArray(data) ? data[activeBatchIndex] : data;
+    const nextLl = extractMapsViewportLl(item);
+    if (nextLl) setMapsAnchorLl(nextLl);
+  }, [type, page, data, activeBatchIndex]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,6 +195,9 @@ function SearchComponent() {
         return <ShoppingResults data={activeData} cardVariants={cardVariants} />;
       case "scholar":
         return <ScholarResults data={activeData} cardVariants={cardVariants} />;
+      case "maps":
+      case "places":
+        return <PlaceResults data={activeData} cardVariants={cardVariants} resultType={type} />;
       case "search":
       default:
         return <WebResults data={activeData} cardVariants={cardVariants} />;
@@ -364,7 +392,7 @@ function SearchComponent() {
               )}
             </div>
 
-            {q && !isLoading && !isError && data && (
+            {q && !isLoading && !isError && data && type !== "places" && (
               <div className="flex items-center justify-center gap-2 mt-10 mb-4 select-none flex-wrap">
                 <button
                   onClick={() => { setPage((p) => Math.max(1, p - 1)); fastScrollToTop(); }}
