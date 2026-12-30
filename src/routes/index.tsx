@@ -7,7 +7,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Brand } from "../components/Brand";
 import Footer from "../components/Footer";
 import { ThemeSwitcher } from "../components/ThemeSwitcher";
-import { fetchAutocompleteSuggestions } from "../lib/autocomplete";
+import { useAutocompleteDropdown } from "../hooks/useAutocompleteDropdown";
+import { isLikelyUrl } from "../lib/url";
 
 export const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -19,8 +20,6 @@ function HomeComponent() {
   const router = useRouter();
   const { searchHistory, clearHistory, removeFromHistory, themeId, mode, hasCompletedOnboarding } = useAppStore();
   const [localSearch, setLocalSearch] = useState("");
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [showDropdown, setShowDropdown] = useState(false);
   const [scrapeMode, setScrapeMode] = useState(false);
 
   useEffect(() => {
@@ -33,42 +32,28 @@ function HomeComponent() {
     document.title = "Ariser Discover - Search softly";
   }, []);
 
-  const isValidUrl = (val: string) => {
-    const trimmed = val.trim();
-    if (!trimmed) return true;
-    return (trimmed.startsWith("http://") || trimmed.startsWith("https://")) ||
-      (!trimmed.includes(" ") && trimmed.includes(".") && trimmed.length > 4);
-  };
+  const isValidationError =
+    scrapeMode && localSearch.trim().length > 0 && !isLikelyUrl(localSearch);
 
-  const isValidationError = scrapeMode && localSearch.trim().length > 0 && !isValidUrl(localSearch);
-
-  useEffect(() => {
-    if (!localSearch.trim() || isValidUrl(localSearch)) {
-      setSuggestions([]);
-      return;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      const next = await fetchAutocompleteSuggestions(
-        localSearch,
-        searchHistory,
-        controller.signal
-      );
-      setSuggestions(next);
-    }, 180);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [localSearch, searchHistory]);
+  const {
+    suggestions,
+    showDropdown,
+    handleInputFocus,
+    handleInputBlur,
+    closeDropdown,
+  } = useAutocompleteDropdown({
+    query: localSearch,
+    searchHistory,
+    disabled: isLikelyUrl(localSearch),
+  });
 
   const activeTheme = THEMES[themeId] || THEMES.apricot;
   const currentAccentHover = mode === "dark" ? activeTheme.dark.accentHover : activeTheme.light.accentHover;
 
   const handleSearchSubmit = (e: React.FormEvent) => {
      e.preventDefault();
-     if (!localSearch.trim()) return;
-     setShowDropdown(false);
+     if (!localSearch.trim() || isValidationError) return;
+     closeDropdown();
      if (document.activeElement instanceof HTMLElement) {
        document.activeElement.blur();
      }
@@ -207,8 +192,8 @@ function HomeComponent() {
               }`}
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              onFocus={() => setShowDropdown(true)}
-              onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
+              onFocus={handleInputFocus}
+              onBlur={handleInputBlur}
               autoFocus
             />
 
@@ -236,7 +221,7 @@ function HomeComponent() {
                       type="button"
                       onClick={() => {
                         setLocalSearch(item);
-                        setShowDropdown(false);
+                        closeDropdown();
                         executeSearch(item);
                       }}
                       className="w-full text-left px-4 md:px-6 py-2 md:py-2.5 hover:bg-theme-accent/10 hover:text-theme-accent text-xs md:text-sm text-theme-text font-bold transition-colors duration-150 flex items-center gap-2.5 md:gap-3.5"

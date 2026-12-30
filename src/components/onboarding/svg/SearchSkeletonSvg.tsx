@@ -59,9 +59,20 @@ export const SearchSkeletonSvg: React.FC<SearchSkeletonSvgProps> = ({
   };
 
   const zoneHandlers = (id: string) => ({
+    tabIndex: 0,
+    role: "button" as const,
+    "aria-label": SKELETON_ZONES[id]?.label || id,
     onMouseEnter: () => onZoneEnter?.(id),
     onClick: () => onZoneEnter?.(id),
-    className: "cursor-pointer",
+    onFocus: () => onZoneEnter?.(id),
+    onBlur: () => onZoneLeave?.(),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onZoneEnter?.(id);
+      }
+    },
+    className: "cursor-pointer focus:outline-none",
   });
 
   return (
