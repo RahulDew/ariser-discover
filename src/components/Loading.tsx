@@ -53,17 +53,29 @@ function renderSkeletons(type: string) {
     /* ── VIDEOS ─────────────────────────────────────────── */
     case "videos":
       return (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="rounded-2xl overflow-hidden border border-theme-border bg-theme-card/20 flex flex-col">
-              <div className="w-full bg-theme-accent/10" style={{ aspectRatio: "16/9" }} />
-              <div className="p-3 space-y-2">
-                <div className={`h-3 w-full ${shimmer}`} style={{ borderRadius: "4px" }} />
-                <div className={`h-3 w-3/4 ${shimmer}`} style={{ borderRadius: "4px" }} />
-                <div className={`h-2.5 w-1/2 ${shimmerAccent}`} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-flow-dense gap-3 md:gap-4">
+          {Array.from({ length: 6 }).map((_, i) => {
+            const isWide = i === 0 || i === 3;
+            return (
+              <div
+                key={i}
+                className={`rounded-2xl overflow-hidden border border-theme-border bg-theme-card/20 flex flex-col ${
+                  isWide ? "col-span-1 sm:col-span-2 lg:col-span-2" : "col-span-1"
+                }`}
+              >
+                <div
+                  className={`w-full bg-theme-accent/10 ${
+                    isWide ? "aspect-video sm:aspect-[21/10]" : "aspect-video"
+                  }`}
+                />
+                <div className="p-3.5 space-y-2">
+                  <div className={`h-3 w-full ${shimmer}`} style={{ borderRadius: "4px" }} />
+                  <div className={`h-3 w-3/4 ${shimmer}`} style={{ borderRadius: "4px" }} />
+                  <div className={`h-2.5 w-1/2 ${shimmerAccent}`} />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       );
 
