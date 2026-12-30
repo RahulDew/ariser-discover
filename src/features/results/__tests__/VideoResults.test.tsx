@@ -41,6 +41,11 @@ describe("VideoResults and VideoViewer", () => {
     const firstTrigger = screen.getByRole("button", {
       name: /Play video: Kyoto Morning Walk/i,
     });
+    const firstCard = firstTrigger.closest("article");
+    const overlay = firstCard?.querySelector('[class*="from-black/90"]');
+    expect(overlay).toBeInTheDocument();
+    expect(overlay).toHaveClass("group-hover:opacity-0");
+
     fireEvent.click(firstTrigger);
 
     const dialog = await screen.findByRole("dialog");

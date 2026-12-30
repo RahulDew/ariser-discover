@@ -152,13 +152,23 @@ const VideoCard: React.FC<VideoCardProps> = ({
     !thumbError;
   const showMutedPreview = inView && isHoveredPreview && playable && !previewErrored;
 
+  const canHideOverlay = hasThumb;
+  const hideOverlayClasses =
+    showMutedPreview
+      ? "opacity-0 pointer-events-none"
+      : canHideOverlay
+      ? "opacity-100 group-hover:opacity-0 group-hover:pointer-events-none"
+      : "opacity-100";
+
   return (
     <motion.article
       ref={cardRef}
       variants={variants}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      className={`group flex flex-col min-w-0 rounded-2xl overflow-hidden border border-theme-border bg-theme-card/80 shadow-xs hover:shadow-lg hover:border-theme-accent/50 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
+      className={`group relative min-w-0 rounded-2xl overflow-hidden bg-black ring-1 ring-inset ring-theme-border/25 shadow-xs hover:shadow-xl transition-shadow duration-200 ${
+        isFeatured ? "aspect-video sm:aspect-[21/10]" : "aspect-video"
+      } ${spanClasses}`}
     >
       <button
         ref={(el) => registerTriggerEl(index, el)}
@@ -169,9 +179,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
           onOpenCard(index);
         }}
         aria-label={`Play video: ${vid.title}`}
-        className={`relative w-full bg-black overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-inset cursor-pointer ${
-          isFeatured ? "aspect-video sm:aspect-[21/10]" : "aspect-video"
-        }`}
+        className="relative block w-full h-full bg-black overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-inset cursor-pointer"
       >
         <div ref={flipTargetRef} className="relative w-full h-full overflow-hidden">
         {inView && hasThumb ? (
@@ -211,62 +219,55 @@ const VideoCard: React.FC<VideoCardProps> = ({
         )}
 
         <div
-          className={`absolute inset-0 z-20 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-opacity duration-200 ${
-            showMutedPreview ? "opacity-0" : "opacity-100"
-          }`}
+          className={`absolute inset-0 z-20 flex items-center justify-center transition-opacity duration-200 pointer-events-none ${hideOverlayClasses}`}
         >
-          <div className="w-11 h-11 bg-theme-accent text-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-150">
+          <div className="w-11 h-11 bg-theme-accent/95 text-white rounded-full flex items-center justify-center shadow-lg">
             <FaPlay className="text-sm ml-0.5" />
           </div>
         </div>
-
-        {showMutedPreview && (
-          <span className="absolute top-2 left-2 z-20 px-2 py-0.5 rounded-full bg-black/70 text-white text-[9px] font-bold uppercase tracking-wider backdrop-blur-sm">
-            Preview · Muted
-          </span>
-        )}
-
-        {vid.duration && (
-          <span className="absolute bottom-2 right-2 z-20 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded select-none pointer-events-none">
-            {vid.duration}
-          </span>
-        )}
         </div>
       </button>
 
-      <div className="p-3.5 flex flex-col gap-2.5 flex-grow justify-between min-w-0">
-        <div className="space-y-1 min-w-0">
-          <a
-            href={vid.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block focus:outline-none focus-visible:underline"
-          >
-            <h3 className="text-xs sm:text-sm font-bold text-theme-text group-hover:text-theme-accent transition-colors duration-150 leading-snug line-clamp-2">
-              {vid.title}
-            </h3>
-          </a>
-          <p className="text-[11px] text-theme-text/55 font-medium truncate">
+      {/* Bottom dark gradient + video info inside card; hidden on hover/preview for unobstructed viewing */}
+      <div
+        className={`absolute inset-x-0 bottom-0 z-20 pointer-events-none bg-gradient-to-t from-black/90 via-black/55 to-transparent pt-12 px-3.5 pb-3 flex items-end justify-between gap-2.5 transition-opacity duration-200 ${hideOverlayClasses}`}
+      >
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-center gap-1.5 select-none">
+            <span className="inline-flex items-center px-2 py-0.5 bg-white/15 backdrop-blur-xs rounded-full text-[9px] font-extrabold uppercase tracking-widest text-white leading-none">
+              {playable ? provider : "Video"}
+            </span>
+            {vid.duration && (
+              <span className="bg-black/65 text-white text-[10px] font-bold px-1.5 py-0.5 rounded leading-none">
+                {vid.duration}
+              </span>
+            )}
+          </div>
+          <h3 className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 drop-shadow-xs">
+            {vid.title}
+          </h3>
+          <p className="text-[11px] text-white/75 font-medium truncate">
             {vid.channel ? `${vid.channel} · ${vid.source}` : vid.source}
             {vid.date && ` · ${vid.date}`}
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="w-fit inline-flex items-center px-2 py-0.5 bg-theme-accent/10 border border-theme-accent/20 rounded-full text-[9px] font-extrabold uppercase tracking-widest text-theme-accent select-none leading-none">
-            {playable ? provider : "Video"}
-          </span>
-          <a
-            href={vid.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Open ${vid.title} on ${vid.source}`}
-            className="inline-flex items-center gap-1 text-[10px] font-bold text-theme-text/55 hover:text-theme-accent transition"
-          >
-            <span>Open</span>
-            <FaExternalLinkAlt className="text-[8px]" />
-          </a>
-        </div>
+        <a
+          href={vid.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${vid.title} on ${vid.source}`}
+          onClick={(e) => e.stopPropagation()}
+          className={`p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition flex-shrink-0 ${
+            showMutedPreview
+              ? "pointer-events-none"
+              : canHideOverlay
+              ? "pointer-events-auto group-hover:pointer-events-none"
+              : "pointer-events-auto"
+          }`}
+        >
+          <FaExternalLinkAlt className="text-[10px]" />
+        </a>
       </div>
     </motion.article>
   );
