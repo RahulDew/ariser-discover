@@ -22,7 +22,7 @@ describe("GetStarted onboarding flow", () => {
     });
   });
 
-  it("switches interactive search/media SVG showcase tabs on Step 1 and completes full 3-step flow via timeline progress", () => {
+  it("renders minimal 3-column editorial overview and completes 3-step timeline flow", () => {
     render(<GetStartedComponent />);
 
     const progress = screen.getByRole("progressbar", { name: /Onboarding progress/i });
@@ -30,14 +30,9 @@ describe("GetStarted onboarding flow", () => {
     expect(screen.queryByRole("button", { name: /01 Overview/i })).not.toBeInTheDocument();
 
     expect(screen.getByText(/Discover the web/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: /^Photos$/i }));
-    expect(screen.getByText(/Full-bleed galleries that breathe on hover/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("tab", { name: /^Videos$/i }));
-    expect(screen.getByText(/Hover to preview playback without leaving the grid/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("tab", { name: /^Search Types$/i }));
-    expect(screen.getByText(/Switch seamlessly between Maps, Shopping, Scholar, and Scrape/i)).toBeInTheDocument();
+    expect(screen.getByText(/Answer Calmly/i)).toBeInTheDocument();
+    expect(screen.getByText(/Browse Visually/i)).toBeInTheDocument();
+    expect(screen.getByText(/Make It Yours/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /See How Search Works/i }));
     expect(progress).toHaveAttribute("aria-valuenow", "2");
