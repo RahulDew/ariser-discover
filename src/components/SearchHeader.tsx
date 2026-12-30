@@ -131,7 +131,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       }}
     >
       <div className="relative group flex items-center">
-        <div className="relative flex items-center gap-1.5 w-full py-1 pl-3 sm:pl-4 pr-1 rounded-full border border-theme-border bg-theme-input shadow-xs group-hover:border-theme-accent/50 focus-within:border-theme-accent focus-within:shadow-md transition-all duration-200 min-w-0">
+        <div className="relative flex items-center gap-1.5 w-full py-1 pl-3 sm:pl-4 pr-1 rounded-full border border-theme-border/45 bg-theme-input shadow-xs group-hover:border-theme-accent/45 focus-within:border-theme-accent/70 focus-within:shadow-md transition-all duration-200 min-w-0">
           <input
             ref={isMobile ? mobileInputRef : desktopInputRef}
             type="text"
@@ -167,7 +167,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.99 }}
               transition={{ type: "spring", stiffness: 550, damping: 36 }}
-              className="absolute top-[112%] left-0 right-0 border border-theme-border bg-theme-card/95 backdrop-blur-xl rounded-2xl shadow-xl z-50 overflow-hidden py-1.5 select-none origin-top"
+              className="absolute top-[112%] left-0 right-0 border border-theme-border/45 bg-theme-card/95 backdrop-blur-xl rounded-2xl shadow-xl z-50 overflow-hidden py-1.5 select-none origin-top"
             >
               {suggestions.slice(0, 7).map((item, idx) => (
                 <button
@@ -204,7 +204,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         onClick={toggleMode}
         aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
         title={mode === "dark" ? "Light Mode" : "Dark Mode"}
-        className="w-8 h-8 md:w-9 md:h-9 rounded-full border border-theme-border bg-theme-card/60 hover:bg-theme-accent/10 hover:border-theme-accent/50 text-theme-text flex items-center justify-center transition-all duration-150"
+        className="w-8 h-8 md:w-9 md:h-9 rounded-full border border-theme-border/40 bg-theme-card/60 hover:bg-theme-accent/10 hover:border-theme-accent/45 text-theme-text flex items-center justify-center transition-all duration-150"
       >
         {mode === "dark" ? (
           <FaSun className="text-amber-400 text-xs" />
@@ -217,7 +217,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         to="/customize"
         aria-label="Customize theme"
         title="Customize Theme"
-        className="w-8 h-8 md:w-9 md:h-9 rounded-full border border-theme-border bg-theme-card/60 hover:bg-theme-accent/10 hover:border-theme-accent/50 text-theme-accent flex items-center justify-center transition-all duration-150"
+        className="w-8 h-8 md:w-9 md:h-9 rounded-full border border-theme-border/40 bg-theme-card/60 hover:bg-theme-accent/10 hover:border-theme-accent/45 text-theme-accent flex items-center justify-center transition-all duration-150"
       >
         <FaPalette className="text-xs" />
       </Link>
@@ -225,7 +225,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   );
 
   return (
-    <header className="border-b border-theme-border bg-theme-bg/90 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-4 py-2.5 md:px-8 transition-colors duration-300">
+    <header className="border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-4 py-2.5 md:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="flex md:hidden flex-col gap-2 w-full">
           <div className="flex items-center justify-between gap-2 w-full">

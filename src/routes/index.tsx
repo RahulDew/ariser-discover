@@ -119,13 +119,13 @@ function HomeComponent() {
           type="button"
           onClick={toggleMode}
           aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          className="w-9 h-9 rounded-full border border-theme-border bg-theme-card/65 hover:bg-theme-accent/10 hover:border-theme-accent/50 text-theme-text flex items-center justify-center transition-all duration-150 shadow-2xs"
+          className="w-9 h-9 rounded-full border border-theme-border/40 bg-theme-card/65 hover:bg-theme-accent/10 hover:border-theme-accent/45 text-theme-text flex items-center justify-center transition-all duration-150 shadow-2xs"
         >
           {mode === "dark" ? <FaSun className="text-amber-400 text-xs" /> : <FaMoon className="text-theme-accent text-xs" />}
         </button>
         <Link
           to="/customize"
-          className="inline-flex items-center gap-2 px-3.5 py-2 bg-theme-card/65 hover:bg-theme-accent/10 border border-theme-border hover:border-theme-accent/50 rounded-full text-xs font-bold text-theme-text hover:text-theme-accent transition-all duration-150 shadow-2xs"
+          className="inline-flex items-center gap-2 px-3.5 py-2 bg-theme-card/65 hover:bg-theme-accent/10 border border-theme-border/40 hover:border-theme-accent/45 rounded-full text-xs font-bold text-theme-text hover:text-theme-accent transition-all duration-150 shadow-2xs"
         >
           <FaPalette className="text-theme-accent text-xs" />
           <span>{activeTheme.name}</span>
@@ -201,7 +201,7 @@ function HomeComponent() {
               className={`relative w-full py-2.5 pl-10 pr-[100px] md:py-4 md:pl-12 md:pr-[120px] rounded-full border bg-theme-input text-theme-text shadow-lg outline-none transition-all duration-300 text-sm md:text-lg font-medium ${
                 isValidationError 
                   ? "border-red-500/60 focus:border-red-500 focus:shadow-[0_0_15px_rgba(239,68,68,0.15)]" 
-                  : "border-theme-border focus:border-theme-accent focus:shadow-[0_8px_30px_rgba(0,0,0,0.03)]"
+                  : "border-theme-border/45 focus:border-theme-accent/70 focus:shadow-[0_8px_30px_rgba(0,0,0,0.03)]"
               }`}
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
@@ -226,7 +226,7 @@ function HomeComponent() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.99 }}
                   transition={{ type: "spring", stiffness: 550, damping: 36 }}
-                  className="absolute top-[110%] left-0 right-0 border border-theme-border bg-theme-card/95 backdrop-blur-md rounded-2xl md:rounded-3xl shadow-lg z-50 overflow-hidden py-1.5 md:py-2.5 select-none origin-top"
+                  className="absolute top-[110%] left-0 right-0 border border-theme-border/40 bg-theme-card/95 backdrop-blur-md rounded-2xl md:rounded-3xl shadow-lg z-50 overflow-hidden py-1.5 md:py-2.5 select-none origin-top"
                 >
                   {suggestions.slice(0, 7).map((item, idx) => (
                     <button
@@ -258,7 +258,7 @@ function HomeComponent() {
           variants={itemVariants}
           className="flex flex-col items-center gap-2 md:gap-3 mb-6 md:mb-8 select-none"
         >
-          <div className="flex p-0.5 md:p-1 bg-theme-card/60 backdrop-blur-md border border-theme-border rounded-full shadow-md relative">
+          <div className="flex p-0.5 md:p-1 bg-theme-card/60 backdrop-blur-md border border-theme-border/35 rounded-full shadow-md relative">
             <button
               type="button"
               onClick={() => setScrapeMode(false)}
@@ -321,7 +321,7 @@ function HomeComponent() {
               <button
                 key={index}
                 onClick={() => executeSearch(chip)}
-                className="px-3 py-1 md:px-4 md:py-1.5 bg-theme-card/40 hover:bg-theme-accent/15 border border-theme-border hover:border-theme-accent text-theme-text hover:text-theme-accent rounded-full text-[10px] md:text-xs font-semibold shadow-2xs transition-all duration-150 hover:scale-102 active:scale-98"
+                className="px-3 py-1 md:px-4 md:py-1.5 bg-theme-card/40 hover:bg-theme-accent/15 border border-theme-border/40 hover:border-theme-accent/55 text-theme-text hover:text-theme-accent rounded-full text-[10px] md:text-xs font-semibold shadow-2xs transition-all duration-150 hover:scale-102 active:scale-98"
               >
                 {chip}
               </button>
@@ -336,7 +336,7 @@ function HomeComponent() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-xl bg-theme-card/40 border border-theme-border backdrop-blur-md rounded-2xl p-3 md:p-4 shadow-sm mb-6 md:mb-8"
+              className="w-full max-w-xl bg-theme-card/40 border border-theme-border/35 backdrop-blur-md rounded-2xl p-3 md:p-4 shadow-sm mb-6 md:mb-8"
             >
               <div className="flex items-center justify-between text-[9px] md:text-[10px] font-extrabold uppercase tracking-widest text-theme-text opacity-45 mb-2.5 md:mb-3 px-1 select-none">
                 <span className="flex items-center gap-1.5"><FaHistory className="text-theme-accent" /> RECENT</span>
