@@ -21,7 +21,7 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
       tl.fromTo(
         "[data-gsap='demo-header']",
         { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.42, clearProps: "transform" },
+        { y: 0, opacity: 1, duration: 0.42, stagger: 0.06, clearProps: "transform" },
       ).fromTo(
         "[data-gsap='demo-player']",
         { y: 92, opacity: 0, scale: 0.9, rotationX: 14, transformOrigin: "50% 100%" },
@@ -45,14 +45,17 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
   };
 
   return (
-    <div ref={containerRef} className="space-y-6" style={{ perspective: "1200px" }}>
-      <div className="text-center max-w-xl mx-auto">
+    <div ref={containerRef} className="space-y-5" style={{ perspective: "1200px" }}>
+      <div className="text-center max-w-xl mx-auto space-y-2">
         <h1
           data-gsap="demo-header"
           className="text-2xl sm:text-4xl font-bold font-serif-lumen text-theme-text leading-tight"
         >
           How a query unfolds in <span className="italic text-theme-accent">real time.</span>
         </h1>
+        <p data-gsap="demo-header" className="text-xs sm:text-sm text-theme-muted leading-relaxed">
+          Instant suggestions, full-bleed photos &amp; videos, and seamless theme switching in one calm canvas.
+        </p>
       </div>
 
       <div
@@ -97,6 +100,14 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
           )}
         </div>
       </div>
+
+      <p
+        data-gsap="demo-header"
+        className="text-center text-[11px] sm:text-xs font-medium text-theme-muted/85 max-w-lg mx-auto leading-relaxed"
+      >
+        Press <span className="font-bold text-theme-text">/</span> anytime to jump to the bottom command bar &bull;
+        Hover any photo or video to clear overlays &bull; Every link opens right inside your tab.
+      </p>
 
       <div className="flex items-center justify-between pt-1">
         <button
