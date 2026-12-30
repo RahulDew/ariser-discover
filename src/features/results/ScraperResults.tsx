@@ -55,7 +55,7 @@ const groupMeta = (meta: Record<string, string>) => {
 // ─── MetaBadge ────────────────────────────────────────────────────────────────
 
 const MetaBadge: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="flex flex-col gap-1.5 p-3.5 bg-theme-card border border-theme-border rounded-2xl hover:border-theme-accent transition-colors duration-200 shadow-4xs">
+  <div className="flex flex-col gap-1.5 p-3.5 bg-theme-card/65 border border-theme-border/35 rounded-2xl hover:border-theme-accent/50 transition-colors duration-200 shadow-4xs">
     <span className="text-[9px] font-extrabold uppercase tracking-widest text-theme-accent leading-none">
       {label}
     </span>
@@ -308,13 +308,13 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
             {/* ── 1. Floating Toolbar ── */}
             <motion.div
               variants={cardVariants}
-              className="p-4 border border-theme-border bg-theme-card/30 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 select-none shadow-sm"
+              className="p-4 border border-theme-border/35 bg-theme-card/30 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 select-none shadow-sm"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
                   alt=""
-                  className="w-8 h-8 rounded-lg flex-shrink-0 bg-white p-1 border border-theme-border shadow-3xs"
+                  className="w-8 h-8 rounded-lg flex-shrink-0 bg-white/95 p-1 border border-theme-border/35 shadow-3xs"
                   onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                 />
                 <div className="min-w-0">
@@ -335,7 +335,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                 </span>
                 <button
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-card hover:bg-theme-accent/10 border border-theme-border hover:border-theme-accent text-theme-text/70 hover:text-theme-accent rounded-full text-xs font-bold transition-all shadow-3xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-card hover:bg-theme-accent/10 border border-theme-border/40 hover:border-theme-accent text-theme-text/70 hover:text-theme-accent rounded-full text-xs font-bold transition-all shadow-3xs"
                   title="Download Raw Extracted JSON Data"
                 >
                   <FaDownload className="text-[10px]" />
@@ -355,10 +355,10 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
             {/* ── 2. Hero Card ── */}
             <motion.div
               variants={cardVariants}
-              className="border border-theme-border bg-theme-card/30 rounded-3xl overflow-hidden shadow-sm"
+              className="border border-theme-border/35 bg-theme-card/30 rounded-3xl overflow-hidden shadow-sm"
             >
               {ogImage ? (
-                <div className="relative w-full aspect-[16/9] md:aspect-[21/9] bg-theme-card/50 overflow-hidden border-b border-theme-border">
+                <div className="relative w-full aspect-[16/9] md:aspect-[21/9] bg-theme-card/50 overflow-hidden border-b border-theme-border/30">
                   <img
                     src={ogImage}
                     alt={ogImageAlt}
@@ -417,7 +417,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
             {(og.length > 0 || twitter.length > 0 || other.length > 0) && (
               <motion.div
                 variants={cardVariants}
-                className="border border-theme-border bg-theme-card/30 rounded-3xl overflow-hidden shadow-3xs"
+                className="border border-theme-border/35 bg-theme-card/30 rounded-3xl overflow-hidden shadow-3xs"
               >
                 <button
                   onClick={() => setShowMeta(!showMeta)}
