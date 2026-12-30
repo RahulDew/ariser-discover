@@ -396,44 +396,52 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
         {data.topStories && data.topStories.length > 0 && (
           <motion.div
             variants={cardVariants}
-            className="border border-theme-border bg-theme-card/10 p-5 rounded-3xl space-y-3.5"
+            className="border border-theme-border/30 bg-theme-card/15 p-5 rounded-3xl space-y-3.5"
           >
             <h4 className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent leading-none select-none flex items-center gap-1.5">
               <span>📰</span> Top Stories
             </h4>
             
             {/* Horizontal scroll news grid */}
-            <div className="flex gap-4 overflow-x-auto scrollbar-none pb-2 select-none">
+            <div className="flex gap-4 overflow-x-auto scrollbar-none pb-1 select-none">
               {data.topStories.map((story, si) => (
                 <a
                   key={si}
                   href={story.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-64 flex-shrink-0 border border-theme-border bg-theme-card/40 rounded-2xl overflow-hidden hover:border-theme-accent hover:shadow-2xs transition-all duration-200 flex flex-col justify-between group"
+                  className={`group relative w-64 flex-shrink-0 rounded-2xl overflow-hidden ring-1 ring-inset ring-theme-border/25 shadow-xs hover:shadow-md transition-all duration-200 ${
+                    story.imageUrl ? "h-44 bg-black" : "p-4 bg-theme-card/45 flex flex-col justify-between"
+                  }`}
                 >
-                  <div className="p-4 space-y-2">
-                    {/* Source and timestamp */}
-                    <div className="flex items-center justify-between text-4xs font-extrabold uppercase tracking-wider text-theme-text opacity-50">
-                      <span>{story.source}</span>
-                      <span>• {story.date}</span>
-                    </div>
-                    {/* Title */}
-                    <h5 className="text-xs font-bold font-serif-lumen text-theme-text group-hover:text-theme-accent transition-colors leading-tight line-clamp-3">
-                      {story.title}
-                    </h5>
-                  </div>
-                  
-                  {/* Aspect-video image at bottom if present */}
-                  {story.imageUrl && (
-                    <div className="h-28 w-full overflow-hidden border-t border-theme-border relative">
+                  {story.imageUrl ? (
+                    <>
                       <img
                         src={story.imageUrl}
                         alt={story.title}
                         loading="lazy"
-                        className="w-full h-full object-cover transition duration-300 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         onError={(e) => { e.currentTarget.style.display = "none"; }}
                       />
+                      <div className="absolute inset-x-0 bottom-0 pointer-events-none bg-gradient-to-t from-black/90 via-black/55 to-transparent pt-10 px-3.5 pb-3 space-y-1 opacity-100 group-hover:opacity-0 transition-opacity duration-200">
+                        <div className="flex items-center justify-between text-4xs font-extrabold uppercase tracking-wider text-white/75">
+                          <span className="truncate">{story.source}</span>
+                          <span className="flex-shrink-0">&bull; {story.date}</span>
+                        </div>
+                        <h5 className="text-xs font-bold font-serif-lumen text-white leading-tight line-clamp-2">
+                          {story.title}
+                        </h5>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-4xs font-extrabold uppercase tracking-wider text-theme-text opacity-50">
+                        <span>{story.source}</span>
+                        <span>&bull; {story.date}</span>
+                      </div>
+                      <h5 className="text-xs font-bold font-serif-lumen text-theme-text group-hover:text-theme-accent transition-colors leading-tight line-clamp-3">
+                        {story.title}
+                      </h5>
                     </div>
                   )}
                 </a>

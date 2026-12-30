@@ -188,7 +188,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
 
       {/* Overlaid bottom dark gradient + info; hidden cleanly when inspecting on hover */}
       <div
-        className={`absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-black/85 via-black/45 to-transparent pt-10 px-3 pb-2.5 flex items-end justify-between gap-2 transition-opacity duration-200 ${
+        className={`absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-12 px-3 pb-2.5 flex items-end justify-between gap-2 transition-opacity duration-200 ${
           canHideOverlayOnHover
             ? "opacity-100 group-hover:opacity-0"
             : "opacity-100"

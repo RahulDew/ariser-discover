@@ -65,7 +65,7 @@ describe("ImageResults and ImageViewer", () => {
 
     // Overlay caption is rendered inside the image tile with a dark gradient that hides on hover
     const firstCard = firstTrigger.closest("article");
-    const overlayCaption = firstCard?.querySelector('[class*="from-black/85"]');
+    const overlayCaption = firstCard?.querySelector('[class*="from-black/90"]');
     expect(overlayCaption).toBeInTheDocument();
     expect(overlayCaption).toHaveClass("group-hover:opacity-0");
 
