@@ -219,7 +219,7 @@ function SearchComponent() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.15, ease: "easeOut" }}
-      className="min-h-screen flex flex-col justify-between bg-theme-bg relative"
+      className="min-h-screen flex flex-col justify-between bg-theme-bg relative pb-20 sm:pb-24"
     >
       
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
