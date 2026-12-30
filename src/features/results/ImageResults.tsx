@@ -135,6 +135,10 @@ const ImageTile: React.FC<ImageTileProps> = ({
     img.imageWidth > 0 &&
     img.imageHeight > 0;
 
+  const isPortrait =
+    typeof img.imageWidth === "number" &&
+    typeof img.imageHeight === "number" &&
+    img.imageHeight >= img.imageWidth;
   const activeSrc =
     useFallbackThumb && img.thumbnailUrl ? img.thumbnailUrl : img.imageUrl || img.thumbnailUrl || "";
   const canHideOverlayOnHover = !errored && Boolean(activeSrc);
@@ -186,7 +190,9 @@ const ImageTile: React.FC<ImageTileProps> = ({
                       onImageLayoutReady();
                     }
                   }}
-                  className="w-full h-full object-cover transition-transform duration-[220ms] ease-out group-hover:scale-[1.03]"
+                  className={`w-full h-full object-cover ${
+                    isPortrait ? "object-[50%_20%]" : "object-center"
+                  } transition-transform duration-[220ms] ease-out group-hover:scale-[1.03]`}
                 />
               </div>
             </div>

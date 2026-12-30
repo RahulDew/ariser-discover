@@ -111,7 +111,8 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
 
   // Top Highlights — built strictly from real Serper snippets
   const getLeadHighlights = () => {
-    const clean = (raw?: string) => raw?.replace(/(\s*\.\.\.\s*|^\s*)/g, "").trim() || "";
+    const clean = (raw?: string) =>
+      raw?.replace(/\s*\.{2,}\s*/g, " ").replace(/[,\s;:\-]+$/, "").trim() || "";
     const first = clean(organicList[0]?.snippet);
     const second = clean(organicList[1]?.snippet);
     return { first, second };
@@ -631,9 +632,9 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
       {relatedSearches.length > 0 && (
         <motion.div
           variants={cardVariants}
-          className="col-span-1 lg:col-span-12 border-t border-theme-border pt-6 mt-4 pl-1"
+          className="col-span-1 lg:col-span-12 border-t border-theme-border/35 pt-6 mt-4 pl-1"
         >
-          <h4 className="text-sm font-bold text-theme-accent mb-4 select-none flex items-center gap-2 font-serif-lumen italic">
+          <h4 className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent mb-4 select-none flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-theme-accent animate-pulse" />
             Related Searches
           </h4>
@@ -643,7 +644,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                 <Link
                   to="/search"
                   search={{ q: term.query, type: "search" }}
-                  className="px-4 py-2 bg-theme-card hover:bg-theme-accent/15 border border-theme-border text-theme-text hover:text-theme-accent rounded-full text-xs font-bold shadow-2xs transition flex items-center gap-2"
+                  className="px-4 py-2 bg-theme-card/65 hover:bg-theme-accent/15 border border-theme-border/40 hover:border-theme-accent/45 text-theme-text hover:text-theme-accent rounded-full text-xs font-bold shadow-2xs transition flex items-center gap-2"
                 >
                   <FaSearch className="text-[10px] text-theme-accent opacity-85" />
                   {term.query}

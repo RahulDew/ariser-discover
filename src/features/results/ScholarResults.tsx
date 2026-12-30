@@ -31,13 +31,14 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
   }
 
   return (
-    <div className="space-y-6 max-w-4xl animate-fade-in">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-fade-in">
       {articles.map((item, idx) => (
         <motion.div
           key={idx}
           variants={cardVariants}
-          className="p-6 border border-theme-border/35 bg-theme-card/30 rounded-3xl hover:border-theme-accent/35 hover:shadow-2xs transition-all duration-200"
+          className="flex flex-col justify-between p-6 border border-theme-border/35 bg-theme-card/30 rounded-3xl hover:border-theme-accent/35 hover:shadow-2xs transition-all duration-200 min-w-0"
         >
+          <div>
           {/* Header row */}
           <div className="flex items-start justify-between gap-4 mb-3.5 select-none">
             <div className="flex items-center gap-2">
@@ -78,6 +79,7 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
           <p className="text-sm text-theme-text/80 leading-relaxed mb-4">
             {item.snippet}
           </p>
+          </div>
 
           {/* Actions */}
           <div className="flex items-center gap-3">

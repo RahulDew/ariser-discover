@@ -412,7 +412,7 @@ function SearchComponent() {
                       fastScrollToTop();
                     }}
                     disabled={page === 1}
-                    className="flex items-center gap-2 px-4 py-2 rounded-full border border-theme-border/40 bg-theme-card/45 text-theme-text text-xs sm:text-sm font-bold hover:bg-theme-accent/10 hover:border-theme-accent/45 hover:text-theme-accent transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 px-4 py-2 rounded-full border border-theme-border/40 bg-theme-card/45 text-theme-text text-xs sm:text-sm font-bold hover:bg-theme-accent/10 hover:border-theme-accent/45 hover:text-theme-accent transition-all duration-150 disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     ← Prev
                   </button>
@@ -428,7 +428,7 @@ function SearchComponent() {
                       fastScrollToTop();
                     }}
                     disabled={!hasMoreResults}
-                    className="flex items-center gap-2 px-4 py-2 rounded-full border border-theme-border/40 bg-theme-card/45 text-theme-text text-xs sm:text-sm font-bold hover:bg-theme-accent/10 hover:border-theme-accent/45 hover:text-theme-accent transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 px-4 py-2 rounded-full border border-theme-border/40 bg-theme-card/45 text-theme-text text-xs sm:text-sm font-bold hover:bg-theme-accent/10 hover:border-theme-accent/45 hover:text-theme-accent transition-all duration-150 disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     Next →
                   </button>
