@@ -18,8 +18,9 @@ interface RelatedSearch {
 
 interface PeopleAlsoAskItem {
   question: string;
-  snippet: string;
-  title: string;
+  snippet?: string;
+  answer?: string;
+  title?: string;
   link: string;
 }
 
@@ -545,15 +546,17 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                         className="overflow-hidden"
                       >
                         <div className="px-4 pb-4 text-xs md:text-sm text-theme-text/85 space-y-3 leading-relaxed border-t border-theme-border pt-3">
-                          <p>{item.snippet}</p>
-                          <div className="flex items-center justify-between">
+                          {(item.snippet || item.answer) && (
+                            <p>{item.snippet || item.answer}</p>
+                          )}
+                          <div className="flex items-center justify-between gap-2">
                             <a
                               href={item.link}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-theme-accent font-semibold hover:underline text-2xs truncate max-w-[80%]"
+                              className="text-theme-accent font-semibold hover:underline text-2xs truncate max-w-[85%]"
                             >
-                              {item.title}
+                              {item.title || "View source answer →"}
                             </a>
                             <button
                               onClick={(e) => handleCopyLink(e, item.link)}
