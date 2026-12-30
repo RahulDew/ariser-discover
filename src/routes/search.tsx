@@ -253,7 +253,6 @@ function SearchComponent() {
               page: 1,
             });
           }}
-          totalResults={activeDataForStats?.searchInformation?.totalResults}
         />
       </div>
 
