@@ -60,6 +60,7 @@ export const SearchSkeletonSvg: React.FC<SearchSkeletonSvgProps> = ({
 
   const zoneHandlers = (id: string) => ({
     onMouseEnter: () => onZoneEnter?.(id),
+    onClick: () => onZoneEnter?.(id),
     className: "cursor-pointer",
   });
 

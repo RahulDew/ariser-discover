@@ -121,7 +121,11 @@ export const ScatteredSvgBackdrop: React.FC<ScatteredSvgBackdropProps> = ({ acti
   );
 
   return (
-    <div ref={containerRef} className="fixed inset-0 pointer-events-none overflow-hidden z-[5] select-none">
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none overflow-hidden z-[5] select-none"
+    >
       {/* Subtle architectural dot-grid canvas */}
       <div
         style={{
@@ -138,7 +142,7 @@ export const ScatteredSvgBackdrop: React.FC<ScatteredSvgBackdropProps> = ({ acti
           <div
             key={item.id}
             data-scatter-icon
-            className={`group pointer-events-auto cursor-pointer absolute ${item.positionClass} hidden sm:flex flex-col items-center p-2`}
+            className={`group pointer-events-auto absolute ${item.positionClass} hidden sm:flex flex-col items-center p-2`}
           >
             <div data-parallax-layer data-float-depth={item.depth} className="pointer-events-none will-change-transform">
               <div data-float-layer className="pointer-events-none will-change-transform flex flex-col items-center gap-1.5">
