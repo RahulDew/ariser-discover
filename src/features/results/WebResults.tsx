@@ -177,41 +177,39 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                 onError={() => setFailedFactsImageUrl(trimmedFactsImage ?? null)}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
-              <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2 z-10">
+              <div className="absolute inset-x-4 bottom-3.5 flex flex-col items-start gap-1.5 z-10">
+                {factsCard.type && (
+                  <span className="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-white/95 border border-white/20 max-w-full truncate">
+                    {factsCard.type}
+                  </span>
+                )}
                 <h3 className="font-serif-lumen italic text-white text-xl drop-shadow-md font-bold leading-tight">
                   {factsCard.title}
                 </h3>
-                {factsCard.type && (
-                  <span className="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-xs text-white/95 border border-white/20 flex-shrink-0">
-                    {factsCard.type}
-                  </span>
-                )}
               </div>
             </div>
           ) : (
-            <div className="px-5 py-4 border-b border-theme-border/30 bg-gradient-to-br from-theme-accent/10 via-theme-card/55 to-transparent">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-9 h-9 rounded-xl bg-theme-accent/15 border border-theme-accent/25 text-theme-accent flex items-center justify-center flex-shrink-0 font-serif-lumen font-bold text-base select-none">
-                    {factsCard.title.charAt(0).toUpperCase() || <FaBookOpen className="text-sm" />}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="text-lg font-bold font-serif-lumen text-theme-text leading-snug break-words">
-                      {factsCard.title}
-                    </h3>
-                    {factsCard.website && (
-                      <p className="text-[11px] font-medium text-theme-muted truncate">
-                        {getDomainHost(factsCard.website).replace(/^www\./, "")}
-                      </p>
-                    )}
-                  </div>
+            <div className="px-5 py-4 border-b border-theme-border/30 bg-gradient-to-br from-theme-accent/10 via-theme-card/55 to-transparent space-y-2.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-xl bg-theme-accent/15 border border-theme-accent/25 text-theme-accent flex items-center justify-center flex-shrink-0 font-serif-lumen font-bold text-base select-none">
+                  {factsCard.title.charAt(0).toUpperCase() || <FaBookOpen className="text-sm" />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-lg font-bold font-serif-lumen text-theme-text leading-snug break-words">
+                    {factsCard.title}
+                  </h3>
+                  {factsCard.website && (
+                    <p className="text-[11px] font-medium text-theme-muted truncate">
+                      {getDomainHost(factsCard.website).replace(/^www\./, "")}
+                    </p>
+                  )}
                 </div>
-                {factsCard.type && (
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-theme-accent/15 text-theme-accent border border-theme-accent/20 flex-shrink-0 select-none">
-                    {factsCard.type}
-                  </span>
-                )}
               </div>
+              {factsCard.type && (
+                <span className="inline-block max-w-full truncate text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-theme-accent/15 text-theme-accent border border-theme-accent/20 select-none">
+                  {factsCard.type}
+                </span>
+              )}
             </div>
           )}
           {(factsCard.description || factsCard.link || factsCard.website || factsCard.facts.length > 0) && (

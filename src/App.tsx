@@ -3,6 +3,7 @@ import { MotionConfig } from "framer-motion";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { Route as rootRoute } from "./routes/__root";
 import { indexRoute } from "./routes/index";
+import { getStartedRoute } from "./routes/get-started";
 import { searchRoute } from "./routes/search";
 import { helpRoute } from "./routes/help";
 import { customizeRoute } from "./routes/customize";
@@ -12,7 +13,7 @@ import "./styles/global.css";
 import "./styles/fonts.css";
 
 // Programmatically build route tree
-const routeTree = rootRoute.addChildren([indexRoute, searchRoute, helpRoute, customizeRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, getStartedRoute, searchRoute, helpRoute, customizeRoute]);
 
 // Initialize the router instance
 const router = createRouter({

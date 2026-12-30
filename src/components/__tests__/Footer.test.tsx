@@ -19,6 +19,7 @@ describe("Footer", () => {
       "https://github.com/RahulDew"
     );
     expect(screen.getByRole("link", { name: /Help/i })).toHaveAttribute("href", "/help");
+    expect(screen.getByRole("link", { name: /Tour/i })).toHaveAttribute("href", "/get-started");
     expect(screen.queryByRole("link", { name: /Customize Theme/i })).not.toBeInTheDocument();
   });
 });

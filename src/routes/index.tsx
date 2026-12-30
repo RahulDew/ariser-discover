@@ -17,11 +17,17 @@ export const indexRoute = createRoute({
 
 function HomeComponent() {
   const router = useRouter();
-  const { searchHistory, clearHistory, removeFromHistory, themeId, mode } = useAppStore();
+  const { searchHistory, clearHistory, removeFromHistory, themeId, mode, hasCompletedOnboarding } = useAppStore();
   const [localSearch, setLocalSearch] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [scrapeMode, setScrapeMode] = useState(false);
+
+  useEffect(() => {
+    if (!hasCompletedOnboarding) {
+      router.navigate({ to: "/get-started", replace: true });
+    }
+  }, [hasCompletedOnboarding, router]);
 
   useEffect(() => {
     document.title = "Ariser Discover - Search softly";
@@ -107,6 +113,10 @@ function HomeComponent() {
       transition: { type: "spring" as const, stiffness: 450, damping: 32 },
     },
   };
+
+  if (!hasCompletedOnboarding) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between items-center relative bg-theme-bg">

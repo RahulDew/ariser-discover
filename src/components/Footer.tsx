@@ -26,6 +26,13 @@ const Footer: React.FC<FooterProps> = ({ className = "mt-auto" }) => {
         >
           Help
         </Link>
+        <span className="text-theme-text/30 mx-1">&bull;</span>
+        <Link
+          to="/get-started"
+          className="font-bold text-theme-text hover:text-theme-accent transition underline decoration-theme-accent/30 hover:decoration-theme-accent decoration-2 underline-offset-4"
+        >
+          Tour
+        </Link>
       </div>
     </footer>
   );
