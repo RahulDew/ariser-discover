@@ -379,7 +379,6 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                     plainText={data?.text}
                     baseUrl={hero.pageUrl || normalizedUrl}
                     stats={stats}
-                    outline={outline}
                     expanded={articleExpanded}
                     onToggleExpanded={() => setArticleExpanded((prev) => !prev)}
                   />

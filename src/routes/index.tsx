@@ -129,8 +129,8 @@ function HomeComponent() {
       >
         <h1 className="sr-only">Ariser Discover</h1>
         <motion.div variants={itemVariants} className="mb-3 flex items-start justify-start gap-3 relative">
-          <Brand size="xl" className="drop-shadow-[0_4px_16px_rgba(var(--color-accent),0.15)] hidden md:inline-block" />
-          <Brand size="lg" className="drop-shadow-[0_4px_16px_rgba(var(--color-accent),0.15)] md:hidden" />
+          <Brand size="xl" className="drop-shadow-[0_4px_16px_rgb(var(--rgb-accent)/0.15)] hidden md:inline-block" />
+          <Brand size="lg" className="drop-shadow-[0_4px_16px_rgb(var(--rgb-accent)/0.15)] md:hidden" />
         </motion.div>
 
         <motion.p 

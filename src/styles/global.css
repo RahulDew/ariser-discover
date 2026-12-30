@@ -3,23 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --color-bg: #FDF6EC;
-  --color-text: #2E2724;
-  --color-accent: #D66240;
-  --color-accent-hover: #B85031;
-  --color-card-bg: #F7EBDA;
+  --color-bg: #FDF8F2;
+  --color-text: #27201D;
+  --color-accent: #C14B2C;
+  --color-accent-hover: #A63D22;
+  --color-card-bg: #F5ECE0;
   --color-input-bg: #FFFDF9;
-  --color-border: #E8D5BE;
-  --color-muted-text: #756A64;
+  --color-border: #E4D1BC;
+  --color-muted-text: #6B5F59;
 
-  --rgb-bg: 253 246 236;
-  --rgb-text: 46 39 36;
-  --rgb-accent: 214 98 64;
-  --rgb-accent-hover: 184 80 49;
-  --rgb-card-bg: 247 235 218;
+  --rgb-bg: 253 248 242;
+  --rgb-text: 39 32 29;
+  --rgb-accent: 193 75 44;
+  --rgb-accent-hover: 166 61 34;
+  --rgb-card-bg: 245 236 224;
   --rgb-input-bg: 255 253 249;
-  --rgb-border: 232 213 190;
-  --rgb-muted-text: 117 106 100;
+  --rgb-border: 228 209 188;
+  --rgb-muted-text: 107 95 89;
 
   --font-family-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-family-display: 'Playfair Display', Georgia, serif;
@@ -37,10 +37,6 @@
 }
 
 @layer utilities {
-  .bg-theme-accent-hover {
-    background-color: var(--color-accent-hover);
-  }
-
   /* Hide scrollbars for scrollable rows */
   .scrollbar-none::-webkit-scrollbar {
     display: none;

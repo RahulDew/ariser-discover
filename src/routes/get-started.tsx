@@ -95,7 +95,7 @@ export function GetStartedComponent() {
               <div
                 ref={progressFillRef}
                 style={{ width: progressPercent }}
-                className="h-full rounded-full bg-theme-accent shadow-[0_0_12px_rgba(var(--rgb-accent),0.6)]"
+                className="h-full rounded-full bg-theme-accent shadow-[0_0_12px_rgb(var(--rgb-accent)/0.6)]"
               />
             </div>
             <div className="flex items-center gap-1 shrink-0" aria-hidden="true">

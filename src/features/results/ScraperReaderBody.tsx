@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { FaCheck, FaChevronDown, FaChevronUp, FaCode, FaCopy, FaFileAlt } from "react-icons/fa";
-import { assignHeadingId, OutlineHeading, ReaderStats } from "../../lib/scraperMarkdown";
+import { assignHeadingId, ReaderStats } from "../../lib/scraperMarkdown";
 import { normalizeScrapeUrl } from "../../lib/scraperHero";
 
 interface ScraperReaderBodyProps {
@@ -10,7 +10,6 @@ interface ScraperReaderBodyProps {
   plainText?: string;
   baseUrl: string;
   stats: ReaderStats;
-  outline: OutlineHeading[];
   expanded: boolean;
   onToggleExpanded: () => void;
 }
@@ -87,8 +86,113 @@ export const ScraperReaderBody: React.FC<ScraperReaderBodyProps> = ({
     }
   };
 
-  // Create a fresh Map on every render so heading IDs match parseMarkdownOutline() deterministically
-  const seenHeadingIds = new Map<string, number>();
+  const seenHeadingIdsRef = useRef<Map<string, number>>(new Map());
+  seenHeadingIdsRef.current.clear();
+
+  const resolveIndexedHeadingId = (children: React.ReactNode): string | undefined => {
+    const clean = extractNodeText(children).replace(/\s+#+\s*$/, "").trim();
+    if (clean.length < 2 || clean.length > 110) return undefined;
+    return assignHeadingId(clean, seenHeadingIdsRef.current);
+  };
+
+  const markdownComponents = useMemo(
+    () => ({
+      h1: ({ children }: { children?: React.ReactNode }) => (
+        <h1 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-2xl sm:text-3xl font-bold font-serif-lumen text-theme-text pt-2 pb-1 leading-tight">
+          {children}
+        </h1>
+      ),
+      h2: ({ children }: { children?: React.ReactNode }) => (
+        <h2 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-xl sm:text-2xl font-bold font-serif-lumen text-theme-accent pt-5 pb-1 border-b border-theme-border/25 leading-snug">
+          {children}
+        </h2>
+      ),
+      h3: ({ children }: { children?: React.ReactNode }) => (
+        <h3 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-base sm:text-lg font-bold font-serif-lumen text-theme-text pt-3 leading-snug">
+          {children}
+        </h3>
+      ),
+      p: ({ children }: { children?: React.ReactNode }) => (
+        <p className="text-sm sm:text-[15.5px] text-theme-text/85 leading-[1.82] font-serif-lumen">
+          {children}
+        </p>
+      ),
+      ul: ({ children }: { children?: React.ReactNode }) => (
+        <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-theme-text/85 leading-relaxed font-serif-lumen">
+          {children}
+        </ul>
+      ),
+      ol: ({ children }: { children?: React.ReactNode }) => (
+        <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-[15px] text-theme-text/85 leading-relaxed font-serif-lumen">
+          {children}
+        </ol>
+      ),
+      blockquote: ({ children }: { children?: React.ReactNode }) => (
+        <blockquote className="border-l-2 border-theme-accent pl-4 py-2 pr-3 bg-theme-accent/5 rounded-r-xl italic text-theme-text/80 text-sm sm:text-[15px]">
+          {children}
+        </blockquote>
+      ),
+      a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
+        const safe = resolveSafeHref(href, baseUrl);
+        if (!safe) return <span>{children}</span>;
+        return (
+          <a
+            href={safe}
+            rel="noopener noreferrer"
+            className="text-theme-accent font-medium underline decoration-theme-accent/35 underline-offset-2 hover:decoration-theme-accent transition-colors break-words"
+          >
+            {children}
+          </a>
+        );
+      },
+      img: ({ src, alt }: { src?: string; alt?: string }) => {
+        const safe = resolveSafeHref(src, baseUrl);
+        if (!safe) return null;
+        return (
+          <img
+            src={safe}
+            alt={alt || ""}
+            loading="lazy"
+            decoding="async"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = "none";
+            }}
+            className="my-3 max-h-[340px] w-auto max-w-full rounded-2xl border border-theme-border/30 bg-theme-card/45 object-contain shadow-xs"
+          />
+        );
+      },
+      table: ({ children }: { children?: React.ReactNode }) => (
+        <div className="my-5 overflow-x-auto rounded-2xl border border-theme-border/35 bg-theme-card/30">
+          <table className="w-full text-left text-xs sm:text-sm border-collapse">{children}</table>
+        </div>
+      ),
+      th: ({ children }: { children?: React.ReactNode }) => (
+        <th className="px-3.5 py-2.5 bg-theme-card/65 font-bold text-theme-accent border-b border-theme-border/35">
+          {children}
+        </th>
+      ),
+      td: ({ children }: { children?: React.ReactNode }) => (
+        <td className="px-3.5 py-2 text-theme-text/85 border-b border-theme-border/20 align-top">
+          {children}
+        </td>
+      ),
+      pre: ({ children }: { children?: React.ReactNode }) => (
+        <pre className="my-4 p-4 rounded-2xl bg-theme-bg/80 border border-theme-border/35 text-xs font-mono text-theme-text overflow-x-auto leading-relaxed">
+          {children}
+        </pre>
+      ),
+      code: ({ children, className }: { children?: React.ReactNode; className?: string }) => {
+        const isBlock = Boolean(className?.includes("language-"));
+        if (isBlock) return <code className={className}>{children}</code>;
+        return (
+          <code className="px-1.5 py-0.5 rounded bg-theme-card/80 border border-theme-border/30 font-mono text-[12px] text-theme-accent">
+            {children}
+          </code>
+        );
+      },
+    }),
+    [baseUrl]
+  );
 
   return (
     <div className="border border-theme-border/35 bg-theme-card/35 rounded-3xl overflow-hidden shadow-xs min-w-0">
@@ -149,113 +253,7 @@ export const ScraperReaderBody: React.FC<ScraperReaderBodyProps> = ({
           </pre>
         ) : (
           <div className="space-y-4 min-w-0">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                h1: ({ children }) => {
-                  const id = assignHeadingId(extractNodeText(children), seenHeadingIds);
-                  return (
-                    <h1 id={id} className="scroll-mt-8 text-2xl sm:text-3xl font-bold font-serif-lumen text-theme-text pt-2 pb-1 leading-tight">
-                      {children}
-                    </h1>
-                  );
-                },
-                h2: ({ children }) => {
-                  const id = assignHeadingId(extractNodeText(children), seenHeadingIds);
-                  return (
-                    <h2 id={id} className="scroll-mt-8 text-xl sm:text-2xl font-bold font-serif-lumen text-theme-accent pt-5 pb-1 border-b border-theme-border/25 leading-snug">
-                      {children}
-                    </h2>
-                  );
-                },
-                h3: ({ children }) => {
-                  const id = assignHeadingId(extractNodeText(children), seenHeadingIds);
-                  return (
-                    <h3 id={id} className="scroll-mt-8 text-base sm:text-lg font-bold font-serif-lumen text-theme-text pt-3 leading-snug">
-                      {children}
-                    </h3>
-                  );
-                },
-                p: ({ children }) => (
-                  <p className="text-sm sm:text-[15.5px] text-theme-text/85 leading-[1.82] font-serif-lumen">
-                    {children}
-                  </p>
-                ),
-                ul: ({ children }) => (
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-theme-text/85 leading-relaxed font-serif-lumen">
-                    {children}
-                  </ul>
-                ),
-                ol: ({ children }) => (
-                  <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-[15px] text-theme-text/85 leading-relaxed font-serif-lumen">
-                    {children}
-                  </ol>
-                ),
-                blockquote: ({ children }) => (
-                  <blockquote className="border-l-2 border-theme-accent pl-4 py-2 pr-3 bg-theme-accent/5 rounded-r-xl italic text-theme-text/80 text-sm sm:text-[15px]">
-                    {children}
-                  </blockquote>
-                ),
-                a: ({ href, children }) => {
-                  const safe = resolveSafeHref(href, baseUrl);
-                  if (!safe) return <span>{children}</span>;
-                  return (
-                    <a
-                      href={safe}
-                      rel="noopener noreferrer"
-                      className="text-theme-accent font-medium underline decoration-theme-accent/35 underline-offset-2 hover:decoration-theme-accent transition-colors break-words"
-                    >
-                      {children}
-                    </a>
-                  );
-                },
-                img: ({ src, alt }) => {
-                  const safe = resolveSafeHref(src, baseUrl);
-                  if (!safe) return null;
-                  return (
-                    <img
-                      src={safe}
-                      alt={alt || ""}
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = "none";
-                      }}
-                      className="my-3 max-h-[340px] w-auto max-w-full rounded-2xl border border-theme-border/30 bg-theme-card/45 object-contain shadow-xs"
-                    />
-                  );
-                },
-                table: ({ children }) => (
-                  <div className="my-5 overflow-x-auto rounded-2xl border border-theme-border/35 bg-theme-card/30">
-                    <table className="w-full text-left text-xs sm:text-sm border-collapse">{children}</table>
-                  </div>
-                ),
-                th: ({ children }) => (
-                  <th className="px-3.5 py-2.5 bg-theme-card/65 font-bold text-theme-accent border-b border-theme-border/35">
-                    {children}
-                  </th>
-                ),
-                td: ({ children }) => (
-                  <td className="px-3.5 py-2 text-theme-text/85 border-b border-theme-border/20 align-top">
-                    {children}
-                  </td>
-                ),
-                pre: ({ children }) => (
-                  <pre className="my-4 p-4 rounded-2xl bg-theme-bg/80 border border-theme-border/35 text-xs font-mono text-theme-text overflow-x-auto leading-relaxed">
-                    {children}
-                  </pre>
-                ),
-                code: ({ children, className }) => {
-                  const isBlock = Boolean(className?.includes("language-"));
-                  if (isBlock) return <code className={className}>{children}</code>;
-                  return (
-                    <code className="px-1.5 py-0.5 rounded bg-theme-card/80 border border-theme-border/30 font-mono text-[12px] text-theme-accent">
-                      {children}
-                    </code>
-                  );
-                },
-              }}
-            >
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
               {visibleContent}
             </ReactMarkdown>
           </div>
