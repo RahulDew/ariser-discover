@@ -11,7 +11,10 @@ interface ThemeStepProps {
 
 export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { themeId, mode, setTheme, toggleMode } = useAppStore();
+  const themeId = useAppStore((s) => s.themeId);
+  const mode = useAppStore((s) => s.mode);
+  const setTheme = useAppStore((s) => s.setTheme);
+  const toggleMode = useAppStore((s) => s.toggleMode);
   const activeTheme = THEMES[themeId] || THEMES.apricot;
 
   useGSAP(

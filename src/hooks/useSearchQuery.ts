@@ -21,7 +21,7 @@ export const useSearchQuery = (
   location?: string,
   ll?: string
 ) => {
-  const { addToHistory } = useAppStore();
+  const addToHistory = useAppStore((s) => s.addToHistory);
   const normalizedQuery = q ? q.trim() : "";
 
   const queryResult = useQuery({

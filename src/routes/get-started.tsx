@@ -19,7 +19,9 @@ const TOTAL_STEPS = 3;
 
 export function GetStartedComponent() {
   const router = useRouter();
-  const { themeId, mode, completeOnboarding } = useAppStore();
+  const themeId = useAppStore((s) => s.themeId);
+  const mode = useAppStore((s) => s.mode);
+  const completeOnboarding = useAppStore((s) => s.completeOnboarding);
   const [step, setStep] = useState(0);
   const stepPanelRef = useRef<HTMLDivElement>(null);
   const progressFillRef = useRef<HTMLDivElement>(null);

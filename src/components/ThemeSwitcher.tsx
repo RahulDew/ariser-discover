@@ -16,7 +16,10 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
   compact = false,
   showThemeName = false,
 }) => {
-  const { themeId, mode, setTheme, toggleMode } = useAppStore();
+  const themeId = useAppStore((s) => s.themeId);
+  const mode = useAppStore((s) => s.mode);
+  const setTheme = useAppStore((s) => s.setTheme);
+  const toggleMode = useAppStore((s) => s.toggleMode);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
