@@ -171,7 +171,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
           <a
             href={validWebsite}
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border/40 bg-theme-bg/70 hover:border-theme-accent/60 text-theme-text hover:text-theme-accent text-xs font-bold transition ml-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border/40 bg-theme-bg/70 hover:border-theme-accent/60 text-theme-text hover:text-theme-accent text-xs font-bold transition sm:ml-auto"
           >
             <FaGlobe className="text-[11px]" />
             <span>Website</span>

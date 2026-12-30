@@ -39,9 +39,9 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
       rel="noopener noreferrer"
       variants={variants}
       aria-label={`${item.title} — ${item.price} on ${item.source}`}
-      className="group relative block aspect-[4/5] rounded-3xl overflow-hidden bg-white/95 dark:bg-theme-card/85 ring-1 ring-inset ring-theme-border/25 shadow-xs hover:shadow-xl transition-all duration-200 select-none"
+      className="group relative block aspect-[4/5] rounded-3xl overflow-hidden bg-stone-50/95 dark:bg-stone-100/[0.92] ring-1 ring-inset ring-theme-border/30 shadow-xs hover:shadow-xl transition-all duration-200 select-none"
     >
-      <div className="w-full h-full flex items-center justify-center p-5">
+      <div className="w-full h-full flex items-center justify-center p-5 pb-12">
         {hasImage ? (
           <img
             src={item.imageUrl}
@@ -49,7 +49,7 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
             loading="lazy"
             decoding="async"
             onError={() => setImgError(true)}
-            className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105"
+            className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 text-theme-text/30">
@@ -60,12 +60,12 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
 
       {/* Bottom dark gradient + product info; hidden smoothly on hover to show clean product photo */}
       <div
-        className={`absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-16 px-4 pb-4 flex flex-col justify-end gap-1.5 transition-opacity duration-200 ${
+        className={`absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-black/90 via-black/65 to-transparent pt-16 px-4 pb-4 flex flex-col justify-end gap-1.5 transition-opacity duration-200 ${
           hasImage ? "opacity-100 group-hover:opacity-0" : "opacity-100"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/75 truncate">
+          <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/80 truncate">
             {item.source}
           </span>
           {ratingValid && (
@@ -73,7 +73,7 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
               <FaStar className="text-amber-400 text-[9px]" />
               <span>{item.rating!.toFixed(1)}</span>
               {item.ratingCount ? (
-                <span className="text-white/70">({item.ratingCount.toLocaleString()})</span>
+                <span className="text-white/75">({item.ratingCount.toLocaleString()})</span>
               ) : null}
             </span>
           )}
@@ -82,7 +82,7 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
           {item.title}
         </h4>
         {perkLabel && (
-          <span className="text-[10px] font-semibold text-emerald-300/90 truncate">
+          <span className="text-[10px] font-bold text-emerald-200 truncate">
             {perkLabel}
           </span>
         )}
