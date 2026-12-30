@@ -10,6 +10,7 @@ import {
   FaVolumeUp,
 } from "react-icons/fa";
 import { formatMediaTime } from "../../lib/video";
+import { sanitizeHttpUrl } from "../../lib/url";
 import { VideoThumbnail } from "./VideoThumbnail";
 
 interface VideoPlayerControlsProps {
@@ -134,7 +135,7 @@ export const VideoEmbedFallback: React.FC<VideoEmbedFallbackProps> = ({
         Inline playback is unavailable for {provider}. Watch directly on {source}.
       </p>
       <a
-        href={link}
+        href={sanitizeHttpUrl(link)}
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-lg"
       >

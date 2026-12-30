@@ -17,6 +17,7 @@ import {
   useGSAP,
   useMotionCapabilities,
 } from "../../lib/motion";
+import { getHostname as getDomain, sanitizeHttpUrl } from "../../lib/url";
 import { ImageViewer, ImageViewerItem } from "./ImageViewer";
 
 interface ImageResult extends ImageViewerItem {}
@@ -25,14 +26,6 @@ interface ImageResultsProps {
   data: { images?: ImageResult[] };
   cardVariants: any;
 }
-
-const getDomain = (url: string) => {
-  try {
-    return new URL(url).hostname.replace("www.", "");
-  } catch {
-    return url;
-  }
-};
 
 /** Fallback shown when image fails to load */
 const ImageFallback: React.FC<{ title: string }> = ({ title }) => (
@@ -209,7 +202,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
         }`}
       >
         <a
-          href={img.link}
+          href={sanitizeHttpUrl(img.link)}
           rel="noopener noreferrer"
           title={`${img.title} (${sourceLabel})`}
           onClick={(e) => e.stopPropagation()}
@@ -233,7 +226,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
           </span>
         )}
         <a
-          href={img.link}
+          href={sanitizeHttpUrl(img.link)}
           rel="noopener noreferrer"
           aria-label={`Open source page for ${img.title}`}
           onClick={(e) => e.stopPropagation()}

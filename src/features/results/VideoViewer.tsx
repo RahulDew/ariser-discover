@@ -20,6 +20,7 @@ import {
   requestPreferredPlaybackQuality,
 } from "../../lib/video";
 import { useSwipeGesture } from "../../hooks/useSwipeGesture";
+import { sanitizeHttpUrl } from "../../lib/url";
 import { VideoEmbedFallback, VideoPlayerControls } from "./VideoPlayerControls";
 import { VideoThumbnail } from "./VideoThumbnail";
 import type { VideoResult } from "./VideoResults";
@@ -164,13 +165,16 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
   useEffect(() => {
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const unlock = lockBodyScroll();
+    const shellEl = flipShellRef.current;
+    const trackEl = gestureTrackRef.current;
+    const backdropEl = backdropRef.current;
     const raf = requestAnimationFrame(() => closeButtonRef.current?.focus({ preventScroll: true }));
     return () => {
       cancelAnimationFrame(raf);
       unlock();
-      if (flipShellRef.current) gsap.killTweensOf(flipShellRef.current);
-      if (gestureTrackRef.current) gsap.killTweensOf(gestureTrackRef.current);
-      if (backdropRef.current) gsap.killTweensOf(backdropRef.current);
+      if (shellEl) gsap.killTweensOf(shellEl);
+      if (trackEl) gsap.killTweensOf(trackEl);
+      if (backdropEl) gsap.killTweensOf(backdropEl);
     };
   }, []);
 
@@ -237,23 +241,25 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     { scope: dialogRef, dependencies: [] }
   );
 
-  if (!activeVideo) return null;
-  const isEmbedFailed = !playable || !!embedErrorMap[activeVideo.link];
   const isPortrait = orientation === "portrait";
   const canPrev = selectedIndex > 0;
   const canNext = selectedIndex < videos.length - 1;
-  const PrevIcon = isPortrait ? FaChevronUp : FaChevronLeft;
-  const NextIcon = isPortrait ? FaChevronDown : FaChevronRight;
 
   const { touchActionClass, handlers: swipeHandlers } = useSwipeGesture(gestureTrackRef, {
     axis: isPortrait ? "vertical" : "horizontal",
     canPrev,
     canNext,
-    disabled: isClosingRef.current,
+    disabled: !activeVideo || isClosingRef.current,
     reducedMotion,
     onPrev: () => navigateBy(-1),
     onNext: () => navigateBy(1),
   });
+
+  if (!activeVideo) return null;
+  const isEmbedFailed = !playable || !!embedErrorMap[activeVideo.link];
+  const PrevIcon = isPortrait ? FaChevronUp : FaChevronLeft;
+  const NextIcon = isPortrait ? FaChevronDown : FaChevronRight;
+  const safeVideoLink = sanitizeHttpUrl(activeVideo.link);
 
   const renderNeighbor = (video: VideoResult | null, label: string, posClass: string, delta: -1 | 1) =>
     video ? (
@@ -286,7 +292,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
           <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 text-xs font-semibold truncate max-w-[200px]">{provider}</span>
         </div>
         <div className="flex items-center gap-2">
-          <a href={activeVideo.link} rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-lg transition">
+          <a href={safeVideoLink} rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-lg transition">
             <span>Open {provider}</span><FaExternalLinkAlt className="text-[10px]" />
           </a>
           <button ref={closeButtonRef} type="button" onClick={requestClose} aria-label="Close video viewer" className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition">

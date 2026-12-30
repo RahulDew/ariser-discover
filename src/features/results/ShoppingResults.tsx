@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { FaExternalLinkAlt, FaShoppingBag, FaStar } from "react-icons/fa";
+import { sanitizeHttpUrl } from "../../lib/url";
 import { NoData } from "../../components/NoData";
 import { buildStableResultKeys } from "../../lib/bento";
 
@@ -35,7 +36,7 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
 
   return (
     <motion.a
-      href={item.link}
+      href={sanitizeHttpUrl(item.link)}
       rel="noopener noreferrer"
       variants={variants}
       aria-label={`${item.title} — ${item.price} on ${item.source}`}

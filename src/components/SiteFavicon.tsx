@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { getHostname } from "../lib/url";
 import {
   FaAmazon,
   FaGithub,
@@ -15,16 +16,6 @@ interface SiteFaviconProps {
   size?: "sm" | "md";
   className?: string;
 }
-
-const getHostname = (raw?: string): string => {
-  if (!raw) return "";
-  try {
-    const normalized = raw.includes("://") ? raw : `https://${raw}`;
-    return new URL(normalized).hostname.replace(/^www\./, "").toLowerCase();
-  } catch {
-    return raw.replace(/^www\./, "").split("/")[0].toLowerCase();
-  }
-};
 
 /** Fallback brand glyph or initial when site favicon image is unavailable. */
 const BrandIconFallback: React.FC<{ domain: string }> = ({ domain }) => {
@@ -67,6 +58,10 @@ export const SiteFavicon: React.FC<SiteFaviconProps> = ({
 }) => {
   const domain = useMemo(() => getHostname(urlOrDomain), [urlOrDomain]);
   const [errored, setErrored] = useState(false);
+
+  useEffect(() => {
+    setErrored(false);
+  }, [domain]);
 
   const sizeClass = size === "sm" ? "w-4 h-4 p-[1px]" : "w-5 h-5 p-[2px]";
   const showImage = Boolean(domain) && !errored;

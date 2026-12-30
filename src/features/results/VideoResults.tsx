@@ -18,6 +18,7 @@ import {
 } from "../../lib/video";
 import { VideoThumbnail } from "./VideoThumbnail";
 import { VideoViewer } from "./VideoViewer";
+import { sanitizeHttpUrl } from "../../lib/url";
 
 export interface VideoResult {
   title: string;
@@ -269,7 +270,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
         </div>
 
         <a
-          href={vid.link}
+          href={sanitizeHttpUrl(vid.link)}
           rel="noopener noreferrer"
           aria-label={`Open ${vid.title} on ${vid.source}`}
           onClick={(e) => e.stopPropagation()}
