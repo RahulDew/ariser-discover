@@ -10,6 +10,7 @@ import {
   FaVolumeUp,
 } from "react-icons/fa";
 import { formatMediaTime } from "../../lib/video";
+import { VideoThumbnail } from "./VideoThumbnail";
 
 interface VideoPlayerControlsProps {
   playing: boolean;
@@ -117,13 +118,13 @@ export const VideoEmbedFallback: React.FC<VideoEmbedFallbackProps> = ({
   imageUrl,
 }) => (
   <div className="w-full h-full relative flex flex-col items-center justify-center text-center p-6 gap-4">
-    {imageUrl && (
-      <img
-        src={imageUrl}
-        alt={title}
-        className="absolute inset-0 w-full h-full object-cover opacity-30 blur-[2px]"
-      />
-    )}
+    <VideoThumbnail
+      link={link}
+      imageUrl={imageUrl}
+      alt={title}
+      loading="eager"
+      className="absolute inset-0 w-full h-full object-cover opacity-30 blur-[2px]"
+    />
     <div className="relative z-10 flex flex-col items-center gap-3 max-w-sm">
       <span className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white">
         <FaVideo className="text-lg" />

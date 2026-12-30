@@ -12,9 +12,16 @@ import {
 } from "react-icons/fa";
 import { Flip, gsap, MOTION_CONFIG, useGSAP, useMotionCapabilities } from "../../lib/motion";
 import { lockBodyScroll, safeRestoreFocus, trapFocusKeyDown } from "../../lib/a11y";
-import { detectVideoOrientation, detectVideoProvider, isPlayableVideoUrl } from "../../lib/video";
+import {
+  detectVideoOrientation,
+  detectVideoProvider,
+  HIGH_QUALITY_PLAYER_CONFIG,
+  isPlayableVideoUrl,
+  requestPreferredPlaybackQuality,
+} from "../../lib/video";
 import { useSwipeGesture } from "../../hooks/useSwipeGesture";
 import { VideoEmbedFallback, VideoPlayerControls } from "./VideoPlayerControls";
+import { VideoThumbnail } from "./VideoThumbnail";
 import type { VideoResult } from "./VideoResults";
 
 export interface VideoViewerProps {
@@ -47,7 +54,6 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
   const playerRef = useRef<ReactPlayer | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const isClosingRef = useRef(false);
-  const hasEnteredRef = useRef(false);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const selectedIndexRef = useRef(selectedIndex);
   selectedIndexRef.current = selectedIndex;
@@ -69,6 +75,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
   const [durationSeconds, setDurationSeconds] = useState(0);
   const [isSeeking, setIsSeeking] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [flipSettled, setFlipSettled] = useState(() => reducedMotion || !initialFlipState);
   const [embedErrorMap, setEmbedErrorMap] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -183,32 +190,49 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [navigateBy, orientation, playable, requestClose, toggleFullscreen]);
 
+  useEffect(() => {
+    if (flipSettled) return;
+    const timer = window.setTimeout(() => setFlipSettled(true), 450);
+    return () => window.clearTimeout(timer);
+  }, [flipSettled]);
+
   useGSAP(
     () => {
-      if (hasEnteredRef.current) return;
-      hasEnteredRef.current = true;
-      if (gestureTrackRef.current) {
-      gsap.killTweensOf(gestureTrackRef.current);
-      gsap.set(gestureTrackRef.current, { x: 0, y: 0 });
-    }
-    const shellEl = flipShellRef.current;
+      const shellEl = flipShellRef.current;
       const backdropEl = backdropRef.current;
       if (!shellEl || !backdropEl) return;
       if (reducedMotion) {
         gsap.set([backdropEl, shellEl], { opacity: 1, clearProps: "transform" });
+        setFlipSettled(true);
         return;
       }
-      gsap.fromTo(backdropEl, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" });
+      gsap.from(backdropEl, { opacity: 0, duration: 0.25, ease: "power2.out", clearProps: "opacity" });
       if (initialFlipState) {
         try {
           const vars = Flip.fit(shellEl, initialFlipState, { scale: true, getVars: true }) as Flip.FitReturnVars;
           if (vars && Number.isFinite(vars.x) && Number.isFinite(vars.y)) {
-            gsap.from(shellEl, { x: vars.x, y: vars.y, scaleX: vars.scaleX ?? 1, scaleY: vars.scaleY ?? 1, duration: MOTION_CONFIG.viewerDuration, ease: MOTION_CONFIG.viewerEase, clearProps: "transform" });
+            gsap.from(shellEl, {
+              x: vars.x,
+              y: vars.y,
+              scaleX: vars.scaleX ?? 1,
+              scaleY: vars.scaleY ?? 1,
+              duration: MOTION_CONFIG.viewerDuration,
+              ease: MOTION_CONFIG.viewerEase,
+              clearProps: "transform",
+              onComplete: () => setFlipSettled(true),
+            });
             return;
           }
         } catch { /* fallback below */ }
       }
-      gsap.from(shellEl, { scale: 0.94, opacity: 0, duration: 0.26, ease: MOTION_CONFIG.viewerSnapEase, clearProps: "transform" });
+      gsap.from(shellEl, {
+        scale: 0.94,
+        opacity: 0,
+        duration: 0.26,
+        ease: MOTION_CONFIG.viewerSnapEase,
+        clearProps: "transform,opacity",
+        onComplete: () => setFlipSettled(true),
+      });
     },
     { scope: dialogRef, dependencies: [] }
   );
@@ -234,7 +258,13 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
   const renderNeighbor = (video: VideoResult | null, label: string, posClass: string, delta: -1 | 1) =>
     video ? (
       <button type="button" onClick={() => navigateBy(delta)} aria-label={`${label}: ${video.title}`} className={`hidden md:flex absolute z-0 rounded-2xl overflow-hidden border border-white/20 bg-neutral-900/80 opacity-40 hover:opacity-70 transition duration-200 scale-90 ${posClass}`}>
-        {video.imageUrl ? <img src={video.imageUrl} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-white/30"><FaVideo /></div>}
+        <VideoThumbnail
+          link={video.link}
+          imageUrl={video.imageUrl}
+          alt=""
+          className="w-full h-full object-cover"
+          fallback={<div className="w-full h-full flex items-center justify-center text-white/30"><FaVideo /></div>}
+        />
       </button>
     ) : null;
 
@@ -274,26 +304,41 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
         {renderNeighbor(nextVideo, "Next video", isPortrait ? "w-44 h-24 translate-y-[44vh]" : "w-64 aspect-video translate-x-[38vw]", 1)}
 
         <div ref={gestureTrackRef} className="relative z-20 flex items-center justify-center will-change-transform">
-          <div ref={flipShellRef} className={`flex flex-col rounded-2xl overflow-hidden border border-white/20 bg-neutral-950 shadow-2xl ${isPortrait ? "w-[min(86vw,380px)]" : "w-[min(92vw,860px)]"}`}>
-          <div ref={playerWrapperRef} className={`relative w-full bg-black ${isPortrait ? "aspect-[9/16] max-h-[62vh]" : "aspect-video max-h-[64vh]"}`}>
+          <div ref={flipShellRef} className={`flex flex-col rounded-2xl overflow-hidden border border-white/20 bg-neutral-950 shadow-2xl ${isPortrait ? "w-[min(86vw,400px)]" : "w-[min(94vw,1040px)]"}`}>
+          <div ref={playerWrapperRef} className={`relative w-full bg-black ${isPortrait ? "aspect-[9/16] max-h-[66vh]" : "aspect-video max-h-[70vh]"}`}>
             {!isEmbedFailed ? (
-              <ReactPlayer
-                key={`${selectedIndex}-${activeVideo.link}`}
-                ref={playerRef}
-                url={activeVideo.link}
-                playing={playing}
-                muted={muted}
-                controls={false}
-                playsinline
-                stopOnUnmount
-                width="100%"
-                height="100%"
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
-                onDuration={setDurationSeconds}
-                onProgress={(state) => { if (!isSeeking) setPlayedSeconds(state.playedSeconds); }}
-                onError={() => setEmbedErrorMap((prev) => ({ ...prev, [activeVideo.link]: true }))}
-              />
+              flipSettled ? (
+                <ReactPlayer
+                  key={`${selectedIndex}-${activeVideo.link}`}
+                  ref={playerRef}
+                  url={activeVideo.link}
+                  playing={playing}
+                  muted={muted}
+                  controls={false}
+                  playsinline
+                  stopOnUnmount
+                  width="100%"
+                  height="100%"
+                  config={HIGH_QUALITY_PLAYER_CONFIG}
+                  onReady={() => requestPreferredPlaybackQuality(playerRef.current, "hd1080")}
+                  onPlay={() => {
+                    setPlaying(true);
+                    requestPreferredPlaybackQuality(playerRef.current, "hd1080");
+                  }}
+                  onPause={() => setPlaying(false)}
+                  onDuration={setDurationSeconds}
+                  onProgress={(state) => { if (!isSeeking) setPlayedSeconds(state.playedSeconds); }}
+                  onError={() => setEmbedErrorMap((prev) => ({ ...prev, [activeVideo.link]: true }))}
+                />
+              ) : (
+                <VideoThumbnail
+                  link={activeVideo.link}
+                  imageUrl={activeVideo.imageUrl}
+                  alt={activeVideo.title}
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
+              )
             ) : (
               <VideoEmbedFallback title={activeVideo.title} source={activeVideo.source} provider={provider} link={activeVideo.link} imageUrl={activeVideo.imageUrl} />
             )}
