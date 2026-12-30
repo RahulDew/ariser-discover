@@ -19,6 +19,10 @@ export const NoData: React.FC<NoDataProps> = ({ resultType }) => {
         return "News Stories";
       case "shopping":
         return "Products";
+      case "maps":
+        return "Map Results";
+      case "places":
+        return "Places";
       case "scholar":
         return "Scholarly Articles";
       case "scraper":

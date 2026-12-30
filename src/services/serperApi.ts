@@ -1,27 +1,71 @@
 const SERPER_BASE_URL = "https://google.serper.dev";
 
+export interface SerperExtraOptions {
+  location?: string;
+  ll?: string;
+}
+
 /**
- * Perform a Google Search query using Serper.dev.
- * Supports localization, advanced filtering, and array-based concurrent batch requests.
- * 
- * @param {string} q The query or list of comma-separated queries to search for
- * @param {string} type The tab type: 'search' | 'images' | 'videos' | 'news' | 'shopping'
- * @param {boolean} mockMode (Deprecated)
- * @param {number} page Page number for pagination
- * @param {string} hl Language code
- * @param {string} gl Country code
- * @param {string} tbs Time filter range
- * @param {boolean} batch Whether batch mode is active
- * @returns {Promise<object | array>} The parsed search result(s) JSON structure
+ * Construct an endpoint-aware Serper request body for standard search, media,
+ * maps, and places endpoints.
  */
-export const fetchSerperResults = async (
-  q, 
-  type = "search", 
+export function buildSerperRequestPayload(
+  q: string,
+  type = "search",
   page = 1,
   hl = "en",
   gl = "us",
   tbs = "anytime",
-  batch = false
+  options?: SerperExtraOptions
+): Record<string, unknown> {
+  if (type === "places") {
+    const payload: Record<string, unknown> = { q, hl, gl };
+    if (options?.location?.trim()) payload.location = options.location.trim();
+    return payload;
+  }
+
+  if (type === "maps") {
+    const payload: Record<string, unknown> = { q, hl, gl };
+    if (options?.location?.trim()) payload.location = options.location.trim();
+    if (options?.ll?.trim()) payload.ll = options.ll.trim();
+    if (page > 1) payload.page = page;
+    return payload;
+  }
+
+  const tbsValue =
+    tbs === "24h"
+      ? "qdr:d"
+      : tbs === "week"
+      ? "qdr:w"
+      : tbs === "month"
+      ? "qdr:m"
+      : tbs === "year"
+      ? "qdr:y"
+      : undefined;
+
+  return {
+    q,
+    num: 10,
+    page,
+    hl,
+    gl,
+    ...(tbsValue ? { tbs: tbsValue } : {}),
+  };
+}
+
+/**
+ * Perform a Google Search query using Serper.dev.
+ * Supports localization, maps/places payloads, and concurrent batch requests.
+ */
+export const fetchSerperResults = async (
+  q: string,
+  type = "search",
+  page = 1,
+  hl = "en",
+  gl = "us",
+  tbs = "anytime",
+  batch = false,
+  options?: SerperExtraOptions
 ) => {
   const apiKey = import.meta.env.VITE_SERPER_KEY;
 
@@ -29,49 +73,18 @@ export const fetchSerperResults = async (
     throw new Error("Serper API Key is not configured. Please add VITE_SERPER_KEY to your .env file.");
   }
 
-  // Split query string by commas or newlines if in batch mode
   const queries = batch
-    ? q.split(/,|\n/).map(s => s.trim()).filter(Boolean)
+    ? q.split(/,|\n/).map((s) => s.trim()).filter(Boolean)
     : [q];
 
   const activeQueries = queries.length > 0 ? queries : [q];
-
-  // Map router tab values to correct Serper API endpoints
-  // Serper.dev URLs: /search, /images, /videos, /news, /shopping
   const endpoint = `${SERPER_BASE_URL}/${type === "search" ? "search" : type}`;
 
-  console.log(`[Serper API] Query: "${q}" p${page} (hl: ${hl}, gl: ${gl}, tbs: ${tbs}, batch: ${batch}) [Calling: ${endpoint}]`);
-
-  // Map tbs filter values: anytime (default) -> undefined, 24h -> qdr:d, etc.
-  const tbsValue = 
-    tbs === "24h" 
-      ? "qdr:d" 
-      : tbs === "week" 
-      ? "qdr:w" 
-      : tbs === "month" 
-      ? "qdr:m" 
-      : tbs === "year" 
-      ? "qdr:y" 
-      : undefined;
-
-  // Construct batch array payload or single search object
   const payload = batch
-    ? activeQueries.map(query => ({
-        q: query,
-        num: 10,
-        page,
-        hl,
-        gl,
-        tbs: tbsValue
-      }))
-    : {
-        q,
-        num: 10,
-        page,
-        hl,
-        gl,
-        tbs: tbsValue
-      };
+    ? activeQueries.map((query) =>
+        buildSerperRequestPayload(query, type, page, hl, gl, tbs, options)
+      )
+    : buildSerperRequestPayload(q, type, page, hl, gl, tbs, options);
 
   const response = await fetch(endpoint, {
     method: "POST",
@@ -89,16 +102,11 @@ export const fetchSerperResults = async (
     throw new Error(`API error: ${response.status} ${response.statusText}`);
   }
 
-  const data = await response.json();
-  return data;
+  return response.json();
 };
 
 /**
  * Scrape a URL using Serper's /webpage endpoint.
- * Returns the full text content of the page.
- *
- * @param {string} url The URL to scrape
- * @returns {Promise<{ title: string; text: string }>}
  */
 export const fetchSerperWebpage = async (url: string) => {
   const apiKey = import.meta.env.VITE_SERPER_KEY;
@@ -106,8 +114,6 @@ export const fetchSerperWebpage = async (url: string) => {
   if (!apiKey) {
     throw new Error("Serper API Key is not configured.");
   }
-
-  console.log(`[Serper Webpage] Scraping: ${url}`);
 
   const response = await fetch(`${SERPER_BASE_URL}/webpage`, {
     method: "POST",
@@ -125,6 +131,5 @@ export const fetchSerperWebpage = async (url: string) => {
     throw new Error(`Webpage scrape failed: ${response.status} ${response.statusText}`);
   }
 
-  const data = await response.json();
-  return data;
+  return response.json();
 };
