@@ -6,6 +6,8 @@ import { gsap, useGSAP, prefersReducedMotion } from "../lib/motion";
 import WelcomeStep from "../components/onboarding/WelcomeStep";
 import DemoStep from "../components/onboarding/DemoStep";
 import ThemeStep from "../components/onboarding/ThemeStep";
+import { ScatteredSvgBackdrop } from "../components/onboarding/ScatteredSvgBackdrop";
+import { AriserHorizonMarkSvg } from "../components/onboarding/svg/OnboardingSvgs";
 
 export const getStartedRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -62,10 +64,15 @@ export function GetStartedComponent() {
         />
       </div>
 
+      <ScatteredSvgBackdrop activeStep={step} />
+
       <header className="sticky top-0 z-40 border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-md px-4 sm:px-8 py-3.5">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
-          <div className="font-serif-lumen text-lg sm:text-xl font-bold italic tracking-tight text-theme-text select-none">
-            Ariser Discov<span className="text-theme-accent">e</span>r
+          <div className="flex items-center gap-2 font-serif-lumen text-lg sm:text-xl font-bold italic tracking-tight text-theme-text select-none">
+            <AriserHorizonMarkSvg className="w-6 h-6 text-theme-text" />
+            <span>
+              Ariser Discov<span className="text-theme-accent">e</span>r
+            </span>
           </div>
 
           <nav aria-label="Onboarding steps" className="hidden sm:flex items-center gap-1.5 p-1 rounded-full bg-theme-card/60 border border-theme-border/30">
@@ -100,7 +107,7 @@ export function GetStartedComponent() {
       </header>
 
       <main className="relative z-10 flex-grow flex items-center justify-center px-4 sm:px-8 py-5 sm:py-10">
-        <div className="w-full max-w-4xl">
+        <div className="w-full max-w-3xl">
           <div className="flex sm:hidden items-center justify-center gap-2 mb-4">
             {STEPS.map((item) => (
               <button
