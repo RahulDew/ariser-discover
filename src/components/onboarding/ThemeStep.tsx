@@ -20,13 +20,13 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.fromTo(
         "[data-gsap='theme-header']",
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.06, clearProps: "transform" },
+        { y: 10, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.36, stagger: 0.04, clearProps: "transform,opacity" },
       ).fromTo(
         "[data-gsap='theme-swatch']",
-        { y: 12, opacity: 0, scale: 0.96 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.36, stagger: 0.04, clearProps: "transform" },
-        "-=0.2",
+        { y: 10, opacity: 0, scale: 0.98 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.32, stagger: 0.025, clearProps: "transform,opacity" },
+        "-=0.22",
       );
     },
     { scope: containerRef },
@@ -62,14 +62,14 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[10px] font-semibold">
               <span className="px-2 py-0.5 rounded-full bg-theme-accent text-white">All</span>
-              <span className="px-2 py-0.5 rounded-full bg-theme-bg/70 text-theme-muted">Photos</span>
+              <span className="px-2 py-0.5 rounded-full bg-theme-bg/70 text-theme-muted">Images</span>
               <span className="px-2 py-0.5 rounded-full bg-theme-bg/70 text-theme-muted">Videos</span>
               <span className="px-2 py-0.5 rounded-full bg-theme-bg/70 text-theme-muted">News</span>
             </div>
           </div>
         </div>
 
-        <div className="inline-flex p-1 bg-theme-bg/80 border border-theme-border/40 rounded-full shadow-xs shrink-0">
+        <div className="inline-flex p-1 bg-theme-bg/80 border border-theme-border/40 rounded-full shadow-xs shrink-0 self-center sm:self-auto">
           <button
             type="button"
             onClick={() => mode === "dark" && toggleMode()}
@@ -114,14 +114,20 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
             >
               <div
                 style={{ backgroundColor: palette.bg, borderColor: palette.borderColor }}
-                className="rounded-xl border p-2.5 space-y-2"
+                className="relative rounded-xl border p-2.5 space-y-2"
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <span
                     style={{ backgroundColor: palette.inputBg, borderColor: palette.borderColor }}
                     className="h-3.5 flex-1 rounded-full border"
                   />
-                  <span style={{ backgroundColor: palette.accent }} className="w-3.5 h-3.5 rounded-full shrink-0" />
+                  {isSelected ? (
+                    <span className="w-4 h-4 rounded-full bg-theme-accent text-white flex items-center justify-center shrink-0">
+                      <FaCheck className="text-[8px]" />
+                    </span>
+                  ) : (
+                    <span style={{ backgroundColor: palette.accent }} className="w-3.5 h-3.5 rounded-full shrink-0" />
+                  )}
                 </div>
                 <div style={{ backgroundColor: palette.cardBg }} className="rounded-lg p-1.5 space-y-1">
                   <div style={{ backgroundColor: palette.accent }} className="h-1.5 w-2/3 rounded-full opacity-90" />
@@ -129,16 +135,11 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
                 </div>
               </div>
 
-              <div className="flex items-start justify-between gap-2 px-0.5">
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-theme-text truncate">{theme.name}</div>
-                  <div className="text-[10px] text-theme-muted truncate">{theme.description}</div>
+              <div className="px-0.5 min-w-0">
+                <div className="text-xs font-bold text-theme-text truncate">{theme.name}</div>
+                <div className="text-[10px] text-theme-muted truncate">
+                  {mode === "dark" ? `${theme.name} Night surface` : theme.description}
                 </div>
-                {isSelected && (
-                  <span className="w-5 h-5 rounded-full bg-theme-accent text-white flex items-center justify-center shrink-0 mt-0.5">
-                    <FaCheck className="text-[9px]" />
-                  </span>
-                )}
               </div>
             </button>
           );

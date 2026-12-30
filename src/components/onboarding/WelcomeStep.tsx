@@ -82,7 +82,7 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
                   <span className="font-bold text-theme-accent">{activeInfo.label}:</span> {activeInfo.detail}
                 </>
               ) : (
-                "Hover any section of the workspace blueprint below to explore how every page fits together."
+                "Hover or tap any section of the workspace blueprint below to explore how every page fits together."
               )}
             </motion.p>
           </AnimatePresence>

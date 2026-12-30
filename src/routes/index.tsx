@@ -157,12 +157,13 @@ function HomeComponent() {
         />
       </div>
 
-      <motion.div 
+      <motion.main 
         variants={containerVariants}
         initial="hidden"
         animate="visible"
         className="flex flex-col items-center justify-center text-center w-full px-4 py-8 z-10 my-auto"
       >
+        <h1 className="sr-only">Ariser Discover</h1>
         <motion.div variants={itemVariants} className="mb-3 flex items-start justify-start gap-3 relative">
           <Brand size="xl" className="drop-shadow-[0_4px_16px_rgba(var(--color-accent),0.15)] hidden md:inline-block" />
           <Brand size="lg" className="drop-shadow-[0_4px_16px_rgba(var(--color-accent),0.15)] md:hidden" />
@@ -253,6 +254,7 @@ function HomeComponent() {
           <div className="flex p-0.5 md:p-1 bg-theme-card/60 backdrop-blur-md border border-theme-border/35 rounded-full shadow-md relative">
             <button
               type="button"
+              aria-pressed={!scrapeMode}
               onClick={() => setScrapeMode(false)}
               className={`flex items-center gap-1.5 md:gap-2 px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-extrabold transition-all relative duration-150 z-10 ${
                 !scrapeMode ? "text-white" : "text-theme-text opacity-70 hover:opacity-100"
@@ -274,6 +276,7 @@ function HomeComponent() {
 
             <button
               type="button"
+              aria-pressed={scrapeMode}
               onClick={() => setScrapeMode(true)}
               className={`flex items-center gap-1.5 md:gap-2 px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-extrabold transition-all relative duration-150 z-10 ${
                 scrapeMode ? "text-white" : "text-theme-text opacity-70 hover:opacity-100"
@@ -308,7 +311,7 @@ function HomeComponent() {
           <span className="text-3xs uppercase tracking-widest font-extrabold text-theme-text opacity-50">
             TRY
           </span>
-          <div className="flex flex-wrap gap-1.5 md:gap-2 justify-center max-w-xl">
+          <div className="flex flex-wrap gap-1.5 md:gap-2 justify-center max-w-md">
             {suggestionChips.map((chip, index) => (
               <button
                 key={index}
@@ -340,7 +343,7 @@ function HomeComponent() {
                   Clear all
                 </button>
               </div>
-              <div className="flex flex-col gap-1 max-h-[220px] overflow-y-auto pr-1 scrollbar-none">
+              <div className="flex flex-col gap-1 max-h-[220px] overflow-y-auto pr-1 pb-2 scrollbar-none [mask-image:linear-gradient(to_bottom,black_85%,transparent)]">
                 {searchHistory.map((query, index) => (
                   <motion.div
                     key={query}
@@ -362,11 +365,12 @@ function HomeComponent() {
                       </div>
                     </div>
                     <button
+                      aria-label={`Remove ${query} from history`}
                       onClick={(e) => {
                         e.stopPropagation();
                         removeFromHistory(query);
                       }}
-                      className="opacity-0 group-hover/row:opacity-100 p-1 text-theme-text/40 hover:text-red-500 hover:bg-red-500/10 dark:hover:bg-red-500/20 rounded-full transition-all duration-200 self-center text-[10px] md:text-xs"
+                      className="opacity-70 sm:opacity-0 sm:group-hover/row:opacity-100 p-1.5 text-theme-text/45 hover:text-red-500 hover:bg-red-500/10 dark:hover:bg-red-500/20 rounded-full transition-opacity duration-200 self-center text-[10px] md:text-xs"
                       title="Remove item"
                     >
                       <FaTimes />
@@ -377,7 +381,7 @@ function HomeComponent() {
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.div>
+      </motion.main>
       <Footer className="w-full z-30" />
     </div>
   );

@@ -92,7 +92,7 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
               type="button"
               onClick={togglePlayback}
               aria-label={isPlaying ? "Pause walkthrough video" : "Play walkthrough video"}
-              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/65 hover:bg-black/80 backdrop-blur-md text-white text-xs font-semibold border border-white/15 transition cursor-pointer"
+              className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-black/65 hover:bg-black/80 backdrop-blur-md text-white text-[11px] sm:text-xs font-semibold border border-white/15 transition cursor-pointer"
             >
               {isPlaying ? <FaPause className="text-[10px]" /> : <FaPlay className="text-[10px]" />}
               <span>{isPlaying ? "Pause" : "Play"}</span>
@@ -103,10 +103,10 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
 
       <p
         data-gsap="demo-header"
-        className="text-center text-[11px] sm:text-xs font-medium text-theme-muted/85 max-w-lg mx-auto leading-relaxed"
+        className="text-center text-[11px] sm:text-xs font-medium text-theme-muted/85 max-w-md mx-auto leading-relaxed"
       >
-        Press <span className="font-bold text-theme-text">/</span> anytime to jump to the bottom command bar &bull;
-        Hover any photo or video to clear overlays &bull; Every link opens right inside your tab.
+        Press <span className="font-bold text-theme-text">/</span> anytime to jump to search &bull;
+        Hover any photo or video to clear overlays.
       </p>
 
       <div className="flex items-center justify-between pt-1">

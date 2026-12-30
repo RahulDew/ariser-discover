@@ -90,11 +90,14 @@ function CustomizeComponent() {
               Ariser <span className="text-theme-accent">Customize</span>
             </div>
           </Link>
+          <span className="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest text-theme-muted pl-2 border-l border-theme-border/40 select-none">
+            Theme Studio
+          </span>
         </div>
-        <div className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent px-3 py-1.5 bg-theme-accent/10 border border-theme-accent/20 rounded-full select-none flex items-center gap-1.5">
+        <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent select-none flex items-center gap-1.5">
           <FaPalette />
-          <span>Customize</span>
-        </div>
+          <span>8 Curated Themes</span>
+        </span>
       </header>
 
       <main className="flex-grow w-full max-w-5xl mx-auto px-4 py-8 md:py-12 z-10">
@@ -108,8 +111,8 @@ function CustomizeComponent() {
             <h1 className="text-3xl md:text-5xl font-bold font-serif-lumen text-theme-text leading-tight">
               Personalize <span className="font-serif-lumen italic text-theme-accent">Your Experience</span>
             </h1>
-            <p className="text-sm md:text-base text-theme-text/70 max-w-md mx-auto font-medium">
-              Choose from our curated premium color palettes and typographic combinations. Changing a theme applies updates instantly.
+            <p className="text-sm md:text-base text-theme-text/70 max-w-lg mx-auto font-medium">
+              Choose from curated color palettes and typographic pairings synced immediately across your session.
             </p>
           </motion.div>
 
@@ -117,6 +120,7 @@ function CustomizeComponent() {
             <div className="flex p-1 bg-theme-card/60 backdrop-blur-md border border-theme-border/35 rounded-full shadow-md relative">
               <button
                 type="button"
+                aria-pressed={mode === "light"}
                 onClick={() => { if (mode === "dark") toggleMode(); }}
                 className={`flex items-center justify-center gap-2 px-5 py-2 rounded-full text-xs md:text-sm font-extrabold transition-all relative duration-300 z-10 ${
                   mode === "light" ? "text-white" : "text-theme-text opacity-70 hover:opacity-100"
@@ -135,6 +139,7 @@ function CustomizeComponent() {
 
               <button
                 type="button"
+                aria-pressed={mode === "dark"}
                 onClick={() => { if (mode === "light") toggleMode(); }}
                 className={`flex items-center justify-center gap-2 px-5 py-2 rounded-full text-xs md:text-sm font-extrabold transition-all relative duration-300 z-10 ${
                   mode === "dark" ? "text-white" : "text-theme-text opacity-70 hover:opacity-100"
@@ -266,7 +271,7 @@ function CustomizeComponent() {
                           {theme.name}
                         </h3>
                         <p className="text-[11px] text-theme-muted font-medium truncate">
-                          {theme.description}
+                          {mode === "dark" ? `${theme.name} Night palette` : theme.description}
                         </p>
                       </div>
 
@@ -279,7 +284,12 @@ function CustomizeComponent() {
 
                     <div className="pt-2 border-t border-theme-border/30 flex items-center justify-between text-[10px] text-theme-muted">
                       <span className="truncate font-semibold">{primaryFontName}</span>
-                      <span style={{ fontFamily: theme.fontFamily }} className="italic font-semibold text-theme-text/80 flex-shrink-0">
+                      <span
+                        style={{ fontFamily: theme.fontFamily }}
+                        className={`italic font-semibold text-theme-text/80 flex-shrink-0 leading-none ${
+                          theme.id === "plum" ? "text-sm" : "text-xs"
+                        }`}
+                      >
                         Aa Bb
                       </span>
                     </div>
