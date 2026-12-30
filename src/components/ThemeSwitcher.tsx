@@ -58,16 +58,13 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
           title={`Theme: ${activeTheme.name}`}
           className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full hover:bg-theme-accent/10 text-theme-text text-xs font-bold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent"
         >
-          <span className="relative flex items-center flex-shrink-0" aria-hidden="true">
-            <span
-              style={{ backgroundColor: activePalette.cardBg }}
-              className="w-3.5 h-3.5 rounded-full ring-1 ring-black/10 dark:ring-white/15"
-            />
-            <span
-              style={{ backgroundColor: activePalette.accent }}
-              className="w-3.5 h-3.5 rounded-full -ml-1.5 ring-1 ring-white/80 dark:ring-black/50"
-            />
-          </span>
+          <span
+            style={{
+              background: `linear-gradient(135deg, ${activePalette.accent} 62%, ${activePalette.text} 62%)`,
+            }}
+            className="w-3.5 h-3.5 rounded-full ring-1 ring-black/10 dark:ring-white/20 flex-shrink-0"
+            aria-hidden="true"
+          />
 
           {(showThemeName || !compact) && (
             <span className={compact ? "hidden sm:inline font-bold" : "font-bold"}>

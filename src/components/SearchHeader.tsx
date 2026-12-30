@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
-import { FaSearch, FaTimes, FaArrowLeft, FaGlobe } from "react-icons/fa";
+import { FaSearch, FaTimes, FaArrowLeft, FaArrowRight, FaGlobe } from "react-icons/fa";
 import { Brand } from "./Brand";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { useAppStore } from "../store/useAppStore";
@@ -173,6 +173,8 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             <div className="flex p-1 bg-theme-card/90 ring-1 ring-inset ring-theme-border/45 rounded-full relative flex-shrink-0">
               <button
                 type="button"
+                aria-label="Standard search"
+                aria-pressed={!scrapeMode}
                 onClick={() => setScrapeMode(false)}
                 className={`flex-shrink-0 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors relative duration-200 z-10 ${
                   !scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
@@ -191,6 +193,8 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
 
               <button
                 type="button"
+                aria-label="Scrape"
+                aria-pressed={scrapeMode}
                 onClick={() => setScrapeMode(true)}
                 className={`flex-shrink-0 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors relative duration-200 z-10 ${
                   scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
@@ -213,7 +217,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               aria-label={scrapeMode ? "Scrape webpage" : "Run search"}
               className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white flex items-center justify-center shadow-md shadow-theme-accent/25 transition flex-shrink-0"
             >
-              <FaSearch className="text-sm" />
+              <FaArrowRight className="text-sm" />
             </button>
           </div>
         </form>

@@ -50,7 +50,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
       <div className="max-w-7xl mx-auto flex flex-col">
         
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 xl:gap-3">
-          <div className="flex items-center gap-1 p-1 bg-theme-card/60 border border-theme-border/35 rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none shadow-2xs">
+          <div className="flex items-center gap-1 p-1 bg-theme-card/60 border border-theme-border/35 rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none shadow-2xs [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] md:[mask-image:none]">
             {tabs.map((tab) => {
               const isActive = type === tab.id;
               
@@ -78,49 +78,43 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-3 max-w-full overflow-x-auto scrollbar-none select-none">
-            
-            <div
-              className={`flex items-center gap-2 transition-opacity duration-200 ${
-                isLocationMode ? "opacity-45" : "opacity-100"
-              }`}
-              title={
-                isLocationMode
-                  ? "Time filters apply to Web, Images, News, Videos, and Shopping"
-                  : undefined
-              }
-            >
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-muted pr-1">
-                TIME
-              </span>
-              <div className="flex items-center gap-1.5">
-                {timeFilters.map((filter) => {
-                  const isSelected = tbs === filter.id;
-                  return (
-                    <button
-                      key={filter.id}
-                      onClick={() => onFiltersChange({ tbs: filter.id })}
-                      className={`px-3 py-1 rounded-full border text-xs font-semibold relative transition-all duration-150 flex-shrink-0 z-10 ${
-                        isSelected
-                          ? "border-theme-accent/60 text-theme-accent font-bold"
-                          : "border-theme-border/40 bg-theme-card/45 hover:border-theme-accent/55 text-theme-text/80 hover:text-theme-accent"
-                      }`}
-                    >
-                      {isSelected && (
-                        <motion.div
-                          layoutId="activeTimeFilter"
-                          transition={{ type: "spring", stiffness: 550, damping: 36 }}
-                          className="absolute inset-0 bg-theme-accent/10 rounded-full -z-10"
-                        />
-                      )}
-                      {filter.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          <div className="flex items-center gap-3 max-w-full overflow-x-auto scrollbar-none select-none [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)] sm:[mask-image:none]">
+            {!isLocationMode && (
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-muted pr-1">
+                    TIME
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {timeFilters.map((filter) => {
+                      const isSelected = tbs === filter.id;
+                      return (
+                        <button
+                          key={filter.id}
+                          onClick={() => onFiltersChange({ tbs: filter.id })}
+                          className={`px-3 py-1 rounded-full border text-xs font-semibold relative transition-all duration-150 flex-shrink-0 z-10 ${
+                            isSelected
+                              ? "border-theme-accent/60 text-theme-accent font-bold"
+                              : "border-theme-border/40 bg-theme-card/45 hover:border-theme-accent/55 text-theme-text/80 hover:text-theme-accent"
+                          }`}
+                        >
+                          {isSelected && (
+                            <motion.div
+                              layoutId="activeTimeFilter"
+                              transition={{ type: "spring", stiffness: 550, damping: 36 }}
+                              className="absolute inset-0 bg-theme-accent/10 rounded-full -z-10"
+                            />
+                          )}
+                          {filter.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-            <span className="w-px h-6 bg-theme-border/40" />
+                <span className="w-px h-6 bg-theme-border/40" />
+              </>
+            )}
 
             <button
               onClick={() => setShowDrawer(!showDrawer)}
