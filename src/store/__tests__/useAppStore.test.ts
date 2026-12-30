@@ -109,4 +109,11 @@ describe("theme RGB tokens and font pairing", () => {
       }
     }
   });
+
+  it("tracks onboarding completion and reset cleanly in persisted state", () => {
+    useAppStore.getState().resetOnboarding();
+    expect(useAppStore.getState().hasCompletedOnboarding).toBe(false);
+    useAppStore.getState().completeOnboarding();
+    expect(useAppStore.getState().hasCompletedOnboarding).toBe(true);
+  });
 });
