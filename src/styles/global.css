@@ -29,7 +29,7 @@
 @layer base {
   a:focus-visible,
   button:focus-visible,
-  input:focus-visible,
+  input:not(.outline-none):focus-visible,
   select:focus-visible {
     outline: 2px solid rgb(var(--rgb-accent) / 0.75);
     outline-offset: 2px;

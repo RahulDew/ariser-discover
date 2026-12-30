@@ -100,11 +100,11 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       </header>
 
       {/* Bottom Floating Glassmorphic Search Dock */}
-      <div className="fixed bottom-3 sm:bottom-5 inset-x-0 z-30 px-3 sm:px-6 pointer-events-none pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed bottom-0 inset-x-0 z-30 px-3 sm:px-6 pt-6 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-theme-bg via-theme-bg/80 to-transparent pointer-events-none">
         <form
           onSubmit={handleDockSubmit}
           aria-label="Floating search dock"
-          className="max-w-2xl mx-auto pointer-events-auto relative"
+          className="max-w-3xl mx-auto pointer-events-auto relative"
         >
           <AnimatePresence>
             {showDropdown && suggestions.length > 0 && (
@@ -140,15 +140,15 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             )}
           </AnimatePresence>
 
-          <div className="relative flex items-center gap-1.5 w-full py-1.5 pl-3.5 sm:pl-4 pr-1.5 rounded-full bg-theme-input/90 backdrop-blur-2xl ring-1 ring-inset ring-theme-border/45 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.28)] hover:ring-theme-accent/45 focus-within:ring-2 focus-within:ring-theme-accent/70 transition-all duration-200 min-w-0">
-            <span className="text-theme-accent/75 flex-shrink-0 hidden sm:inline-flex" aria-hidden="true">
-              {scrapeMode ? <FaGlobe className="text-xs" /> : <FaSearch className="text-xs" />}
+          <div className="relative flex items-center gap-2 sm:gap-2.5 w-full py-2.5 sm:py-3 pl-4 sm:pl-6 pr-2 sm:pr-2.5 rounded-full bg-theme-input/95 backdrop-blur-2xl border-[1.5px] border-theme-text/25 ring-1 ring-theme-accent/35 shadow-[0_18px_46px_-8px_rgba(0,0,0,0.45)] hover:border-theme-accent/70 focus-within:border-theme-accent focus-within:ring-2 focus-within:ring-theme-accent/40 transition-all duration-200 min-w-0">
+            <span className="text-theme-accent flex-shrink-0 inline-flex" aria-hidden="true">
+              {scrapeMode ? <FaGlobe className="text-sm sm:text-base" /> : <FaSearch className="text-sm sm:text-base" />}
             </span>
 
             <input
               ref={searchInputRef}
               type="text"
-              className="flex-1 min-w-0 py-1 bg-transparent text-theme-text placeholder:text-theme-muted/70 outline-none font-medium text-xs sm:text-sm"
+              className="flex-1 min-w-0 py-1.5 bg-transparent text-theme-text placeholder:text-theme-muted/75 outline-none focus:outline-none focus-visible:outline-none font-semibold text-sm sm:text-base"
               placeholder={scrapeMode ? "Enter URL to scrape..." : "Search anything...  (press /)"}
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
@@ -164,17 +164,17 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                 type="button"
                 onClick={() => setInputVal("")}
                 aria-label="Clear search query"
-                className="flex-shrink-0 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition p-1.5"
+                className="flex-shrink-0 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition p-2"
               >
-                <FaTimes className="text-2xs" />
+                <FaTimes className="text-xs" />
               </button>
             )}
 
-            <div className="flex p-0.5 bg-theme-card/85 ring-1 ring-inset ring-theme-border/35 rounded-full relative flex-shrink-0">
+            <div className="flex p-1 bg-theme-card/90 ring-1 ring-inset ring-theme-border/45 rounded-full relative flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setScrapeMode(false)}
-                className={`flex-shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
+                className={`flex-shrink-0 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors relative duration-200 z-10 ${
                   !scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
                 }`}
               >
@@ -185,14 +185,14 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                     className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-xs"
                   />
                 )}
-                <FaSearch className="text-[9px] md:text-[10px]" />
+                <FaSearch className="text-[10px]" />
                 <span className="hidden sm:inline">Search</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setScrapeMode(true)}
-                className={`flex-shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
+                className={`flex-shrink-0 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors relative duration-200 z-10 ${
                   scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
                 }`}
               >
@@ -203,7 +203,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                     className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-xs"
                   />
                 )}
-                <FaGlobe className="text-[9px] md:text-[10px]" />
+                <FaGlobe className="text-[10px]" />
                 <span className="hidden sm:inline">Scrape</span>
               </button>
             </div>
@@ -211,9 +211,9 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             <button
               type="submit"
               aria-label={scrapeMode ? "Scrape webpage" : "Run search"}
-              className="w-8 h-8 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white flex items-center justify-center shadow-xs transition flex-shrink-0"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white flex items-center justify-center shadow-md shadow-theme-accent/25 transition flex-shrink-0"
             >
-              <FaSearch className="text-xs" />
+              <FaSearch className="text-sm" />
             </button>
           </div>
         </form>

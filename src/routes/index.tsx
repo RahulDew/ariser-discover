@@ -190,7 +190,7 @@ function HomeComponent() {
             <input
               type="text"
               placeholder={scrapeMode ? "Enter URL to scrape..." : "Search the web"}
-              className={`relative w-full py-2.5 pl-10 pr-[100px] md:py-4 md:pl-12 md:pr-[120px] rounded-full border bg-theme-input text-theme-text shadow-lg outline-none transition-all duration-300 text-sm md:text-lg font-medium ${
+              className={`relative w-full py-2.5 pl-10 pr-[100px] md:py-4 md:pl-12 md:pr-[120px] rounded-full border bg-theme-input text-theme-text shadow-lg outline-none focus:outline-none focus-visible:outline-none transition-all duration-300 text-sm md:text-lg font-medium ${
                 isValidationError 
                   ? "border-red-500/60 focus:border-red-500 focus:shadow-[0_0_15px_rgba(239,68,68,0.15)]" 
                   : "border-theme-border/45 focus:border-theme-accent/70 focus:shadow-[0_8px_30px_rgba(0,0,0,0.03)]"
