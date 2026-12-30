@@ -54,7 +54,7 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
           How a query unfolds in <span className="italic text-theme-accent">real time.</span>
         </h1>
         <p data-gsap="demo-header" className="text-xs sm:text-sm text-theme-muted leading-relaxed">
-          Instant suggestions, full-bleed photos &amp; videos, and seamless theme switching in one calm canvas.
+          Instant suggestions, 1-click Deep Reader extraction, full-bleed photos &amp; videos, and seamless theme switching.
         </p>
       </div>
 

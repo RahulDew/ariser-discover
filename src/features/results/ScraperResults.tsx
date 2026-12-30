@@ -188,7 +188,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
 
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-accent/10 border border-theme-accent/25 rounded-full text-[10px] font-extrabold uppercase tracking-widest text-theme-accent">
-                  <FaCheckCircle className="text-[9px]" /> {stats.wordCount.toLocaleString()} words · ~{stats.readTimeMins}m
+                  <FaCheckCircle className="text-[9px]" /> {stats.wordCount.toLocaleString()} words · ~{stats.readTimeMins} min
                 </span>
                 <button
                   type="button"
