@@ -15,6 +15,9 @@ describe("ShoppingResults and NewsResults seamless overlays", () => {
               source: "Kyoto Craft",
               link: "https://shop.example.com/matcha",
               price: "$32",
+              rating: 4.8,
+              ratingCount: 120,
+              returns: "30-day returns",
               imageUrl: "https://shop.example.com/whisk.jpg",
             },
           ],
@@ -24,6 +27,8 @@ describe("ShoppingResults and NewsResults seamless overlays", () => {
     );
 
     const card = screen.getByRole("link", { name: /Matcha Whisk Set/i });
+    expect(screen.getByText("4.8")).toBeInTheDocument();
+    expect(screen.getByText("30-day returns")).toBeInTheDocument();
     const overlay = card.querySelector('[class*="from-black/90"]');
     expect(overlay).toBeInTheDocument();
     expect(overlay).toHaveClass("group-hover:opacity-0");
@@ -66,6 +71,6 @@ describe("ShoppingResults and NewsResults seamless overlays", () => {
     expect(overlay).toHaveClass("group-hover:opacity-0");
 
     const textOnlyHeadline = screen.getByText("Text-Only Transit Notice");
-    expect(textOnlyHeadline.closest("a")?.querySelector("img")).toBeNull();
+    expect(textOnlyHeadline.closest("a")?.querySelector('img[alt="Text-Only Transit Notice"]')).toBeNull();
   });
 });

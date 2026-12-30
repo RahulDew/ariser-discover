@@ -23,6 +23,7 @@ import {
 export interface ImageViewerItem {
   title: string;
   imageUrl: string;
+  thumbnailUrl?: string;
   source: string;
   link: string;
   imageWidth?: number;
