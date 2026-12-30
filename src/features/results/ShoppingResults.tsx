@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { FaExternalLinkAlt, FaShoppingBag } from "react-icons/fa";
+import { FaExternalLinkAlt, FaShoppingBag, FaStar } from "react-icons/fa";
 import { NoData } from "../../components/NoData";
 import { buildStableResultKeys } from "../../lib/bento";
 
@@ -10,6 +10,10 @@ interface ShoppingItem {
   link: string;
   price: string;
   imageUrl?: string;
+  rating?: number;
+  ratingCount?: number;
+  delivery?: string;
+  returns?: string;
 }
 
 interface ShoppingResultsProps {
@@ -25,6 +29,9 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
 }) => {
   const [imgError, setImgError] = useState(false);
   const hasImage = Boolean(item.imageUrl?.trim()) && !imgError;
+  const ratingValid =
+    typeof item.rating === "number" && Number.isFinite(item.rating) && item.rating > 0;
+  const perkLabel = item.delivery?.trim() || item.returns?.trim();
 
   return (
     <motion.a
@@ -53,16 +60,32 @@ const ShoppingCard: React.FC<{ item: ShoppingItem; variants: any }> = ({
 
       {/* Bottom dark gradient + product info; hidden smoothly on hover to show clean product photo */}
       <div
-        className={`absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-16 px-4 pb-4 flex flex-col justify-end gap-2 transition-opacity duration-200 ${
+        className={`absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-16 px-4 pb-4 flex flex-col justify-end gap-1.5 transition-opacity duration-200 ${
           hasImage ? "opacity-100 group-hover:opacity-0" : "opacity-100"
         }`}
       >
-        <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/75 truncate">
-          {item.source}
-        </span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/75 truncate">
+            {item.source}
+          </span>
+          {ratingValid && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-white flex-shrink-0">
+              <FaStar className="text-amber-400 text-[9px]" />
+              <span>{item.rating!.toFixed(1)}</span>
+              {item.ratingCount ? (
+                <span className="text-white/70">({item.ratingCount.toLocaleString()})</span>
+              ) : null}
+            </span>
+          )}
+        </div>
         <h4 className="text-sm font-bold text-white leading-snug font-serif-lumen line-clamp-2 drop-shadow-xs">
           {item.title}
         </h4>
+        {perkLabel && (
+          <span className="text-[10px] font-semibold text-emerald-300/90 truncate">
+            {perkLabel}
+          </span>
+        )}
         <div className="flex items-center justify-between gap-2 pt-1">
           <span className="text-base font-extrabold text-white font-serif-lumen italic">
             {item.price}

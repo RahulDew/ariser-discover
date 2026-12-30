@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { motion } from "framer-motion";
 import { FaExternalLinkAlt, FaImage } from "react-icons/fa";
 import { NoData } from "../../components/NoData";
+import { SiteFavicon } from "../../components/SiteFavicon";
 import {
   buildStableResultKeys,
   getImageBentoSpanClasses,
@@ -70,6 +71,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
   registerTriggerEl,
 }) => {
   const [errored, setErrored] = useState(false);
+  const [useFallbackThumb, setUseFallbackThumb] = useState(false);
   const flipWrapperRef = useRef<HTMLDivElement>(null);
   const cursorLayerRef = useRef<HTMLDivElement>(null);
   const quickXRef = useRef<gsap.QuickToFunc | null>(null);
@@ -133,7 +135,9 @@ const ImageTile: React.FC<ImageTileProps> = ({
     img.imageWidth > 0 &&
     img.imageHeight > 0;
 
-  const canHideOverlayOnHover = !errored && Boolean(img.imageUrl);
+  const activeSrc =
+    useFallbackThumb && img.thumbnailUrl ? img.thumbnailUrl : img.imageUrl || img.thumbnailUrl || "";
+  const canHideOverlayOnHover = !errored && Boolean(activeSrc);
 
   return (
     <motion.article
@@ -155,7 +159,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
           ref={flipWrapperRef}
           className="relative w-full h-full overflow-hidden"
         >
-          {errored || !img.imageUrl ? (
+          {errored || !activeSrc ? (
             <ImageFallback title={img.title} />
           ) : (
             /* Overscanned ScrollTrigger parallax container */
@@ -169,14 +173,18 @@ const ImageTile: React.FC<ImageTileProps> = ({
                 className="w-full h-full will-change-transform"
               >
                 <img
-                  src={img.imageUrl}
+                  src={activeSrc}
                   alt={img.title}
                   loading="lazy"
                   decoding="async"
                   onLoad={onImageLayoutReady}
                   onError={() => {
-                    setErrored(true);
-                    onImageLayoutReady();
+                    if (!useFallbackThumb && img.thumbnailUrl && img.thumbnailUrl !== activeSrc) {
+                      setUseFallbackThumb(true);
+                    } else {
+                      setErrored(true);
+                      onImageLayoutReady();
+                    }
                   }}
                   className="w-full h-full object-cover transition-transform duration-[220ms] ease-out group-hover:scale-[1.03]"
                 />
@@ -205,8 +213,9 @@ const ImageTile: React.FC<ImageTileProps> = ({
               : "pointer-events-auto"
           }`}
         >
-          <p className="text-[10px] font-semibold text-white/75 truncate">
-            {sourceLabel}
+          <p className="text-[10px] font-semibold text-white/80 truncate flex items-center gap-1.5">
+            <SiteFavicon urlOrDomain={img.link} size="sm" />
+            <span className="truncate">{sourceLabel}</span>
           </p>
           <p className="text-[11px] font-semibold text-white truncate leading-snug">
             {img.title}

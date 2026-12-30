@@ -24,6 +24,7 @@ export interface VideoResult {
   link: string;
   snippet: string;
   imageUrl?: string;
+  videoUrl?: string;
   duration?: string;
   source: string;
   channel?: string;
@@ -96,6 +97,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
   const [inView, setInView] = useState(false);
   const [thumbError, setThumbError] = useState(false);
   const [previewErrored, setPreviewErrored] = useState(false);
+  const [nativeVideoErrored, setNativeVideoErrored] = useState(false);
 
   useEffect(() => {
     registerFlipTarget(index, flipTargetRef.current);
@@ -103,6 +105,8 @@ const VideoCard: React.FC<VideoCardProps> = ({
   }, [index, registerFlipTarget]);
 
   const playable = useMemo(() => isPlayableVideoUrl(vid.link), [vid.link]);
+  const hasNativeVideoPreview = Boolean(vid.videoUrl?.trim()) && !nativeVideoErrored;
+  const canHoverPreview = hasNativeVideoPreview || (playable && !previewErrored);
   const provider = useMemo(() => detectVideoProvider(vid.link), [vid.link]);
 
   useEffect(() => {
@@ -132,7 +136,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
   useEffect(() => clearHoverTimer, [clearHoverTimer]);
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    if (!finePointer || reducedMotion || !playable || previewErrored) return;
+    if (!finePointer || reducedMotion || !canHoverPreview) return;
     if (e.pointerType !== "mouse") return;
     clearHoverTimer();
     hoverTimerRef.current = window.setTimeout(() => {
@@ -150,7 +154,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
   const hasThumb =
     useMemo(() => getVideoThumbnailCandidates(vid.link, vid.imageUrl).length > 0, [vid.link, vid.imageUrl]) &&
     !thumbError;
-  const showMutedPreview = inView && isHoveredPreview && playable && !previewErrored;
+  const showMutedPreview = inView && isHoveredPreview && canHoverPreview;
 
   const canHideOverlay = hasThumb;
   const hideOverlayClasses =
@@ -199,22 +203,34 @@ const VideoCard: React.FC<VideoCardProps> = ({
 
         {showMutedPreview && (
           <div className="absolute inset-0 z-10 pointer-events-none bg-black">
-            <ReactPlayer
-              ref={previewPlayerRef}
-              url={vid.link}
-              playing
-              muted
-              controls={false}
-              playsinline
-              width="100%"
-              height="100%"
-              config={HIGH_QUALITY_PLAYER_CONFIG}
-              onReady={() => requestPreferredPlaybackQuality(previewPlayerRef.current, "hd720")}
-              onError={() => {
-                setPreviewErrored(true);
-                onRequestHoverPreview(null);
-              }}
-            />
+            {hasNativeVideoPreview ? (
+              <video
+                src={vid.videoUrl}
+                autoPlay
+                muted
+                loop
+                playsInline
+                onError={() => setNativeVideoErrored(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <ReactPlayer
+                ref={previewPlayerRef}
+                url={vid.link}
+                playing
+                muted
+                controls={false}
+                playsinline
+                width="100%"
+                height="100%"
+                config={HIGH_QUALITY_PLAYER_CONFIG}
+                onReady={() => requestPreferredPlaybackQuality(previewPlayerRef.current, "hd720")}
+                onError={() => {
+                  setPreviewErrored(true);
+                  onRequestHoverPreview(null);
+                }}
+              />
+            )}
           </div>
         )}
 
