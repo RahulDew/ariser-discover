@@ -148,7 +148,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             <input
               ref={searchInputRef}
               type="text"
-              className="flex-1 min-w-0 py-1.5 bg-transparent text-theme-text placeholder:text-theme-muted/75 outline-none font-semibold text-sm sm:text-base"
+              className="flex-1 min-w-0 py-1.5 bg-transparent text-theme-text placeholder:text-theme-muted/75 outline-none focus:outline-none focus-visible:outline-none font-semibold text-sm sm:text-base"
               placeholder={scrapeMode ? "Enter URL to scrape..." : "Search anything...  (press /)"}
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
