@@ -192,7 +192,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
           </div>
           {hasDimensions && (
             <div className="flex justify-end">
-              <span className="text-[9px] text-white/90 font-mono font-bold bg-black/65 px-1.5 py-0.5 rounded backdrop-blur-sm">
+              <span className="text-[9px] text-white/90 font-mono font-bold bg-black/70 px-1.5 py-0.5 rounded backdrop-blur-sm">
                 {img.imageWidth}×{img.imageHeight}
               </span>
             </div>
@@ -385,7 +385,7 @@ export const ImageResults: React.FC<ImageResultsProps> = ({
     <>
       <div
         ref={gridRef}
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 grid-flow-dense auto-rows-[138px] sm:auto-rows-[152px] lg:auto-rows-[160px] gap-2.5 sm:gap-3 animate-fade-in min-w-0"
+        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 grid-flow-dense auto-rows-[138px] sm:auto-rows-[152px] lg:auto-rows-[160px] gap-2.5 sm:gap-3 animate-fade-in min-w-0"
       >
         {imagesList.map((img, i) => {
           const variant = getImageBentoVariant(img, i);
