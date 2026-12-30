@@ -105,10 +105,22 @@ export const fetchSerperResults = async (
   return response.json();
 };
 
+export interface SerperWebpageResponse {
+  url?: string;
+  title?: string;
+  text?: string;
+  markdown?: string;
+  metadata?: Record<string, string>;
+  jsonld?: unknown;
+  credits?: number;
+}
+
 /**
- * Scrape a URL using Serper's /webpage endpoint.
+ * Scrape a URL using Serper's /webpage endpoint with Markdown, metadata, and JSON-LD enabled.
  */
-export const fetchSerperWebpage = async (url: string) => {
+export const fetchSerperWebpage = async (
+  url: string
+): Promise<SerperWebpageResponse> => {
   const apiKey = import.meta.env.VITE_SERPER_KEY;
 
   if (!apiKey) {
@@ -121,7 +133,7 @@ export const fetchSerperWebpage = async (url: string) => {
       "X-API-KEY": apiKey,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ url }),
+    body: JSON.stringify({ url, includeMarkdown: true }),
   });
 
   if (!response.ok) {
