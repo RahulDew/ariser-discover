@@ -1,4 +1,7 @@
 import type { SerperWebpageResponse } from "../services/serperApi";
+import { getHostname, sanitizeHttpUrl } from "./url";
+
+export { getHostname };
 
 export interface ScrapeHeroInfo {
   title: string;
@@ -43,14 +46,6 @@ export function stripMarkdownInline(input: string): string {
     .trim();
 }
 
-export function getHostname(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 function formatIsoDate(raw?: string): string | undefined {
   if (!raw || typeof raw !== "string") return undefined;
   const parsed = new Date(raw);
@@ -84,7 +79,7 @@ export function resolveScrapeHero(
 ): ScrapeHeroInfo {
   const normalizedFallback = normalizeScrapeUrl(fallbackUrl);
   const meta = data?.metadata || {};
-  const pageUrl = meta["og:url"] || data?.url || normalizedFallback;
+  const pageUrl = sanitizeHttpUrl(meta["og:url"]) || sanitizeHttpUrl(data?.url) || normalizedFallback;
   const domain = getHostname(pageUrl || normalizedFallback);
   const primary = flattenJsonLdEntities(data?.jsonld)[0] || {};
   const h1Match = data?.markdown?.match(/^#\s+(.+)$/m);

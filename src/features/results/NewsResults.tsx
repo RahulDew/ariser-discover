@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { NoData } from "../../components/NoData";
 import { SiteFavicon } from "../../components/SiteFavicon";
+import { sanitizeHttpUrl } from "../../lib/url";
 import { buildStableResultKeys } from "../../lib/bento";
 
 interface NewsResult {
@@ -26,12 +27,13 @@ const NewsCard: React.FC<{ item: NewsResult; variants: any }> = ({ item, variant
   const isDataMicroThumb = rawImg.startsWith("data:image/") && rawImg.length < 4000;
   const [lowResThumb, setLowResThumb] = useState(isDataMicroThumb);
   const hasImage = Boolean(rawImg) && !imgError;
+  const safeLink = sanitizeHttpUrl(item.link);
 
   // High-res news image renders as a seamless edge-to-edge card with bottom black overlay
   if (hasImage && !lowResThumb) {
     return (
       <motion.a
-        href={item.link}
+        href={safeLink}
         rel="noopener noreferrer"
         variants={variants}
         aria-label={`${item.title} (${item.source})`}
@@ -75,7 +77,7 @@ const NewsCard: React.FC<{ item: NewsResult; variants: any }> = ({ item, variant
   // Serper tiny base64 micro-thumbnails (<340px) stay razor-sharp in a compact framed card alongside headline & favicon
   return (
     <motion.a
-      href={item.link}
+      href={safeLink}
       rel="noopener noreferrer"
       variants={variants}
       aria-label={`${item.title} (${item.source})`}

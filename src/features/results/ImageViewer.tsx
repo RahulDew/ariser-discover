@@ -19,6 +19,7 @@ import {
   safeRestoreFocus,
   trapFocusKeyDown,
 } from "../../lib/a11y";
+import { getHostname as getDomain, sanitizeHttpUrl } from "../../lib/url";
 
 export interface ImageViewerItem {
   title: string;
@@ -40,14 +41,6 @@ interface ImageViewerProps {
   getFlipTargetEl: (index: number) => HTMLElement | null;
   getTriggerEl: (index: number) => HTMLElement | null;
 }
-
-const getDomain = (url: string) => {
-  try {
-    return new URL(url).hostname.replace("www.", "");
-  } catch {
-    return url;
-  }
-};
 
 export const ImageViewer: React.FC<ImageViewerProps> = ({
   images,
@@ -207,6 +200,9 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   useEffect(() => {
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const unlockScroll = lockBodyScroll();
+    const stageEl = flipStageRef.current;
+    const backdropEl = backdropRef.current;
+    const trackEl = swipeTrackRef.current;
 
     const rafId = requestAnimationFrame(() => {
       closeButtonRef.current?.focus({ preventScroll: true });
@@ -215,9 +211,9 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
       unlockScroll();
-      if (flipStageRef.current) gsap.killTweensOf(flipStageRef.current);
-      if (backdropRef.current) gsap.killTweensOf(backdropRef.current);
-      if (swipeTrackRef.current) gsap.killTweensOf(swipeTrackRef.current);
+      if (stageEl) gsap.killTweensOf(stageEl);
+      if (backdropEl) gsap.killTweensOf(backdropEl);
+      if (trackEl) gsap.killTweensOf(trackEl);
     };
   }, []);
 
@@ -491,7 +487,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
 
         <div className="flex items-center gap-2 flex-shrink-0">
           <a
-            href={activeImage.link}
+            href={sanitizeHttpUrl(activeImage.link)}
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-lg transition"
           >
@@ -557,7 +553,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
                   </p>
                 </div>
                 <a
-                  href={activeImage.link}
+                  href={sanitizeHttpUrl(activeImage.link)}
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold transition"
                 >

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { FaBookOpen, FaGraduationCap, FaQuoteRight, FaBook, FaExternalLinkAlt } from "react-icons/fa";
 import { NoData } from "../../components/NoData";
+import { sanitizeHttpUrl } from "../../lib/url";
 
 interface ScholarArticle {
   title: string;
@@ -59,7 +60,7 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
 
           {/* Title Link */}
           <a
-            href={item.link}
+            href={sanitizeHttpUrl(item.link)}
             rel="noopener noreferrer"
             className="block mb-2 group"
           >
@@ -85,7 +86,7 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
           {/* Actions */}
           <div className="flex flex-wrap items-center gap-2.5">
             <a
-              href={item.link}
+              href={sanitizeHttpUrl(item.link)}
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-theme-accent hover:bg-theme-accent/90 text-white rounded-full text-xs font-bold shadow-2xs hover:shadow-sm transition-all duration-200 select-none"
             >

@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 import { NoData } from "../../components/NoData";
 import { SiteFavicon } from "../../components/SiteFavicon";
+import { getHostname, sanitizeHttpUrl } from "../../lib/url";
 
 interface OrganicResult {
   title: string;
@@ -86,6 +87,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
 
   const [openAccordionIdx, setOpenAccordionIdx] = useState<number | null>(0);
   const [failedFactsImageUrl, setFailedFactsImageUrl] = useState<string | null>(null);
+  const [failedStoryImgs, setFailedStoryImgs] = useState<Record<string, boolean>>({});
 
   if (organicList.length === 0) {
     return <NoData resultType="search" />;
@@ -94,10 +96,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
   const handleCopyLink = (e: React.MouseEvent, link: string) => {
     e.stopPropagation();
     navigator.clipboard.writeText(link);
-  };
-
-  const getDomainHost = (url: string) => {
-    try { return new URL(url).hostname; } catch { return url; }
   };
 
   const getPathBreadcrumb = (url: string) => {
@@ -121,9 +119,9 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
   // Citation chips below summary
   const getCitations = () =>
     organicList.slice(0, 3).map((item, idx) => {
-      const host = getDomainHost(item.link).replace("www.", "");
+      const host = getHostname(item.link);
       let name = host.charAt(0).toUpperCase() + host.slice(1).split(".")[0];
-      if (name === "En") name = "Wikipedia";
+      if (host.endsWith("wikipedia.org")) name = "Wikipedia";
       return { id: idx + 1, name, link: item.link };
     });
 
@@ -138,7 +136,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
       });
     }
     if (factsArray.length === 0 && kg.website) {
-      factsArray.push({ key: "Website", value: getDomainHost(kg.website).replace(/^www\./, "") });
+      factsArray.push({ key: "Website", value: getHostname(kg.website) });
     }
     return {
       title: kg.title || "Quick Facts",
@@ -201,7 +199,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                   </h3>
                   {factsCard.website && (
                     <p className="text-[11px] font-medium text-theme-muted truncate">
-                      {getDomainHost(factsCard.website).replace(/^www\./, "")}
+                      {getHostname(factsCard.website)}
                     </p>
                   )}
                 </div>
@@ -224,18 +222,18 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                   )}
                   {(factsCard.link || factsCard.website) && (
                     <div className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 select-none ${factsCard.description ? "mt-2.5" : ""}`}>
-                      {factsCard.link && (
+                      {factsCard.link && sanitizeHttpUrl(factsCard.link) && (
                         <a
-                          href={factsCard.link}
+                          href={sanitizeHttpUrl(factsCard.link)}
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-0.5 text-3xs font-bold text-theme-accent hover:underline"
                         >
                           Read more on {factsCard.descriptionSource || "Source"} →
                         </a>
                       )}
-                      {factsCard.website && factsCard.website !== factsCard.link && (
+                      {factsCard.website && factsCard.website !== factsCard.link && sanitizeHttpUrl(factsCard.website) && (
                         <a
-                          href={factsCard.website}
+                          href={sanitizeHttpUrl(factsCard.website)}
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-0.5 text-3xs font-bold text-theme-muted hover:text-theme-accent hover:underline"
                         >
@@ -292,7 +290,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
             {data.answerBox.link && (
               <div className="flex items-center justify-between">
                 <a
-                  href={data.answerBox.link}
+                  href={sanitizeHttpUrl(data.answerBox.link)}
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-2xs text-theme-accent font-extrabold uppercase tracking-wider hover:underline"
                 >
@@ -336,7 +334,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
               {citations.map((source) => (
                 <a
                   key={source.id}
-                  href={source.link}
+                  href={sanitizeHttpUrl(source.link)}
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-theme-card/80 hover:bg-theme-accent/10 border border-theme-border/40 rounded-full text-3xs font-bold text-theme-text hover:text-theme-accent transition-all duration-200"
                 >
@@ -360,23 +358,26 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
             
             {/* Horizontal scroll news grid */}
             <div className="flex gap-4 overflow-x-auto scrollbar-none pb-1 select-none">
-              {data.topStories.map((story, si) => (
+              {data.topStories.map((story, si) => {
+                const storyKey = `${story.link}-${si}`;
+                const showStoryImg = Boolean(story.imageUrl) && !failedStoryImgs[storyKey];
+                return (
                 <a
-                  key={si}
-                  href={story.link}
+                  key={storyKey}
+                  href={sanitizeHttpUrl(story.link)}
                   rel="noopener noreferrer"
                   className={`group relative w-64 flex-shrink-0 rounded-2xl overflow-hidden ring-1 ring-inset ring-theme-border/25 shadow-xs hover:shadow-md transition-all duration-200 ${
-                    story.imageUrl ? "h-44 bg-black" : "p-4 bg-theme-card/45 flex flex-col justify-between"
+                    showStoryImg ? "h-44 bg-black" : "p-4 bg-theme-card/45 flex flex-col justify-between"
                   }`}
                 >
-                  {story.imageUrl ? (
+                  {showStoryImg ? (
                     <>
                       <img
                         src={story.imageUrl}
                         alt={story.title}
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        onError={(e) => { e.currentTarget.style.display = "none"; }}
+                        onError={() => setFailedStoryImgs((prev) => ({ ...prev, [storyKey]: true }))}
                       />
                       <div className="absolute inset-x-0 bottom-0 pointer-events-none bg-gradient-to-t from-black/90 via-black/55 to-transparent pt-10 px-3.5 pb-3 space-y-1 opacity-100 group-hover:opacity-0 transition-opacity duration-200">
                         <div className="flex items-center justify-between text-4xs font-extrabold uppercase tracking-wider text-white/75">
@@ -400,7 +401,8 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                     </div>
                   )}
                 </a>
-              ))}
+                );
+              })}
             </div>
           </motion.div>
         )}
@@ -415,9 +417,9 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
         {/* Organic Results */}
         <div className="divide-y divide-theme-border/35">
           {organicList.map((item, i) => {
-            const domain = getDomainHost(item.link);
-            const displayDomain = domain.replace("www.", "");
+            const displayDomain = getHostname(item.link);
             const breadcrumb = getPathBreadcrumb(item.link);
+            const safeLink = sanitizeHttpUrl(item.link);
             const ratingValid =
               typeof item.rating === "number" && Number.isFinite(item.rating) && item.rating > 0;
             const attrEntries = item.attributes ? Object.entries(item.attributes).slice(0, 3) : [];
@@ -432,7 +434,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                   <div className="flex items-center gap-2.5 min-w-0 truncate max-w-[85%]">
                     <SiteFavicon urlOrDomain={item.link} />
                     <a
-                      href={item.link}
+                      href={safeLink}
                       rel="noopener noreferrer"
                       className="text-xs font-medium text-theme-text/70 hover:text-theme-accent hover:underline truncate"
                     >
@@ -458,7 +460,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                 </div>
 
                 {/* Title */}
-                <a href={item.link} rel="noopener noreferrer" className="block mb-1.5">
+                <a href={safeLink} rel="noopener noreferrer" className="block mb-1.5">
                   <h3 className="text-xl font-bold font-serif-lumen text-theme-accent hover:underline leading-tight transition-colors duration-150">
                     {item.title}
                   </h3>
@@ -489,7 +491,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                     {item.sitelinks.slice(0, 4).map((sl, si) => (
                       <a
                         key={si}
-                        href={sl.link}
+                        href={sanitizeHttpUrl(sl.link)}
                         rel="noopener noreferrer"
                         className="px-3 py-1 rounded-full border border-theme-border/40 bg-theme-card/40 text-xs text-theme-accent font-semibold hover:bg-theme-accent/10 transition"
                       >
@@ -600,7 +602,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                               {item.link && (
                                 <div className="flex items-center justify-between gap-2">
                                   <a
-                                    href={item.link}
+                                    href={sanitizeHttpUrl(item.link)}
                                     rel="noopener noreferrer"
                                     className="text-theme-accent font-semibold hover:underline text-2xs truncate max-w-[85%]"
                                   >

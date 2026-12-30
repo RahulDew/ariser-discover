@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FaBookOpen,
@@ -14,6 +14,7 @@ import {
 import { useWebpageQuery } from "../../hooks/useWebpageQuery";
 import { QuotaExceeded } from "../../components/QuotaExceeded";
 import { SiteFavicon } from "../../components/SiteFavicon";
+import { sanitizeHttpUrl } from "../../lib/url";
 import { extractStructuredFacts, normalizeScrapeUrl, resolveScrapeHero } from "../../lib/scraperHero";
 import {
   computeReaderStats,
@@ -38,12 +39,24 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
   const [activeTab, setActiveTab] = useState<ReaderTab>("reader");
   const [heroImgError, setHeroImgError] = useState(false);
   const [articleExpanded, setArticleExpanded] = useState(false);
+  const outlineTimerRef = useRef<number | undefined>(undefined);
+  const revokeTimersRef = useRef<number[]>([]);
 
   useEffect(() => {
     setActiveTab("reader");
     setHeroImgError(false);
     setArticleExpanded(false);
   }, [normalizedUrl]);
+
+  useEffect(() => {
+    const timers = revokeTimersRef.current;
+    return () => {
+      if (outlineTimerRef.current !== undefined) {
+        window.clearTimeout(outlineTimerRef.current);
+      }
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   const hero = useMemo(() => resolveScrapeHero(data, normalizedUrl), [data, normalizedUrl]);
   const facts = useMemo(() => extractStructuredFacts(data?.jsonld), [data?.jsonld]);
@@ -69,21 +82,29 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
   const handleDownloadJson = () => {
     if (!data) return;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const objectUrl = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement("a"), {
-      href: URL.createObjectURL(blob),
+      href: objectUrl,
       download: `${hero.domain.replace(/\./g, "_")}_scraped.json`,
     });
     a.click();
-    URL.revokeObjectURL(a.href);
+    const timerId = window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    revokeTimersRef.current.push(timerId);
   };
 
   const handleOutlineJump = (id: string) => {
     setActiveTab("reader");
     setArticleExpanded(true);
-    setTimeout(() => {
+    if (outlineTimerRef.current !== undefined) {
+      window.clearTimeout(outlineTimerRef.current);
+    }
+    outlineTimerRef.current = window.setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 60);
   };
+
+  const safeNormalizedUrl = sanitizeHttpUrl(normalizedUrl);
+  const safePageUrl = sanitizeHttpUrl(hero.pageUrl) || safeNormalizedUrl;
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-fade-in pb-12">
@@ -130,7 +151,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                 {(error as Error)?.message || "The target website blocked automated extraction."}
               </p>
               <a
-                href={normalizedUrl}
+                href={safeNormalizedUrl}
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-theme-accent hover:bg-theme-accent-hover text-white rounded-full text-sm font-bold shadow-sm transition-all"
               >
@@ -150,7 +171,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
             </span>
             <p className="text-base font-bold text-theme-text">No Content Extracted</p>
             <a
-              href={normalizedUrl}
+              href={safeNormalizedUrl}
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-theme-accent hover:bg-theme-accent-hover text-white rounded-full text-sm font-bold shadow-sm transition-all"
             >
@@ -177,7 +198,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                     Ariser Deep Reader
                   </span>
                   <a
-                    href={hero.pageUrl}
+                    href={safePageUrl}
                     rel="noopener noreferrer"
                     className="text-xs font-bold text-theme-text/85 hover:text-theme-accent truncate block max-w-[260px] md:max-w-lg transition-colors"
                   >
@@ -199,7 +220,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                   <span>JSON</span>
                 </button>
                 <a
-                  href={hero.pageUrl}
+                  href={safePageUrl}
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-theme-accent hover:bg-theme-accent-hover text-white rounded-full text-xs font-bold shadow-xs transition"
                 >
