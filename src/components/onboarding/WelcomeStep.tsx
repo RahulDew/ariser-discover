@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { FaArrowRight } from "react-icons/fa";
 import { gsap, useGSAP, prefersReducedMotion } from "../../lib/motion";
 import { SearchSkeletonSvg, SKELETON_ZONES } from "./svg/SearchSkeletonSvg";
@@ -63,18 +64,29 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
           Discover the web, <span className="italic text-theme-accent">softly curated.</span>
         </h1>
 
-        <p
+        <div
           data-gsap="welcome-hero"
-          className="text-xs sm:text-sm text-theme-muted max-w-md mx-auto leading-relaxed min-h-[2.5rem] sm:min-h-[2.75rem] transition-opacity duration-200"
+          className="min-h-[2.75rem] sm:min-h-[3rem] flex items-center justify-center"
         >
-          {activeInfo ? (
-            <>
-              <span className="font-bold text-theme-accent">{activeInfo.label}:</span> {activeInfo.detail}
-            </>
-          ) : (
-            "Hover any section of the workspace blueprint below to explore how every page fits together."
-          )}
-        </p>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={hoveredZone ?? "default"}
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="text-xs sm:text-sm text-theme-muted max-w-md mx-auto leading-relaxed"
+            >
+              {activeInfo ? (
+                <>
+                  <span className="font-bold text-theme-accent">{activeInfo.label}:</span> {activeInfo.detail}
+                </>
+              ) : (
+                "Hover any section of the workspace blueprint below to explore how every page fits together."
+              )}
+            </motion.p>
+          </AnimatePresence>
+        </div>
       </div>
 
       <div data-gsap="welcome-hero" className="w-full max-w-[560px] lg:max-w-[640px] mx-auto">

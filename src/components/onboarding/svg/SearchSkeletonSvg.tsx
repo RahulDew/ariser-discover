@@ -46,9 +46,17 @@ export const SearchSkeletonSvg: React.FC<SearchSkeletonSvgProps> = ({
   onZoneLeave,
 }) => {
   const zoneStyle = (id: string): React.CSSProperties => ({
-    opacity: activeZone && activeZone !== id ? 0.52 : 1,
-    transition: "opacity 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+    opacity: activeZone && activeZone !== id ? 0.4 : 1,
+    transform: activeZone === id ? "scale(1.015)" : "scale(1)",
+    transformBox: "fill-box",
+    transformOrigin: "center",
+    transition:
+      "opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1)",
   });
+
+  const strokeTransition: React.CSSProperties = {
+    transition: "stroke 340ms cubic-bezier(0.22, 1, 0.36, 1)",
+  };
 
   const zoneHandlers = (id: string) => ({
     onMouseEnter: () => onZoneEnter?.(id),
@@ -121,8 +129,9 @@ export const SearchSkeletonSvg: React.FC<SearchSkeletonSvgProps> = ({
             height="112"
             rx="14"
             fill="rgb(var(--rgb-accent) / 0.08)"
-            stroke={activeZone === "highlights" ? "rgb(var(--rgb-accent) / 0.7)" : "rgb(var(--rgb-accent) / 0.35)"}
+            stroke={activeZone === "highlights" ? "rgb(var(--rgb-accent) / 0.75)" : "rgb(var(--rgb-accent) / 0.35)"}
             strokeWidth="1.2"
+            style={strokeTransition}
           />
           <circle cx="48" cy="110" r="3.5" fill="rgb(var(--rgb-accent))" />
           <rect x="58" y="107.5" width="76" height="5" rx="2.5" fill="rgb(var(--rgb-accent) / 0.85)" />
@@ -172,8 +181,9 @@ export const SearchSkeletonSvg: React.FC<SearchSkeletonSvgProps> = ({
             height="114"
             rx="14"
             fill="rgb(var(--rgb-card-bg) / 0.65)"
-            stroke={activeZone === "sidebar" ? "rgb(var(--rgb-accent) / 0.6)" : "rgb(var(--rgb-border) / 0.65)"}
+            stroke={activeZone === "sidebar" ? "rgb(var(--rgb-accent) / 0.65)" : "rgb(var(--rgb-border) / 0.65)"}
             strokeWidth="1"
+            style={strokeTransition}
           />
           {[122, 148, 174, 200].map((y, idx) => (
             <g key={y}>
@@ -191,8 +201,9 @@ export const SearchSkeletonSvg: React.FC<SearchSkeletonSvgProps> = ({
             height="184"
             rx="14"
             fill="rgb(var(--rgb-card-bg) / 0.72)"
-            stroke={activeZone === "sidebar" ? "rgb(var(--rgb-accent) / 0.6)" : "rgb(var(--rgb-border) / 0.65)"}
+            stroke={activeZone === "sidebar" ? "rgb(var(--rgb-accent) / 0.65)" : "rgb(var(--rgb-border) / 0.65)"}
             strokeWidth="1"
+            style={strokeTransition}
           />
           <rect x="520" y="260" width="26" height="26" rx="8" fill="rgb(var(--rgb-accent) / 0.18)" stroke="rgb(var(--rgb-accent) / 0.35)" strokeWidth="1" />
           <rect x="556" y="267" width="88" height="9" rx="4.5" fill="rgb(var(--rgb-text) / 0.75)" />
