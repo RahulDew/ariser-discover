@@ -138,7 +138,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
       variants={variants}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`group flex flex-col min-w-0 h-full rounded-2xl overflow-hidden border border-theme-border bg-theme-card/45 shadow-xs hover:shadow-md hover:border-theme-accent/35 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
+      className={`group flex flex-col min-w-0 h-full rounded-2xl overflow-hidden border border-theme-border bg-theme-card/65 shadow-xs hover:shadow-lg hover:border-theme-accent/50 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
     >
       {/* Thumbnail trigger button */}
       <button
@@ -201,7 +201,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
       </button>
 
       {/* Caption with original page link */}
-      <div className="px-2.5 py-2 shrink-0 border-t border-theme-border/35 bg-theme-card/55 flex items-center justify-between gap-2 min-w-0">
+      <div className="px-3 py-2 shrink-0 border-t border-theme-border/60 bg-theme-card/85 flex items-center justify-between gap-2 min-w-0">
         <a
           href={img.link}
           target="_blank"
@@ -209,10 +209,10 @@ const ImageTile: React.FC<ImageTileProps> = ({
           title={`${img.title} (${sourceLabel})`}
           className="min-w-0 flex-1 group/link block focus:outline-none focus-visible:underline"
         >
-          <p className="text-[10px] font-semibold text-theme-text/55 group-hover/link:text-theme-accent transition-colors truncate">
+          <p className="text-[10px] font-semibold text-theme-muted group-hover/link:text-theme-accent transition-colors truncate">
             {sourceLabel}
           </p>
-          <p className="text-[11px] font-semibold text-theme-text/85 group-hover/link:text-theme-accent transition-colors truncate leading-snug">
+          <p className="text-[11px] font-semibold text-theme-text group-hover/link:text-theme-accent transition-colors truncate leading-snug">
             {img.title}
           </p>
         </a>
@@ -221,7 +221,7 @@ const ImageTile: React.FC<ImageTileProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open source page for ${img.title}`}
-          className="p-1.5 rounded-full text-theme-text/45 hover:text-theme-accent hover:bg-theme-accent/10 transition flex-shrink-0"
+          className="p-1.5 rounded-full text-theme-muted hover:text-theme-accent hover:bg-theme-accent/15 transition flex-shrink-0"
         >
           <FaExternalLinkAlt className="text-[9px]" />
         </a>

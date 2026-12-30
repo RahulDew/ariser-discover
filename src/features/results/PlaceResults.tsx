@@ -76,7 +76,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
   return (
     <motion.article
       variants={variants}
-      className="group flex flex-col justify-between gap-4 p-5 rounded-3xl border border-theme-border bg-theme-card/35 backdrop-blur-sm shadow-2xs hover:shadow-md hover:border-theme-accent/35 transition-all duration-200 min-w-0"
+      className="group flex flex-col justify-between gap-4 p-5 rounded-3xl border border-theme-border bg-theme-card/65 backdrop-blur-sm shadow-xs hover:shadow-lg hover:border-theme-accent/50 transition-all duration-200 min-w-0"
     >
       <div className="flex items-start justify-between gap-4 min-w-0">
         <div className="space-y-2 min-w-0 flex-1">
@@ -100,11 +100,11 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
           </h3>
 
           {ratingValid && (
-            <div className="flex items-center gap-1.5 text-xs font-bold text-theme-text/85">
-              <FaStar className="text-amber-500 text-xs flex-shrink-0" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-xs font-bold text-theme-text w-fit">
+              <FaStar className="text-amber-500 text-[11px] flex-shrink-0" />
               <span>{place.rating!.toFixed(1)}</span>
               {reviewsLabel && (
-                <span className="text-theme-text/50 font-medium">
+                <span className="text-theme-muted font-semibold">
                   ({reviewsLabel})
                 </span>
               )}
@@ -112,8 +112,8 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
           )}
 
           {place.address && (
-            <p className="text-xs sm:text-sm text-theme-text/70 leading-relaxed flex items-start gap-1.5">
-              <FaMapMarkerAlt className="text-theme-accent/70 text-xs mt-1 flex-shrink-0" />
+            <p className="text-xs sm:text-sm text-theme-muted leading-relaxed flex items-start gap-1.5">
+              <FaMapMarkerAlt className="text-theme-accent text-xs mt-1 flex-shrink-0" />
               <span>{place.address}</span>
             </p>
           )}
@@ -148,12 +148,12 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-theme-border/45">
+      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-theme-border/70">
         <a
           href={googleDirectionsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-xs transition"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-sm hover:-translate-y-0.5 transition-all duration-150"
         >
           <FaDirections className="text-xs" />
           <span>Directions</span>
@@ -163,7 +163,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
           href={appleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border bg-theme-card/50 hover:border-theme-accent text-theme-text/80 hover:text-theme-accent text-xs font-bold transition"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border bg-theme-bg/70 hover:border-theme-accent text-theme-text hover:text-theme-accent text-xs font-bold transition"
         >
           <FaCompass className="text-xs" />
           <span>Apple Maps</span>
@@ -174,7 +174,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
             href={validWebsite}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border bg-theme-card/50 hover:border-theme-accent text-theme-text/80 hover:text-theme-accent text-xs font-bold transition ml-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border bg-theme-bg/70 hover:border-theme-accent text-theme-text hover:text-theme-accent text-xs font-bold transition ml-auto"
           >
             <FaGlobe className="text-[11px]" />
             <span>Website</span>
