@@ -59,7 +59,7 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
       <div className="text-center max-w-xl mx-auto space-y-2">
         <h1
           data-gsap="welcome-hero"
-          className="text-3xl sm:text-5xl font-bold font-serif-lumen text-theme-text leading-tight tracking-tight"
+          className="text-3xl sm:text-5xl font-bold font-editorial text-theme-text leading-tight tracking-tight"
         >
           Discover the web, <span className="italic text-theme-accent">softly curated.</span>
         </h1>

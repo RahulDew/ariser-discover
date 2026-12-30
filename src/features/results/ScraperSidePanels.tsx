@@ -128,7 +128,7 @@ export const SchemaAndMetaPanel: React.FC<SchemaAndMetaPanelProps> = ({ facts, m
                 {facts.review.date && <span className="text-theme-muted font-medium">· {facts.review.date}</span>}
               </div>
               {facts.review.headline && (
-                <p className="text-sm font-bold text-theme-text font-serif-lumen">{facts.review.headline}</p>
+                <p className="text-sm font-bold text-theme-text font-editorial">{facts.review.headline}</p>
               )}
               <p className="text-xs sm:text-sm text-theme-text/80 leading-relaxed line-clamp-4">
                 {facts.review.body}

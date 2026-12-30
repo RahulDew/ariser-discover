@@ -262,7 +262,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                         </span>
                       )}
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold font-serif-lumen text-theme-text leading-tight">
+                    <h1 className="text-2xl sm:text-3xl font-bold font-editorial text-theme-text leading-tight">
                       {hero.title}
                     </h1>
                     {hero.description && (
@@ -300,7 +300,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                         </span>
                       )}
                     </div>
-                    <h1 className="text-xl sm:text-3xl font-bold font-serif-lumen text-theme-text leading-snug">
+                    <h1 className="text-xl sm:text-3xl font-bold font-editorial text-theme-text leading-snug">
                       {hero.title}
                     </h1>
                     {hero.description && (

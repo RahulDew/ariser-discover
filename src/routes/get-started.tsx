@@ -76,7 +76,7 @@ export function GetStartedComponent() {
 
       <header className="sticky top-0 z-40 border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-md px-4 sm:px-8 py-3.5">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 font-serif-lumen text-lg sm:text-xl font-bold italic tracking-tight text-theme-text select-none shrink-0">
+          <div className="flex items-center gap-2 font-editorial text-lg sm:text-xl font-bold italic tracking-tight text-theme-text select-none shrink-0">
             <AriserHorizonMarkSvg className="w-6 h-6 text-theme-text" />
             <span>
               Ariser Discov<span className="text-theme-accent">e</span>r

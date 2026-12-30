@@ -14,7 +14,7 @@ body {
 }
 
 /* Editorial display font pairing for headings, Brand, and summaries */
-.font-serif-lumen {
+.font-editorial {
   font-family: var(--font-family-display, var(--font-family-theme, 'Playfair Display', Georgia, serif));
 }
 

@@ -40,7 +40,7 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
       <div className="text-center max-w-xl mx-auto space-y-2">
         <h1
           data-gsap="theme-header"
-          className="text-2xl sm:text-4xl font-bold font-serif-lumen text-theme-text leading-tight"
+          className="text-2xl sm:text-4xl font-bold font-editorial text-theme-text leading-tight"
         >
           Choose a palette that <span className="italic text-theme-accent">feels like yours.</span>
         </h1>
@@ -60,7 +60,7 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
             <SearchTypesArtworkSvg className="w-full h-full" />
           </div>
           <div className="min-w-0 text-left">
-            <div className="text-xs font-bold font-serif-lumen italic text-theme-text truncate">
+            <div className="text-xs font-bold font-editorial italic text-theme-text truncate">
               &ldquo;Live specimen &mdash; {activeTheme.name} {mode === "dark" ? "Night" : "Daylight"}&rdquo;
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[10px] font-semibold">

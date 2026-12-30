@@ -209,7 +209,7 @@ export const NoData: React.FC<NoDataProps> = ({ resultType }) => {
         </svg>
       </div>
 
-      <h3 className="text-xl md:text-2xl font-bold font-serif-lumen text-theme-accent mb-2.5">
+      <h3 className="text-xl md:text-2xl font-bold font-editorial text-theme-accent mb-2.5">
         No {readableType} Available
       </h3>
 

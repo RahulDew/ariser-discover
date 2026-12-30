@@ -98,32 +98,32 @@ export const ScraperReaderBody: React.FC<ScraperReaderBodyProps> = ({
   const markdownComponents = useMemo(
     () => ({
       h1: ({ children }: { children?: React.ReactNode }) => (
-        <h1 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-2xl sm:text-3xl font-bold font-serif-lumen text-theme-text pt-2 pb-1 leading-tight">
+        <h1 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-2xl sm:text-3xl font-bold font-editorial text-theme-text pt-2 pb-1 leading-tight">
           {children}
         </h1>
       ),
       h2: ({ children }: { children?: React.ReactNode }) => (
-        <h2 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-xl sm:text-2xl font-bold font-serif-lumen text-theme-accent pt-5 pb-1 border-b border-theme-border/25 leading-snug">
+        <h2 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-xl sm:text-2xl font-bold font-editorial text-theme-accent pt-5 pb-1 border-b border-theme-border/25 leading-snug">
           {children}
         </h2>
       ),
       h3: ({ children }: { children?: React.ReactNode }) => (
-        <h3 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-base sm:text-lg font-bold font-serif-lumen text-theme-text pt-3 leading-snug">
+        <h3 id={resolveIndexedHeadingId(children)} className="scroll-mt-8 text-base sm:text-lg font-bold font-editorial text-theme-text pt-3 leading-snug">
           {children}
         </h3>
       ),
       p: ({ children }: { children?: React.ReactNode }) => (
-        <p className="text-sm sm:text-[15.5px] text-theme-text/85 leading-[1.82] font-serif-lumen">
+        <p className="text-sm sm:text-[15.5px] text-theme-text/85 leading-[1.82] font-editorial">
           {children}
         </p>
       ),
       ul: ({ children }: { children?: React.ReactNode }) => (
-        <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-theme-text/85 leading-relaxed font-serif-lumen">
+        <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-theme-text/85 leading-relaxed font-editorial">
           {children}
         </ul>
       ),
       ol: ({ children }: { children?: React.ReactNode }) => (
-        <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-[15px] text-theme-text/85 leading-relaxed font-serif-lumen">
+        <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-[15px] text-theme-text/85 leading-relaxed font-editorial">
           {children}
         </ol>
       ),

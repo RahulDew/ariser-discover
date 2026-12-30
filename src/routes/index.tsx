@@ -135,7 +135,7 @@ function HomeComponent() {
 
         <motion.p 
           variants={itemVariants}
-          className="font-serif-lumen italic text-theme-text opacity-70 text-base md:text-lg mb-8 select-none"
+          className="font-editorial italic text-theme-text opacity-70 text-base md:text-lg mb-8 select-none"
         >
           Discover the web, softly.
         </motion.p>
