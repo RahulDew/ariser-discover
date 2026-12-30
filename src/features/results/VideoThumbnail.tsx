@@ -39,23 +39,23 @@ export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
   }, [candidatesKey]);
 
   const activeSrc = candidates[candidateIndex];
+  const exhausted = candidateIndex >= candidates.length;
+
+  useEffect(() => {
+    if (exhausted) {
+      onAllFailed?.();
+    }
+  }, [exhausted, onAllFailed]);
 
   const advanceCandidate = () => {
-    setCandidateIndex((prev) => {
-      const next = prev + 1;
-      if (next >= candidates.length) {
-        onAllFailed?.();
-      }
-      return next;
-    });
+    setCandidateIndex((prev) => prev + 1);
   };
 
   if (!activeSrc) {
     return <>{fallback}</>;
   }
 
-  const isHighResProbe =
-    activeSrc.includes("/maxresdefault.jpg") || activeSrc.includes("/sddefault.jpg");
+  const isYtProbe = activeSrc.includes("i.ytimg.com/vi/");
 
   return (
     <img
@@ -65,13 +65,8 @@ export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
       decoding="async"
       onLoad={(e) => {
         const img = e.currentTarget;
-        // YouTube returns a 120x90 grey stub when maxres/sd resolution does not exist
-        if (
-          isHighResProbe &&
-          img.naturalWidth > 0 &&
-          img.naturalWidth <= 120 &&
-          candidateIndex + 1 < candidates.length
-        ) {
+        // YouTube returns a 120x90 grey stub when requested resolution is missing
+        if (isYtProbe && img.naturalWidth > 0 && img.naturalWidth <= 120) {
           advanceCandidate();
           return;
         }

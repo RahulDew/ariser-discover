@@ -4,13 +4,13 @@ import { Route as rootRoute } from "./__root";
 import { motion } from "framer-motion";
 import { Brand } from "../components/Brand";
 import Footer from "../components/Footer";
+import { ThemeSwitcher } from "../components/ThemeSwitcher";
 import { 
   FaArrowLeft, 
   FaGlobe, 
   FaSearch, 
   FaBook, 
   FaKey, 
-  FaQuestionCircle, 
   FaPalette, 
   FaHistory, 
   FaCheckCircle, 
@@ -58,17 +58,17 @@ function HelpComponent() {
     {
       icon: <FaSearch className="text-theme-accent text-lg" />,
       title: "1. Search Softly",
-      description: "Type search query keywords into the main search box. Switch seamlessly across tabs like All, Images, Videos, News, Shopping, and Scholar."
+      description: "Type any query and move cleanly across All, Images, News, Videos, Maps, Places, Shopping, and Scholar tabs."
     },
     {
       icon: <FaGlobe className="text-theme-accent text-lg" />,
       title: "2. Deep Web Scrape",
-      description: "Toggle on the 'Deep Reader Scraper' mode and paste a full URL. Ariser will bypass proxy firewalls to retrieve clean extracted text body copy."
+      description: "Switch the floating dock to Scrape mode and paste a URL to extract clean article text, links, and metadata."
     },
     {
       icon: <FaPalette className="text-theme-accent text-lg" />,
       title: "3. Customize Your Theme",
-      description: "Click the floating Theme Selector customize pill at the bottom. Choose from 8 warm light/dark premium colorways dynamically sync'd to local cache."
+      description: "Use the theme palette switcher in the top header or open Theme Studio to switch live across 8 Light and Dark colorways synced to local storage."
     }
   ];
 
@@ -78,7 +78,7 @@ function HelpComponent() {
       title: "Core Search Engine API",
       value: (
         <span>
-          <a href="https://serper.dev" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> Google Search API (Blazing fast live scraping engine delivering organic results under 1s)
+          <a href="https://serper.dev" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> live search endpoints powering Web, Images, Videos, News, Maps, Places, Shopping, and Scholar results.
         </span>
       )
     },
@@ -87,14 +87,14 @@ function HelpComponent() {
       title: "Deep Scraper API",
       value: (
         <span>
-          <a href="https://serper.dev" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> /webpage Endpoint proxy (Scrapes, parses and structures static DOM body copy)
+          <a href="https://serper.dev" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> /webpage endpoint proxy extracting structured article markdown and links.
         </span>
       )
     },
     {
       icon: <FaHistory className="text-theme-text/80 text-base" />,
-      title: "State Management & Cache",
-      value: "Zustand Persistence + React Query (TanStack) with a 10-minute cache and 1-hour garbage collector cycle to minimize quota consumption"
+      title: "State & Cache Lifecycle",
+      value: "Zustand persisted preferences combined with TanStack Query caching to keep theme switches instant and minimize repeated API calls."
     }
   ];
 
@@ -136,11 +136,11 @@ function HelpComponent() {
           <Link to="/">
             <Brand size="sm" />
           </Link>
+          <span className="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest text-theme-muted pl-2 border-l border-theme-border/40 select-none">
+            Help Center
+          </span>
         </div>
-        <div className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent px-3 py-1.5 bg-theme-accent/10 border border-theme-accent/20 rounded-full select-none flex items-center gap-1.5">
-          <FaQuestionCircle />
-          <span>Help Center</span>
-        </div>
+        <ThemeSwitcher compact />
       </header>
 
       <main className="flex-grow w-full max-w-4xl mx-auto px-4 py-8 md:py-12 z-10">
@@ -154,8 +154,8 @@ function HelpComponent() {
             <h1 className="text-3xl md:text-5xl font-bold font-serif-lumen text-theme-text leading-tight">
               Using <span className="font-serif-lumen italic text-theme-accent">Ariser Discover</span>
             </h1>
-            <p className="text-sm md:text-base text-theme-text/75 max-w-xl mx-auto font-medium leading-relaxed">
-              Ariser is a custom-themed, elegant Google Search client designed to help you search and explore the web softly, with integrated full-page reader scraper capabilities.
+            <p className="text-sm md:text-base text-theme-text/75 max-w-lg mx-auto font-medium leading-relaxed">
+              An editorial search workspace for the open web — built for fast scanning, rich visual galleries, and deep article extraction.
             </p>
           </motion.div>
 
@@ -196,7 +196,7 @@ function HelpComponent() {
                     <span className="opacity-60">{spec.icon}</span>
                     <span>{spec.title}</span>
                   </div>
-                  <div className="text-xs md:text-sm font-medium text-theme-text/70 leading-relaxed md:max-w-xl md:text-right">
+                  <div className="text-xs md:text-sm font-medium text-theme-text/70 leading-relaxed md:max-w-xl">
                     {spec.value}
                   </div>
                 </div>
@@ -207,7 +207,7 @@ function HelpComponent() {
           <hr className="border-theme-border/30" />
 
           <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-6 border border-theme-border/80 bg-theme-card/15 rounded-3xl space-y-4 shadow-3xs">
+            <div className="p-6 border border-theme-border/35 bg-theme-card/20 rounded-3xl space-y-4 shadow-3xs">
               <h3 className="text-base font-bold text-theme-accent flex items-center gap-1.5 leading-none">
                 <FaCheckCircle className="text-xs" />
                 <span>Zero Latency Privacy Engine</span>
@@ -217,7 +217,7 @@ function HelpComponent() {
               </p>
             </div>
             
-            <div className="p-6 border border-theme-border/80 bg-theme-card/15 rounded-3xl space-y-4 shadow-3xs">
+            <div className="p-6 border border-theme-border/35 bg-theme-card/20 rounded-3xl space-y-4 shadow-3xs">
               <h3 className="text-base font-bold text-theme-accent flex items-center gap-1.5 leading-none">
                 <FaCheckCircle className="text-xs" />
                 <span>Responsive & Fluid Aesthetics</span>
