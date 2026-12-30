@@ -84,4 +84,29 @@ describe("theme RGB tokens and font pairing", () => {
     vi.advanceTimersByTime(250);
     expect(document.documentElement.classList.contains("theme-fallback-switching")).toBe(false);
   });
+
+  it("maintains WCAG AA+ text, muted, and accent contrast across all 16 palettes", () => {
+    const relLum = (hex: string) => {
+      const clean = hex.replace("#", "");
+      const [r, g, b] = [0, 2, 4].map((i) => {
+        const v = Number.parseInt(clean.slice(i, i + 2), 16) / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const la = relLum(a);
+      const lb = relLum(b);
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    };
+
+    for (const theme of Object.values(THEMES)) {
+      for (const mode of ["light", "dark"] as const) {
+        const p = theme[mode];
+        expect(contrast(p.text, p.bg)).toBeGreaterThanOrEqual(12);
+        expect(contrast(p.mutedText, p.bg)).toBeGreaterThanOrEqual(5);
+        expect(contrast(p.accent, p.bg)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 });
