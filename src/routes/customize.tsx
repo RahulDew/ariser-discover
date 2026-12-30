@@ -2,7 +2,7 @@ import React from "react";
 import { createRoute, useRouter, Link } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { useAppStore, THEMES, ThemeConfig } from "../store/useAppStore";
-import { FaArrowLeft, FaSun, FaMoon, FaCheck, FaPalette, FaFont } from "react-icons/fa";
+import { FaArrowLeft, FaSun, FaMoon, FaCheck, FaPalette } from "react-icons/fa";
 import { motion } from "framer-motion";
 import Footer from "../components/Footer";
 
@@ -51,7 +51,7 @@ function CustomizeComponent() {
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between relative bg-theme-bg transition-colors duration-300">
+    <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between relative bg-theme-bg">
       
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <motion.div
@@ -188,89 +188,100 @@ function CustomizeComponent() {
             </div>
           </motion.div>
 
-          <motion.div 
+          <motion.div
             variants={itemVariants}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5"
           >
             {Object.values(THEMES).map((theme) => {
               const isSelected = theme.id === themeId;
               const palette = mode === "dark" ? theme.dark : theme.light;
-              
+              const primaryFontName = theme.fontFamily.split(",")[0].replace(/'/g, "").trim();
+
               return (
                 <button
                   key={theme.id}
                   onClick={() => setTheme(theme.id)}
                   style={{
-                    borderColor: isSelected ? "var(--color-accent)" : "rgb(var(--rgb-border) / 0.35)",
-                    boxShadow: isSelected ? "0 10px 25px -5px color-mix(in srgb, var(--color-accent) 20%, transparent)" : "none",
+                    boxShadow: isSelected
+                      ? `0 0 0 2px var(--color-accent), 0 12px 28px -8px color-mix(in srgb, var(--color-accent) 28%, transparent)`
+                      : undefined,
                   }}
-                  className={`group relative text-left p-6 bg-theme-card/35 hover:bg-theme-card/65 border rounded-3xl transition-all duration-300 flex flex-col justify-between gap-5 cursor-pointer outline-none ${
-                    isSelected ? "border-2" : "border"
-                  }`}
+                  className="group relative text-left p-4 bg-theme-card/45 hover:bg-theme-card/75 ring-1 ring-inset ring-theme-border/35 rounded-3xl transition-transform duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-4 cursor-pointer outline-none"
                 >
-                  {isSelected && (
-                    <div className="absolute top-4 right-4 bg-theme-accent text-white w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
-                      <FaCheck className="text-[10px]" />
+                  {/* Live miniature UI preview rendered inside the candidate theme's exact tokens */}
+                  <div
+                    style={{
+                      backgroundColor: palette.bg,
+                      color: palette.text,
+                      borderColor: palette.borderColor,
+                    }}
+                    className="relative rounded-2xl border p-3.5 space-y-2.5 overflow-hidden select-none shadow-2xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        style={{
+                          backgroundColor: palette.inputBg,
+                          borderColor: palette.borderColor,
+                          color: palette.mutedText,
+                        }}
+                        className="flex-1 h-5 rounded-full border px-2.5 flex items-center text-[9px] font-medium truncate"
+                      >
+                        Search softly...
+                      </span>
+                      <span
+                        style={{ backgroundColor: palette.accent }}
+                        className="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center text-white"
+                      >
+                        {isSelected ? <FaCheck className="text-[8px]" /> : <span className="w-1.5 h-1.5 rounded-full bg-white/80" />}
+                      </span>
                     </div>
-                  )}
 
-                  <div className="space-y-1">
-                    <h3 
-                      style={{ fontFamily: theme.fontFamily }} 
-                      className="text-lg font-bold text-theme-text group-hover:text-theme-accent transition-colors leading-none"
+                    <div
+                      style={{ backgroundColor: palette.cardBg }}
+                      className="rounded-xl p-2.5 space-y-1"
                     >
-                      {theme.name}
-                    </h3>
-                    <p className="text-xs text-theme-text/60 font-medium">
-                      {theme.description}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2 select-none">
-                    <span className="text-[9px] font-extrabold uppercase tracking-widest text-theme-accent block leading-none">
-                      Color Palette
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <div className="flex flex-col items-center gap-1">
-                        <div 
-                          style={{ backgroundColor: palette.accent }} 
-                          className="w-8 h-8 rounded-full border border-black/5 dark:border-white/5 shadow-inner"
-                        />
-                        <span className="text-[8px] font-semibold text-theme-text/40">Accent</span>
-                      </div>
-                      
-                      <div className="flex flex-col items-center gap-1">
-                        <div 
-                          style={{ backgroundColor: palette.bg }} 
-                          className="w-8 h-8 rounded-full border border-black/5 dark:border-white/5 shadow-inner"
-                        />
-                        <span className="text-[8px] font-semibold text-theme-text/40">Page</span>
-                      </div>
-
-                      <div className="flex flex-col items-center gap-1">
-                        <div 
-                          style={{ backgroundColor: palette.cardBg }} 
-                          className="w-8 h-8 rounded-full border border-black/5 dark:border-white/5 shadow-inner"
-                        />
-                        <span className="text-[8px] font-semibold text-theme-text/40">Cards</span>
-                      </div>
-
-                      <div className="flex flex-col items-center gap-1">
-                        <div 
-                          style={{ backgroundColor: palette.text }} 
-                          className="w-8 h-8 rounded-full border border-black/5 dark:border-white/5 shadow-inner"
-                        />
-                        <span className="text-[8px] font-semibold text-theme-text/40">Text</span>
-                      </div>
+                      <p
+                        style={{ fontFamily: theme.fontFamily, color: palette.accent }}
+                        className="text-sm font-bold italic truncate leading-tight"
+                      >
+                        Ariser Discover
+                      </p>
+                      <p
+                        style={{ fontFamily: theme.uiFontFamily, color: palette.mutedText }}
+                        className="text-[10px] font-medium truncate"
+                      >
+                        Editorial calm &amp; crisp legibility
+                      </p>
                     </div>
                   </div>
 
-                  <div className="space-y-2 border-t border-theme-border/40 pt-3 flex-grow flex flex-col justify-end">
-                    <span className="text-[9px] font-extrabold uppercase tracking-widest text-theme-text/40 flex items-center gap-1 leading-none select-none">
-                      <FaFont /> Typography
-                    </span>
-                    <div className="text-sm font-semibold truncate" style={{ fontFamily: theme.fontFamily }}>
-                      Aa Bb Cc Dd Ee Ff Gg
+                  {/* Card footer metadata */}
+                  <div className="px-1 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3
+                          style={{ fontFamily: theme.fontFamily }}
+                          className="text-base font-bold text-theme-text group-hover:text-theme-accent transition-colors leading-tight truncate"
+                        >
+                          {theme.name}
+                        </h3>
+                        <p className="text-[11px] text-theme-muted font-medium truncate">
+                          {theme.description}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center -space-x-1 pt-0.5 flex-shrink-0" aria-hidden="true">
+                        <span style={{ backgroundColor: palette.accent }} className="w-3.5 h-3.5 rounded-full ring-1 ring-white/80 dark:ring-black/50" />
+                        <span style={{ backgroundColor: palette.cardBg }} className="w-3.5 h-3.5 rounded-full ring-1 ring-white/80 dark:ring-black/50" />
+                        <span style={{ backgroundColor: palette.text }} className="w-3.5 h-3.5 rounded-full ring-1 ring-white/80 dark:ring-black/50" />
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-theme-border/30 flex items-center justify-between text-[10px] text-theme-muted">
+                      <span className="truncate font-semibold">{primaryFontName}</span>
+                      <span style={{ fontFamily: theme.fontFamily }} className="italic font-semibold text-theme-text/80 flex-shrink-0">
+                        Aa Bb
+                      </span>
                     </div>
                   </div>
                 </button>
