@@ -100,7 +100,7 @@ export function GetStartedComponent() {
               {[0, 1, 2].map((idx) => (
                 <span
                   key={idx}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                  className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
                     idx <= step ? "w-2 bg-theme-accent" : "w-1.5 bg-theme-border/60"
                   }`}
                 />
