@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { gsap, useGSAP, prefersReducedMotion } from "../../lib/motion";
 import { SearchSkeletonSvg, SKELETON_ZONES } from "./svg/SearchSkeletonSvg";
@@ -9,8 +9,31 @@ interface WelcomeStepProps {
 
 export default function WelcomeStep({ onNext }: WelcomeStepProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const leaveTimerRef = useRef<number | null>(null);
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
   const activeInfo = hoveredZone ? SKELETON_ZONES[hoveredZone] : null;
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
+
+  const handleZoneEnter = (zone: string) => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    setHoveredZone(zone);
+  };
+
+  const handleZoneLeave = () => {
+    if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    leaveTimerRef.current = window.setTimeout(() => {
+      setHoveredZone(null);
+      leaveTimerRef.current = null;
+    }, 60);
+  };
 
   useGSAP(
     () => {
@@ -18,13 +41,13 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.fromTo(
         "[data-gsap='welcome-hero']",
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, stagger: 0.07, clearProps: "transform" },
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.62, stagger: 0.08, clearProps: "transform,opacity" },
       ).fromTo(
         "[data-skel]",
-        { y: 8, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.35, stagger: 0.06, clearProps: "transform" },
-        "-=0.2",
+        { y: 10, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.52, stagger: 0.055, clearProps: "transform,opacity" },
+        "-=0.4",
       );
     },
     { scope: containerRef },
@@ -40,7 +63,10 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
           Discover the web, <span className="italic text-theme-accent">softly curated.</span>
         </h1>
 
-        <p data-gsap="welcome-hero" className="text-xs sm:text-sm text-theme-muted max-w-md mx-auto leading-relaxed min-h-[2.5rem] sm:min-h-[2.75rem]">
+        <p
+          data-gsap="welcome-hero"
+          className="text-xs sm:text-sm text-theme-muted max-w-md mx-auto leading-relaxed min-h-[2.5rem] sm:min-h-[2.75rem] transition-opacity duration-200"
+        >
           {activeInfo ? (
             <>
               <span className="font-bold text-theme-accent">{activeInfo.label}:</span> {activeInfo.detail}
@@ -52,14 +78,18 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
       </div>
 
       <div data-gsap="welcome-hero" className="w-full max-w-[560px] lg:max-w-[640px] mx-auto">
-        <SearchSkeletonSvg activeZone={hoveredZone} onZoneHover={setHoveredZone} />
+        <SearchSkeletonSvg
+          activeZone={hoveredZone}
+          onZoneEnter={handleZoneEnter}
+          onZoneLeave={handleZoneLeave}
+        />
       </div>
 
       <div data-gsap="welcome-hero" className="flex justify-center pt-1">
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex items-center gap-2.5 px-8 py-3 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-sm font-bold shadow-lg shadow-theme-accent/25 transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
+          className="inline-flex items-center gap-2.5 px-8 py-3 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-sm font-bold shadow-lg shadow-theme-accent/25 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 cursor-pointer"
         >
           <span>See How Search Works</span>
           <FaArrowRight className="text-xs" />
