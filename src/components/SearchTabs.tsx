@@ -56,12 +56,15 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
     { id: "year",    label: "Year" },
   ];
 
+  const hasCustomOptions = hl !== "en" || gl !== "us" || batch;
+  const isLocationMode = type === "maps" || type === "places";
+
   return (
-    <div className="border-b border-theme-border bg-theme-bg/40 backdrop-blur-sm px-4 md:px-8 py-2 md:py-2.5 transition-colors duration-300">
+    <div className="border-b border-theme-border bg-theme-bg/70 backdrop-blur-md px-4 md:px-8 py-2 md:py-2.5 transition-colors duration-300">
       <div className="max-w-7xl mx-auto flex flex-col">
         
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 xl:gap-3">
-          <div className="flex items-center gap-1 p-1 bg-theme-card/60 border border-theme-border rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none">
+          <div className="flex items-center gap-1 p-1 bg-theme-card/75 border border-theme-border rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none shadow-2xs">
             {tabs.map((tab) => {
               const isActive = type === tab.id;
               let displayLabel = tab.label;
@@ -94,8 +97,17 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
 
           <div className="flex items-center gap-3 max-w-full overflow-x-auto scrollbar-none select-none">
             
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-text opacity-45 pr-1.5">
+            <div
+              className={`flex items-center gap-2 transition-opacity duration-200 ${
+                isLocationMode ? "opacity-45" : "opacity-100"
+              }`}
+              title={
+                isLocationMode
+                  ? "Time filters apply to Web, Images, News, Videos, and Shopping"
+                  : undefined
+              }
+            >
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-muted pr-1">
                 TIME
               </span>
               <div className="flex items-center gap-1.5">
@@ -108,7 +120,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
                       className={`px-3 py-1 rounded-full border text-xs font-semibold relative transition-all duration-150 flex-shrink-0 z-10 ${
                         isSelected
                           ? "border-theme-accent text-theme-accent font-bold"
-                          : "border-theme-border bg-theme-card/30 hover:border-theme-accent text-theme-text/80 hover:text-theme-accent"
+                          : "border-theme-border bg-theme-card/45 hover:border-theme-accent text-theme-text/80 hover:text-theme-accent"
                       }`}
                     >
                       {isSelected && (
@@ -129,15 +141,18 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
 
             <button
               onClick={() => setShowDrawer(!showDrawer)}
-              className={`px-3 py-1 rounded-full border text-xs font-bold transition-all duration-200 flex items-center gap-1.5 flex-shrink-0 ${
+              className={`relative px-3.5 py-1 rounded-full border text-xs font-bold transition-all duration-200 flex items-center gap-1.5 flex-shrink-0 ${
                 showDrawer
                   ? "border-theme-accent bg-theme-accent text-white shadow-sm"
-                  : "border-theme-border bg-theme-card/30 hover:border-theme-accent text-theme-text/80 hover:text-theme-accent"
+                  : "border-theme-border bg-theme-card/55 hover:border-theme-accent text-theme-text/85 hover:text-theme-accent"
               }`}
               title="Toggle Advanced Search Filters"
             >
               <FaSlidersH className="text-[10px]" />
               <span>Options</span>
+              {hasCustomOptions && !showDrawer && (
+                <span className="w-1.5 h-1.5 rounded-full bg-theme-accent" aria-label="Active filters" />
+              )}
             </button>
 
           </div>
@@ -150,8 +165,9 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ type: "spring", stiffness: 450, damping: 32 }}
-              className="overflow-hidden border-t border-theme-border/20 mt-3 pt-3 flex flex-wrap items-center gap-6"
+              className="overflow-hidden"
             >
+              <div className="border border-theme-border/80 bg-theme-card/50 rounded-2xl mt-2.5 px-4 py-3 flex flex-wrap items-center gap-5">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-text opacity-45 select-none">
                   Language
@@ -213,9 +229,10 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
                 </label>
               </div>
 
-              <span className="text-3xs text-theme-text/40 ml-auto font-medium select-none max-w-xs text-right hidden lg:block leading-tight">
+              <span className="text-3xs text-theme-muted ml-auto font-medium select-none max-w-xs text-right hidden lg:block leading-tight">
                 {batch ? "Separate multiple queries using commas or newlines." : "Toggle Batch to search multiple keywords concurrently."}
               </span>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
