@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { FaArrowLeft, FaCheck, FaMoon, FaRocket, FaSun } from "react-icons/fa";
 import { THEMES, useAppStore } from "../../store/useAppStore";
 import { gsap, useGSAP, prefersReducedMotion } from "../../lib/motion";
+import { SearchTypesArtworkSvg } from "./svg/OnboardingSvgs";
 
 interface ThemeStepProps {
   onBack: () => void;
@@ -32,7 +33,7 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
   );
 
   return (
-    <div ref={containerRef} className="space-y-6">
+    <div ref={containerRef} className="space-y-5">
       <div className="text-center max-w-2xl mx-auto space-y-2.5">
         <div
           data-gsap="theme-header"
@@ -56,8 +57,28 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
         </p>
       </div>
 
-      <div data-gsap="theme-header" className="flex justify-center">
-        <div className="inline-flex p-1 bg-theme-card/70 border border-theme-border/35 rounded-full shadow-xs">
+      <div
+        data-gsap="theme-header"
+        className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-theme-border/35 bg-theme-card/55 backdrop-blur-md px-4 py-3"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-12 h-9 rounded-xl bg-theme-bg/75 border border-theme-border/30 p-1 shrink-0">
+            <SearchTypesArtworkSvg className="w-full h-full" />
+          </div>
+          <div className="min-w-0 text-left">
+            <div className="text-xs font-bold font-serif-lumen italic text-theme-text truncate">
+              &ldquo;Live specimen &mdash; {activeTheme.name} {mode === "dark" ? "Night" : "Daylight"}&rdquo;
+            </div>
+            <div className="flex items-center gap-1.5 mt-1 text-[10px] font-semibold">
+              <span className="px-2 py-0.5 rounded-full bg-theme-accent text-white">All</span>
+              <span className="px-2 py-0.5 rounded-full bg-theme-bg/70 text-theme-muted">Photos</span>
+              <span className="px-2 py-0.5 rounded-full bg-theme-bg/70 text-theme-muted">Videos</span>
+              <span className="px-2 py-0.5 rounded-full bg-theme-bg/70 text-theme-muted">News</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="inline-flex p-1 bg-theme-bg/80 border border-theme-border/40 rounded-full shadow-xs shrink-0">
           <button
             type="button"
             onClick={() => mode === "dark" && toggleMode()}
