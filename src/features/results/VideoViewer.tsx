@@ -13,6 +13,7 @@ import {
 import { Flip, gsap, MOTION_CONFIG, useGSAP, useMotionCapabilities } from "../../lib/motion";
 import { lockBodyScroll, safeRestoreFocus, trapFocusKeyDown } from "../../lib/a11y";
 import { detectVideoOrientation, detectVideoProvider, isPlayableVideoUrl } from "../../lib/video";
+import { useSwipeGesture } from "../../hooks/useSwipeGesture";
 import { VideoEmbedFallback, VideoPlayerControls } from "./VideoPlayerControls";
 import type { VideoResult } from "./VideoResults";
 
@@ -40,6 +41,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
   const { reducedMotion } = useMotionCapabilities();
   const dialogRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
+  const gestureTrackRef = useRef<HTMLDivElement>(null);
   const flipShellRef = useRef<HTMLDivElement>(null);
   const playerWrapperRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<ReactPlayer | null>(null);
@@ -101,6 +103,10 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     setPlaying(false);
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
 
+    if (gestureTrackRef.current) {
+      gsap.killTweensOf(gestureTrackRef.current);
+      gsap.set(gestureTrackRef.current, { x: 0, y: 0 });
+    }
     const shellEl = flipShellRef.current;
     const backdropEl = backdropRef.current;
     const targetThumb = getFlipTargetEl(selectedIndexRef.current);
@@ -156,6 +162,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
       cancelAnimationFrame(raf);
       unlock();
       if (flipShellRef.current) gsap.killTweensOf(flipShellRef.current);
+      if (gestureTrackRef.current) gsap.killTweensOf(gestureTrackRef.current);
       if (backdropRef.current) gsap.killTweensOf(backdropRef.current);
     };
   }, []);
@@ -180,7 +187,11 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     () => {
       if (hasEnteredRef.current) return;
       hasEnteredRef.current = true;
-      const shellEl = flipShellRef.current;
+      if (gestureTrackRef.current) {
+      gsap.killTweensOf(gestureTrackRef.current);
+      gsap.set(gestureTrackRef.current, { x: 0, y: 0 });
+    }
+    const shellEl = flipShellRef.current;
       const backdropEl = backdropRef.current;
       if (!shellEl || !backdropEl) return;
       if (reducedMotion) {
@@ -210,6 +221,16 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
   const PrevIcon = isPortrait ? FaChevronUp : FaChevronLeft;
   const NextIcon = isPortrait ? FaChevronDown : FaChevronRight;
 
+  const { touchActionClass, handlers: swipeHandlers } = useSwipeGesture(gestureTrackRef, {
+    axis: isPortrait ? "vertical" : "horizontal",
+    canPrev,
+    canNext,
+    disabled: isClosingRef.current,
+    reducedMotion,
+    onPrev: () => navigateBy(-1),
+    onNext: () => navigateBy(1),
+  });
+
   const renderNeighbor = (video: VideoResult | null, label: string, posClass: string, delta: -1 | 1) =>
     video ? (
       <button type="button" onClick={() => navigateBy(delta)} aria-label={`${label}: ${video.title}`} className={`hidden md:flex absolute z-0 rounded-2xl overflow-hidden border border-white/15 bg-neutral-900/80 opacity-40 hover:opacity-65 transition duration-200 scale-90 ${posClass}`}>
@@ -236,11 +257,16 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
         </div>
       </div>
 
-      <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center w-full max-w-6xl mx-auto my-3 overflow-hidden" onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}>
+      <div
+        className={`relative z-10 flex-1 min-h-0 flex items-center justify-center w-full max-w-6xl mx-auto my-3 overflow-hidden ${touchActionClass}`}
+        {...swipeHandlers}
+        onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}
+      >
         {renderNeighbor(prevVideo, "Previous video", isPortrait ? "w-44 h-24 -translate-y-[44vh]" : "w-64 aspect-video -translate-x-[38vw]", -1)}
         {renderNeighbor(nextVideo, "Next video", isPortrait ? "w-44 h-24 translate-y-[44vh]" : "w-64 aspect-video translate-x-[38vw]", 1)}
 
-        <div ref={flipShellRef} className={`relative z-20 flex flex-col rounded-2xl overflow-hidden border border-white/20 bg-neutral-950 shadow-2xl ${isPortrait ? "w-[min(86vw,380px)]" : "w-[min(92vw,860px)]"}`}>
+        <div ref={gestureTrackRef} className="relative z-20 flex items-center justify-center will-change-transform">
+          <div ref={flipShellRef} className={`flex flex-col rounded-2xl overflow-hidden border border-white/20 bg-neutral-950 shadow-2xl ${isPortrait ? "w-[min(86vw,380px)]" : "w-[min(92vw,860px)]"}`}>
           <div ref={playerWrapperRef} className={`relative w-full bg-black ${isPortrait ? "aspect-[9/16] max-h-[62vh]" : "aspect-video max-h-[64vh]"}`}>
             {!isEmbedFailed ? (
               <ReactPlayer
@@ -280,6 +306,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
               onToggleFullscreen={toggleFullscreen}
             />
           )}
+          </div>
         </div>
 
         <button type="button" onClick={() => navigateBy(-1)} disabled={!canPrev} aria-label="Previous video" className="hidden sm:flex absolute left-2 z-30 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 border border-white/20 text-white items-center justify-center disabled:opacity-25"><PrevIcon className="text-sm" /></button>
@@ -290,6 +317,11 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
         <div className="min-w-0 space-y-0.5">
           <h2 className="text-xs sm:text-sm font-bold text-white line-clamp-1">{activeVideo.title}</h2>
           <p className="text-[11px] text-white/65 truncate">{activeVideo.channel ? `${activeVideo.channel} · ${activeVideo.source}` : activeVideo.source}{activeVideo.date && ` · ${activeVideo.date}`}</p>
+        </div>
+        <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45 flex-shrink-0">
+          <span>{isPortrait ? "Swipe ↑ ↓" : "Swipe ← →"}</span>
+          <span>·</span>
+          <span>Esc Close</span>
         </div>
         <div className="flex sm:hidden items-center gap-1.5 flex-shrink-0">
           <button type="button" onClick={() => navigateBy(-1)} disabled={!canPrev} aria-label="Previous video" className="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center disabled:opacity-30"><PrevIcon className="text-xs" /></button>
