@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { FaExpandAlt, FaExternalLinkAlt, FaImage } from "react-icons/fa";
+import { FaExternalLinkAlt, FaImage } from "react-icons/fa";
 import { NoData } from "../../components/NoData";
 import {
   buildStableResultKeys,
@@ -133,20 +133,22 @@ const ImageTile: React.FC<ImageTileProps> = ({
     img.imageWidth > 0 &&
     img.imageHeight > 0;
 
+  const canHideOverlayOnHover = !errored && Boolean(img.imageUrl);
+
   return (
     <motion.article
       variants={variants}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`group flex flex-col min-w-0 h-full rounded-2xl overflow-hidden border border-theme-border bg-theme-card/65 shadow-xs hover:shadow-lg hover:border-theme-accent/50 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
+      className={`group relative min-w-0 h-full rounded-2xl overflow-hidden bg-theme-card/40 ring-1 ring-inset ring-theme-border/25 shadow-xs hover:shadow-xl transition-shadow duration-200 ${spanClasses}`}
     >
-      {/* Thumbnail trigger button */}
+      {/* Thumbnail trigger button spanning full tile height */}
       <button
         ref={(el) => registerTriggerEl(index, el)}
         type="button"
         onClick={() => onOpen(index)}
         aria-label={`Inspect image: ${img.title}`}
-        className="relative flex-1 min-h-0 w-full overflow-hidden bg-theme-card/30 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-inset cursor-zoom-in"
+        className="relative block w-full h-full overflow-hidden bg-theme-card/20 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-inset cursor-zoom-in"
       >
         {/* GSAP Flip wrapper (separate from outer Framer Motion cell & inner parallax) */}
         <div
@@ -176,52 +178,57 @@ const ImageTile: React.FC<ImageTileProps> = ({
                     setErrored(true);
                     onImageLayoutReady();
                   }}
-                  className="w-full h-full object-cover transition-transform duration-[180ms] ease-out group-hover:scale-[1.04]"
+                  className="w-full h-full object-cover transition-transform duration-[220ms] ease-out group-hover:scale-[1.03]"
                 />
               </div>
             </div>
           )}
         </div>
-
-        {/* Hover affordances: Expand icon & dimensions badge */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 pointer-events-none flex flex-col justify-between p-2">
-          <div className="flex justify-end">
-            <span className="w-6 h-6 rounded-full bg-black/60 text-white/90 flex items-center justify-center backdrop-blur-sm">
-              <FaExpandAlt className="text-[10px]" />
-            </span>
-          </div>
-          {hasDimensions && (
-            <div className="flex justify-end">
-              <span className="text-[9px] text-white/90 font-mono font-bold bg-black/70 px-1.5 py-0.5 rounded backdrop-blur-sm">
-                {img.imageWidth}×{img.imageHeight}
-              </span>
-            </div>
-          )}
-        </div>
       </button>
 
-      {/* Caption with original page link */}
-      <div className="px-3 py-2 shrink-0 border-t border-theme-border/60 bg-theme-card/85 flex items-center justify-between gap-2 min-w-0">
+      {/* Overlaid bottom dark gradient + info; hidden cleanly when inspecting on hover */}
+      <div
+        className={`absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-black/85 via-black/45 to-transparent pt-10 px-3 pb-2.5 flex items-end justify-between gap-2 transition-opacity duration-200 ${
+          canHideOverlayOnHover
+            ? "opacity-100 group-hover:opacity-0"
+            : "opacity-100"
+        }`}
+      >
         <a
           href={img.link}
           target="_blank"
           rel="noopener noreferrer"
           title={`${img.title} (${sourceLabel})`}
-          className="min-w-0 flex-1 group/link block focus:outline-none focus-visible:underline"
+          onClick={(e) => e.stopPropagation()}
+          className={`min-w-0 flex-1 group/link block focus:outline-none focus-visible:underline ${
+            canHideOverlayOnHover
+              ? "pointer-events-auto group-hover:pointer-events-none"
+              : "pointer-events-auto"
+          }`}
         >
-          <p className="text-[10px] font-semibold text-theme-muted group-hover/link:text-theme-accent transition-colors truncate">
+          <p className="text-[10px] font-semibold text-white/75 truncate">
             {sourceLabel}
           </p>
-          <p className="text-[11px] font-semibold text-theme-text group-hover/link:text-theme-accent transition-colors truncate leading-snug">
+          <p className="text-[11px] font-semibold text-white truncate leading-snug">
             {img.title}
           </p>
         </a>
+        {hasDimensions && (
+          <span className="hidden sm:inline-block text-[9px] text-white/80 font-mono font-semibold bg-black/45 px-1.5 py-0.5 rounded flex-shrink-0">
+            {img.imageWidth}×{img.imageHeight}
+          </span>
+        )}
         <a
           href={img.link}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open source page for ${img.title}`}
-          className="p-1.5 rounded-full text-theme-muted hover:text-theme-accent hover:bg-theme-accent/15 transition flex-shrink-0"
+          onClick={(e) => e.stopPropagation()}
+          className={`p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition flex-shrink-0 ${
+            canHideOverlayOnHover
+              ? "pointer-events-auto group-hover:pointer-events-none"
+              : "pointer-events-auto"
+          }`}
         >
           <FaExternalLinkAlt className="text-[9px]" />
         </a>
