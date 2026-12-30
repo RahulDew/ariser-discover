@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { FaCheck, FaChevronDown, FaChevronUp, FaCode, FaCopy, FaFileAlt } from "react-icons/fa";
@@ -50,6 +50,15 @@ export const ScraperReaderBody: React.FC<ScraperReaderBodyProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<"reader" | "source">("reader");
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== undefined) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const rawContent = useMemo(() => {
     if (markdown && markdown.trim()) return markdown;
@@ -69,7 +78,10 @@ export const ScraperReaderBody: React.FC<ScraperReaderBodyProps> = ({
     try {
       await navigator.clipboard.writeText(rawContent);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      if (copyTimerRef.current !== undefined) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
       /* clipboard blocked in non-HTTPS test contexts */
     }

@@ -45,8 +45,8 @@ export async function fetchAutocompleteSuggestions(
       }
     }
   } catch {
-    // Ignore abort errors or offline network restrictions gracefully
+    if (signal?.aborted) return [];
   }
 
-  return combined.slice(0, 7);
+  return signal?.aborted ? [] : combined.slice(0, 7);
 }

@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { FaSearch, FaTimes, FaArrowLeft, FaArrowRight, FaGlobe } from "react-icons/fa";
 import { Brand } from "./Brand";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { useAppStore } from "../store/useAppStore";
-import { fetchAutocompleteSuggestions } from "../lib/autocomplete";
+import { useAutocompleteDropdown } from "../hooks/useAutocompleteDropdown";
+import { isLikelyUrl } from "../lib/url";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface SearchHeaderProps {
@@ -12,6 +13,7 @@ interface SearchHeaderProps {
   inputVal: string;
   setInputVal: (val: string) => void;
   onSubmit: (e: React.FormEvent) => void;
+  onSelectSuggestion?: (query: string) => void;
   scrapeMode: boolean;
   setScrapeMode: (val: boolean) => void;
 }
@@ -21,37 +23,25 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   inputVal,
   setInputVal,
   onSubmit,
+  onSelectSuggestion,
   scrapeMode,
   setScrapeMode,
 }) => {
   const router = useRouter();
   const searchHistory = useAppStore((state) => state.searchHistory);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [showDropdown, setShowDropdown] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const trimmed = inputVal.trim();
-    if (!trimmed) {
-      setSuggestions([]);
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      const next = await fetchAutocompleteSuggestions(
-        trimmed,
-        searchHistory,
-        controller.signal
-      );
-      setSuggestions(next);
-    }, 180);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [inputVal, searchHistory]);
+  const {
+    suggestions,
+    showDropdown,
+    handleInputFocus,
+    handleInputBlur,
+    closeDropdown,
+  } = useAutocompleteDropdown({
+    query: inputVal,
+    searchHistory,
+    disabled: scrapeMode && isLikelyUrl(inputVal),
+  });
 
   useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
@@ -71,7 +61,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   }, []);
 
   const handleDockSubmit = (e: React.FormEvent) => {
-    setShowDropdown(false);
+    closeDropdown();
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
@@ -120,15 +110,17 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => {
-                      setInputVal(item);
-                      setShowDropdown(false);
-                      router.navigate({
-                        to: "/search",
-                        search: {
-                          q: item.trim(),
-                          type,
-                        },
-                      });
+                      const trimmed = item.trim();
+                      setInputVal(trimmed);
+                      closeDropdown();
+                      if (onSelectSuggestion) {
+                        onSelectSuggestion(trimmed);
+                      } else {
+                        router.navigate({
+                          to: "/search",
+                          search: { q: trimmed, type },
+                        });
+                      }
                     }}
                     className="w-full text-left px-4 py-2 hover:bg-theme-accent/10 hover:text-theme-accent text-xs sm:text-sm text-theme-text font-semibold transition-colors duration-150 flex items-center gap-3"
                   >
@@ -152,11 +144,11 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               placeholder={scrapeMode ? "Enter URL to scrape..." : "Search anything...  (press /)"}
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              onFocus={() => setShowDropdown(true)}
+              onFocus={handleInputFocus}
               onKeyDown={(e) => {
-                if (e.key === "Escape") setShowDropdown(false);
+                if (e.key === "Escape") closeDropdown();
               }}
-              onBlur={() => setTimeout(() => setShowDropdown(false), 180)}
+              onBlur={handleInputBlur}
             />
 
             {inputVal && (

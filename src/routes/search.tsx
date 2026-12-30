@@ -2,8 +2,6 @@ import React, { useState, useEffect } from "react";
 import { createRoute, useRouter } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { useSearchQuery } from "../hooks/useSearchQuery";
-import { useAppStore } from "../store/useAppStore";
-import { fetchAutocompleteSuggestions } from "../lib/autocomplete";
 import { SearchHeader } from "../components/SearchHeader";
 import { SearchTabs } from "../components/SearchTabs";
 import { WebResults } from "../features/results/WebResults";
@@ -15,7 +13,9 @@ import { ScholarResults } from "../features/results/ScholarResults";
 import { ScraperResults } from "../features/results/ScraperResults";
 import { PlaceResults } from "../features/results/PlaceResults";
 import { extractMapsViewportLl } from "../lib/maps";
-import { motion, AnimatePresence } from "framer-motion";
+import { prefersReducedMotion } from "../lib/motion";
+import { isLikelyUrl } from "../lib/url";
+import { motion } from "framer-motion";
 import { FaSearch } from "react-icons/fa";
 import Loading from "../components/Loading";
 import { NoData } from "../components/NoData";
@@ -102,8 +102,7 @@ function SearchComponent() {
     navigateSearch({ scrape: val, page: 1 }, true);
   };
 
-  const isUrl = (q.startsWith("http://") || q.startsWith("https://")) ||
-    (!q.includes(" ") && q.includes(".") && q.length > 4);
+  const isUrl = isLikelyUrl(q);
   const shouldScrape = scrape && isUrl;
 
   const resolvedLl = ll || (type === "maps" && page > 1 ? mapsAnchorLl : undefined);
@@ -145,20 +144,15 @@ function SearchComponent() {
       type: nextType,
       page: 1,
       scrape: false,
+      ll: undefined,
     });
   };
 
   const fastScrollToTop = () => {
-    const scrollStep = () => {
-      const c = document.documentElement.scrollTop || document.body.scrollTop;
-      if (c > 1) {
-        window.requestAnimationFrame(scrollStep);
-        window.scrollTo(0, c - c / 5);
-      } else {
-        window.scrollTo(0, 0);
-      }
-    };
-    window.requestAnimationFrame(scrollStep);
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
   };
 
   const cardVariants = {
@@ -171,10 +165,7 @@ function SearchComponent() {
   };
 
   const renderResultsDispatcher = () => {
-    const isUrl = (q.startsWith("http://") || q.startsWith("https://")) ||
-      (!q.includes(" ") && q.includes(".") && q.length > 4);
-
-    if (scrape && isUrl) {
+    if (shouldScrape) {
       return <ScraperResults url={q} cardVariants={cardVariants} />;
     }
 
@@ -232,7 +223,10 @@ function SearchComponent() {
           type={type} 
           inputVal={inputVal} 
           setInputVal={setInputVal} 
-          onSubmit={handleSearchSubmit} 
+          onSubmit={handleSearchSubmit}
+          onSelectSuggestion={(nextQuery) =>
+            navigateSearch({ q: nextQuery, page: 1, scrape: scrapeMode, ll: undefined })
+          }
           scrapeMode={scrapeMode}
           setScrapeMode={handleScrapeModeToggle}
         />
@@ -266,6 +260,7 @@ function SearchComponent() {
                 tbs: nextFilters.tbs ?? tbs,
                 batch: nextFilters.batch ?? batch,
                 page: 1,
+                ll: undefined,
               });
             }}
           />
