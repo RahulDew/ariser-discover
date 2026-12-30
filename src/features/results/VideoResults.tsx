@@ -8,8 +8,9 @@ import {
   getVideoBentoSpanClasses,
   getVideoBentoVariant,
 } from "../../lib/bento";
-import { useMotionCapabilities } from "../../lib/motion";
+import { Flip, useMotionCapabilities } from "../../lib/motion";
 import { detectVideoProvider, isPlayableVideoUrl } from "../../lib/video";
+import { VideoViewer } from "./VideoViewer";
 
 export interface VideoResult {
   title: string;
@@ -61,6 +62,8 @@ interface VideoCardProps {
   onRequestHoverPreview: (index: number | null) => void;
   onOpenCard: (index: number) => void;
   onNaturalDimensions?: (index: number, dims: { width: number; height: number }) => void;
+  registerFlipTarget: (index: number, el: HTMLDivElement | null) => void;
+  registerTriggerEl: (index: number, el: HTMLButtonElement | null) => void;
 }
 
 /** Single Bento video card with IntersectionObserver lazy thumbnail and 350ms muted hover preview */
@@ -76,12 +79,20 @@ const VideoCard: React.FC<VideoCardProps> = ({
   onRequestHoverPreview,
   onOpenCard,
   onNaturalDimensions,
+  registerFlipTarget,
+  registerTriggerEl,
 }) => {
   const cardRef = useRef<HTMLElement>(null);
+  const flipTargetRef = useRef<HTMLDivElement>(null);
   const hoverTimerRef = useRef<number | null>(null);
   const [inView, setInView] = useState(false);
   const [thumbError, setThumbError] = useState(false);
   const [previewErrored, setPreviewErrored] = useState(false);
+
+  useEffect(() => {
+    registerFlipTarget(index, flipTargetRef.current);
+    return () => registerFlipTarget(index, null);
+  }, [index, registerFlipTarget]);
 
   const playable = useMemo(() => isPlayableVideoUrl(vid.link), [vid.link]);
   const provider = useMemo(() => detectVideoProvider(vid.link), [vid.link]);
@@ -140,6 +151,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
       className={`group flex flex-col min-w-0 rounded-2xl overflow-hidden border border-theme-border bg-theme-card/45 backdrop-blur-sm shadow-xs hover:shadow-md hover:border-theme-accent/35 transition-[border-color,box-shadow] duration-200 ${spanClasses}`}
     >
       <button
+        ref={(el) => registerTriggerEl(index, el)}
         type="button"
         onClick={() => {
           clearHoverTimer();
@@ -151,6 +163,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
           isFeatured ? "aspect-video sm:aspect-[21/10]" : "aspect-video"
         }`}
       >
+        <div ref={flipTargetRef} className="relative w-full h-full overflow-hidden">
         {inView && hasThumb ? (
           <img
             src={vid.imageUrl}
@@ -212,6 +225,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
             {vid.duration}
           </span>
         )}
+        </div>
       </button>
 
       <div className="p-3.5 flex flex-col gap-2.5 flex-grow justify-between min-w-0">
@@ -259,7 +273,11 @@ export const VideoResults: React.FC<VideoResultsProps> = ({
   const videosList = data?.videos || [];
   const { finePointer, reducedMotion } = useMotionCapabilities();
   const [hoveredPreviewIdx, setHoveredPreviewIdx] = useState<number | null>(null);
-  const [activeInlineIdx, setActiveInlineIdx] = useState<number | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [naturalDimsMap, setNaturalDimsMap] = useState<Record<number, { width: number; height: number }>>({});
+  const flipTargetsRef = useRef<Map<number, HTMLDivElement | null>>(new Map());
+  const triggerElsRef = useRef<Map<number, HTMLButtonElement | null>>(new Map());
+  const pendingFlipStateRef = useRef<Flip.FlipState | null>(null);
 
   const stableKeys = useMemo(
     () =>
@@ -274,51 +292,90 @@ export const VideoResults: React.FC<VideoResultsProps> = ({
 
   useEffect(() => {
     setHoveredPreviewIdx(null);
-    setActiveInlineIdx(null);
+    setSelectedIndex(null);
+    setNaturalDimsMap({});
+    pendingFlipStateRef.current = null;
   }, [resultsIdentity]);
+
+  const registerFlipTarget = useCallback((index: number, el: HTMLDivElement | null) => {
+    flipTargetsRef.current.set(index, el);
+  }, []);
+
+  const registerTriggerEl = useCallback((index: number, el: HTMLButtonElement | null) => {
+    triggerElsRef.current.set(index, el);
+  }, []);
+
+  const handleNaturalDimensions = useCallback((index: number, dims: { width: number; height: number }) => {
+    setNaturalDimsMap((prev) => ({ ...prev, [index]: dims }));
+  }, []);
 
   const handleOpenCard = useCallback(
     (index: number) => {
-      const target = videosList[index];
-      if (!target) return;
-      if (isPlayableVideoUrl(target.link)) {
-        setActiveInlineIdx((prev) => (prev === index ? null : index));
+      const flipEl = flipTargetsRef.current.get(index);
+      if (flipEl && !reducedMotion) {
+        try {
+          pendingFlipStateRef.current = Flip.getState(flipEl);
+        } catch {
+          pendingFlipStateRef.current = null;
+        }
       } else {
-        window.open(target.link, "_blank", "noopener,noreferrer");
+        pendingFlipStateRef.current = null;
       }
+      setSelectedIndex(index);
     },
-    [videosList]
+    [reducedMotion]
   );
+
+  const handleCloseViewer = useCallback(() => {
+    setSelectedIndex(null);
+    pendingFlipStateRef.current = null;
+  }, []);
 
   if (videosList.length === 0) {
     return <NoData resultType="videos" />;
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-flow-dense gap-3 md:gap-4 animate-fade-in min-w-0">
-      {videosList.map((vid, i) => {
-        const variant = getVideoBentoVariant(i);
-        const spanClasses = getVideoBentoSpanClasses(variant);
-        const isFeatured = variant === "featured" || variant === "wide";
-        const isActivePreview =
-          hoveredPreviewIdx === i || activeInlineIdx === i;
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-flow-dense gap-3 md:gap-4 animate-fade-in min-w-0">
+        {videosList.map((vid, i) => {
+          const variant = getVideoBentoVariant(i);
+          const spanClasses = getVideoBentoSpanClasses(variant);
+          const isFeatured = variant === "featured" || variant === "wide";
 
-        return (
-          <VideoCard
-            key={stableKeys[i]}
-            vid={vid}
-            index={i}
-            spanClasses={spanClasses}
-            isFeatured={isFeatured}
-            variants={cardVariants}
-            finePointer={finePointer}
-            reducedMotion={reducedMotion}
-            isHoveredPreview={isActivePreview}
-            onRequestHoverPreview={setHoveredPreviewIdx}
-            onOpenCard={handleOpenCard}
-          />
-        );
-      })}
-    </div>
+          return (
+            <VideoCard
+              key={stableKeys[i]}
+              vid={vid}
+              index={i}
+              spanClasses={spanClasses}
+              isFeatured={isFeatured}
+              variants={cardVariants}
+              finePointer={finePointer}
+              reducedMotion={reducedMotion}
+              isHoveredPreview={hoveredPreviewIdx === i && selectedIndex === null}
+              onRequestHoverPreview={setHoveredPreviewIdx}
+              onOpenCard={handleOpenCard}
+              onNaturalDimensions={handleNaturalDimensions}
+              registerFlipTarget={registerFlipTarget}
+              registerTriggerEl={registerTriggerEl}
+            />
+          );
+        })}
+      </div>
+
+      {selectedIndex !== null && videosList[selectedIndex] && (
+        <VideoViewer
+          videos={videosList}
+          selectedIndex={selectedIndex}
+          initialFlipState={pendingFlipStateRef.current}
+          naturalDimsMap={naturalDimsMap}
+          onSelectIndex={setSelectedIndex}
+          onCloseComplete={handleCloseViewer}
+          getFlipTargetEl={(idx) => flipTargetsRef.current.get(idx) || null}
+          getTriggerEl={(idx) => triggerElsRef.current.get(idx) || null}
+        />
+      )}
+    </>
   );
 };
