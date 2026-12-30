@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Brand } from "../components/Brand";
 import Footer from "../components/Footer";
 import { ThemeSwitcher } from "../components/ThemeSwitcher";
+import { fetchAutocompleteSuggestions } from "../lib/autocomplete";
 
 export const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -36,22 +37,24 @@ function HomeComponent() {
   const isValidationError = scrapeMode && localSearch.trim().length > 0 && !isValidUrl(localSearch);
 
   useEffect(() => {
-    if (!localSearch.trim()) {
+    if (!localSearch.trim() || isValidUrl(localSearch)) {
       setSuggestions([]);
       return;
     }
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(localSearch)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        setSuggestions(data[1] || []);
-      } catch {
-        // Ignore CORS or aborted autocomplete failures
-      }
+      const next = await fetchAutocompleteSuggestions(
+        localSearch,
+        searchHistory,
+        controller.signal
+      );
+      setSuggestions(next);
     }, 180);
-    return () => clearTimeout(timer);
-  }, [localSearch]);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [localSearch, searchHistory]);
 
   const activeTheme = THEMES[themeId] || THEMES.apricot;
   const currentAccentHover = mode === "dark" ? activeTheme.dark.accentHover : activeTheme.light.accentHover;

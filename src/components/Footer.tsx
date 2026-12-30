@@ -13,7 +13,6 @@ const Footer: React.FC<FooterProps> = ({ className = "mt-auto" }) => {
         <span>Crafted and passioned by</span>
         <a
           href="https://github.com/RahulDew"
-          target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 font-bold text-theme-accent hover:text-theme-accent-hover transition duration-200"
         >

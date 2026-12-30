@@ -3,6 +3,7 @@ import { createRoute, useRouter } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { useSearchQuery } from "../hooks/useSearchQuery";
 import { useAppStore } from "../store/useAppStore";
+import { fetchAutocompleteSuggestions } from "../lib/autocomplete";
 import { SearchHeader } from "../components/SearchHeader";
 import { SearchTabs } from "../components/SearchTabs";
 import { WebResults } from "../features/results/WebResults";
@@ -24,33 +25,36 @@ import Footer from "../components/Footer";
 export const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/search",
-  validateSearch: (search) => ({
-    q: (search.q as string) || "",
-    type: (search.type as string) || "search", 
-    hl: (search.hl as string) || "en",
-    gl: (search.gl as string) || "us",
-    tbs: (search.tbs as string) || "anytime",
-    batch: (search.batch === "true" || search.batch === true) ? true : false,
-    scrape: (search.scrape === "true" || search.scrape === true) ? true : false,
-    location: typeof search.location === "string" && search.location.trim() ? search.location.trim() : undefined,
-    ll: typeof search.ll === "string" && search.ll.trim() ? search.ll.trim() : undefined,
-  }),
+  validateSearch: (search) => {
+    const rawPage = Number(search.page);
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+    return {
+      q: (search.q as string) || "",
+      type: (search.type as string) || "search",
+      page,
+      hl: (search.hl as string) || "en",
+      gl: (search.gl as string) || "us",
+      tbs: (search.tbs as string) || "anytime",
+      batch: search.batch === "true" || search.batch === true,
+      scrape: search.scrape === "true" || search.scrape === true,
+      location: typeof search.location === "string" && search.location.trim() ? search.location.trim() : undefined,
+      ll: typeof search.ll === "string" && search.ll.trim() ? search.ll.trim() : undefined,
+    };
+  },
   component: SearchComponent,
 });
 
 function SearchComponent() {
   const router = useRouter();
-  const { q, type, hl, gl, tbs, batch, scrape, location, ll } = searchRoute.useSearch();
+  const { q, type, hl, gl, tbs, batch, scrape, location, ll, page } = searchRoute.useSearch();
   const [inputVal, setInputVal] = useState(q);
-  const [page, setPage] = useState(1);
   const [activeBatchIndex, setActiveBatchIndex] = useState(0);
   const [scrapeMode, setScrapeMode] = useState(scrape);
   const [mapsAnchorLl, setMapsAnchorLl] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     setInputVal(q);
-    setPage(1); 
-    setActiveBatchIndex(0); 
+    setActiveBatchIndex(0);
     setScrapeMode(scrape);
     setMapsAnchorLl(undefined);
   }, [q, scrape, type, gl, location]);
@@ -59,13 +63,43 @@ function SearchComponent() {
     document.title = q ? `${q} - Ariser Discover` : "Ariser Discover";
   }, [q]);
 
-  const handleScrapeModeToggle = (val: boolean) => {
-    setScrapeMode(val);
+  const navigateSearch = (
+    overrides: Partial<{
+      q: string;
+      type: string;
+      page: number;
+      hl: string;
+      gl: string;
+      tbs: string;
+      batch: boolean;
+      scrape: boolean;
+      location: string | undefined;
+      ll: string | undefined;
+    }>,
+    replace = false
+  ) => {
     router.navigate({
       to: "/search",
-      search: { q, type, hl, gl, tbs, batch, scrape: val },
-      replace: true,
+      search: {
+        q,
+        type,
+        page,
+        hl,
+        gl,
+        tbs,
+        batch,
+        scrape: scrapeMode,
+        location,
+        ll,
+        ...overrides,
+      },
+      replace,
     });
+  };
+
+  const handleScrapeModeToggle = (val: boolean) => {
+    setScrapeMode(val);
+    navigateSearch({ scrape: val, page: 1 }, true);
   };
 
   const isUrl = (q.startsWith("http://") || q.startsWith("https://")) ||
@@ -97,35 +131,21 @@ function SearchComponent() {
     e.preventDefault();
     if (!inputVal.trim()) return;
 
-    router.navigate({
-      to: "/search",
-      search: {
-        q: inputVal.trim(),
-        type,
-        hl,
-        gl,
-        tbs,
-        batch,
-        scrape: scrapeMode,
-      },
+    navigateSearch({
+      q: inputVal.trim(),
+      page: 1,
+      scrape: scrapeMode,
+      ll: undefined,
     });
   };
 
   const handleTabChange = (nextType: string) => {
-    router.navigate({
-      to: "/search",
-      search: {
-        q,
-        type: nextType,
-        hl,
-        gl,
-        tbs,
-        batch,
-        scrape: false, // Disable scrape mode when switching tabs
-      },
+    setScrapeMode(false);
+    navigateSearch({
+      type: nextType,
+      page: 1,
+      scrape: false,
     });
-    setScrapeMode(false); // Update local state
-    setPage(1);
   };
 
   const fastScrollToTop = () => {
@@ -225,20 +245,15 @@ function SearchComponent() {
           tbs={tbs}
           batch={batch}
           onFiltersChange={(nextFilters) => {
-            router.navigate({
-              to: "/search",
-              search: {
-                q,
-                type,
-                hl: nextFilters.hl ?? hl,
-                gl: nextFilters.gl ?? gl,
-                tbs: nextFilters.tbs ?? tbs,
-                batch: nextFilters.batch ?? batch,
-              },
+            navigateSearch({
+              hl: nextFilters.hl ?? hl,
+              gl: nextFilters.gl ?? gl,
+              tbs: nextFilters.tbs ?? tbs,
+              batch: nextFilters.batch ?? batch,
+              page: 1,
             });
-            setPage(1);
           }}
-          totalResults={data?.searchInformation?.totalResults}
+          totalResults={activeDataForStats?.searchInformation?.totalResults}
         />
       </div>
 
@@ -372,42 +387,55 @@ function SearchComponent() {
               )}
             </div>
 
-            {q && !isLoading && !isError && data && type !== "places" && (
-              <div className="flex items-center justify-center gap-2 mt-10 mb-4 select-none flex-wrap">
-                <button
-                  onClick={() => { setPage((p) => Math.max(1, p - 1)); fastScrollToTop(); }}
-                  disabled={page === 1}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-theme-border bg-theme-card/40 text-theme-text text-sm font-bold hover:bg-theme-accent/10 hover:border-theme-accent/40 hover:text-theme-accent transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-theme-card/40 disabled:hover:text-theme-text disabled:hover:border-theme-border"
-                >
-                  ← Prev
-                </button>
+            {q && !isLoading && !isError && activeDataForStats && type !== "places" && (() => {
+              const itemsKey =
+                type === "images"
+                  ? "images"
+                  : type === "videos"
+                  ? "videos"
+                  : type === "news"
+                  ? "news"
+                  : type === "shopping"
+                  ? "shopping"
+                  : type === "maps"
+                  ? "places"
+                  : "organic";
+              const activeItems = activeDataForStats?.[itemsKey];
+              const hasMoreResults = Array.isArray(activeItems) && activeItems.length > 0;
+              if (!hasMoreResults && page === 1) return null;
 
-                {[...Array(5)].map((_, i) => {
-                  const pageNum = Math.max(1, page - 2) + i;
-                  const isActive = pageNum === page;
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => { setPage(pageNum); fastScrollToTop(); }}
-                      className={`w-9 h-9 rounded-full text-sm font-bold transition-all duration-150 ${
-                        isActive
-                          ? "bg-theme-accent text-white shadow-md scale-110"
-                          : "border border-theme-border bg-theme-card/40 text-theme-text hover:bg-theme-accent/10 hover:text-theme-accent hover:border-theme-accent/40"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
+              return (
+                <div className="flex items-center justify-center gap-2.5 mt-10 mb-4 select-none flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigateSearch({ page: Math.max(1, page - 1) });
+                      fastScrollToTop();
+                    }}
+                    disabled={page === 1}
+                    className="flex items-center gap-2 px-4 py-2 rounded-full border border-theme-border/40 bg-theme-card/45 text-theme-text text-xs sm:text-sm font-bold hover:bg-theme-accent/10 hover:border-theme-accent/45 hover:text-theme-accent transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    ← Prev
+                  </button>
 
-                <button
-                  onClick={() => { setPage((p) => p + 1); fastScrollToTop(); }}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-theme-border bg-theme-card/40 text-theme-text text-sm font-bold hover:bg-theme-accent/10 hover:border-theme-accent/40 hover:text-theme-accent transition-all duration-150"
-                >
-                  Next →
-                </button>
-              </div>
-            )}
+                  <span className="px-4 py-2 rounded-full bg-theme-card/65 ring-1 ring-inset ring-theme-border/35 text-xs sm:text-sm font-bold text-theme-text">
+                    Page <span className="text-theme-accent">{page}</span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigateSearch({ page: page + 1 });
+                      fastScrollToTop();
+                    }}
+                    disabled={!hasMoreResults}
+                    className="flex items-center gap-2 px-4 py-2 rounded-full border border-theme-border/40 bg-theme-card/45 text-theme-text text-xs sm:text-sm font-bold hover:bg-theme-accent/10 hover:border-theme-accent/45 hover:text-theme-accent transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    Next →
+                  </button>
+                </div>
+              );
+            })()}
           </>
         )}
       </main>

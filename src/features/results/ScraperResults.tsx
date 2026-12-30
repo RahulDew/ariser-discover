@@ -268,7 +268,6 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
               <p className="text-sm text-theme-text/50 max-w-sm">{(error as Error)?.message || "The website rejected our scraper requests or has anti-bot firewalls."}</p>
               <a
                 href={normalizedUrl}
-                target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-theme-accent hover:bg-theme-accent-hover text-white rounded-full text-sm font-bold shadow-sm transition-all"
               >
@@ -289,7 +288,6 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
             <p className="text-base font-bold text-theme-text/80">No Content Extracted</p>
             <a
               href={normalizedUrl}
-              target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-theme-accent hover:bg-theme-accent-hover text-white rounded-full text-sm font-bold shadow-sm transition-all"
             >
@@ -323,7 +321,6 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                   <span className="text-[9px] font-extrabold uppercase tracking-widest text-theme-accent block leading-none mb-1">Ariser Web Reader</span>
                   <a
                     href={pageUrl}
-                    target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs font-bold text-theme-text/80 hover:text-theme-accent truncate block max-w-[240px] md:max-w-md transition-colors"
                   >
@@ -346,7 +343,6 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
                 </button>
                 <a
                   href={normalizedUrl}
-                  target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-theme-accent hover:bg-theme-accent-hover text-white rounded-full text-xs font-bold shadow-3xs hover:scale-102 transition-all duration-200"
                 >

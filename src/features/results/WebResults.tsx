@@ -281,7 +281,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                 {factsCard.link && (
                   <a
                     href={factsCard.link}
-                    target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-0.5 text-3xs font-bold text-theme-accent hover:underline"
                   >
@@ -291,7 +290,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                 {factsCard.website && factsCard.website !== factsCard.link && (
                   <a
                     href={factsCard.website}
-                    target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-0.5 text-3xs font-bold text-theme-muted hover:text-theme-accent hover:underline"
                   >
@@ -344,7 +342,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
               <div className="flex items-center justify-between">
                 <a
                   href={data.answerBox.link}
-                  target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-2xs text-theme-accent font-extrabold uppercase tracking-wider hover:underline"
                 >
@@ -379,7 +376,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
               <a
                 key={source.id}
                 href={source.link}
-                target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1 bg-theme-card/80 hover:bg-theme-accent/10 border border-theme-border/40 rounded-full text-3xs font-bold text-theme-text hover:text-theme-accent transition-all duration-200"
               >
@@ -408,7 +404,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                 <a
                   key={si}
                   href={story.link}
-                  target="_blank"
                   rel="noopener noreferrer"
                   className={`group relative w-64 flex-shrink-0 rounded-2xl overflow-hidden ring-1 ring-inset ring-theme-border/25 shadow-xs hover:shadow-md transition-all duration-200 ${
                     story.imageUrl ? "h-44 bg-black" : "p-4 bg-theme-card/45 flex flex-col justify-between"
@@ -484,7 +479,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                     </span>
                     <a
                       href={item.link}
-                      target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-medium text-theme-text/65 hover:text-theme-accent hover:underline truncate"
                     >
@@ -504,7 +498,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                 </div>
 
                 {/* Title */}
-                <a href={item.link} target="_blank" rel="noopener noreferrer" className="block mb-1.5">
+                <a href={item.link} rel="noopener noreferrer" className="block mb-1.5">
                   <h3 className="text-xl font-bold font-serif-lumen text-theme-accent hover:underline leading-tight transition-colors duration-150">
                     {item.title}
                   </h3>
@@ -522,7 +516,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                       <a
                         key={si}
                         href={sl.link}
-                        target="_blank"
                         rel="noopener noreferrer"
                         className="px-3 py-1 rounded-full border border-theme-border/40 bg-theme-card/40 text-xs text-theme-accent font-semibold hover:bg-theme-accent/10 transition"
                       >
@@ -594,7 +587,6 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                           <div className="flex items-center justify-between gap-2">
                             <a
                               href={item.link}
-                              target="_blank"
                               rel="noopener noreferrer"
                               className="text-theme-accent font-semibold hover:underline text-2xs truncate max-w-[85%]"
                             >

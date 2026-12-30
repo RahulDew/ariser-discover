@@ -58,7 +58,6 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
           {/* Title Link */}
           <a
             href={item.link}
-            target="_blank"
             rel="noopener noreferrer"
             className="block mb-2 group"
           >
@@ -84,7 +83,6 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
           <div className="flex items-center gap-3">
             <a
               href={item.link}
-              target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-theme-accent hover:bg-theme-accent/90 text-white rounded-full text-xs font-bold shadow-2xs hover:shadow-sm transition-all duration-200 select-none"
             >

@@ -196,7 +196,6 @@ const ImageTile: React.FC<ImageTileProps> = ({
       >
         <a
           href={img.link}
-          target="_blank"
           rel="noopener noreferrer"
           title={`${img.title} (${sourceLabel})`}
           onClick={(e) => e.stopPropagation()}
@@ -220,7 +219,6 @@ const ImageTile: React.FC<ImageTileProps> = ({
         )}
         <a
           href={img.link}
-          target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open source page for ${img.title}`}
           onClick={(e) => e.stopPropagation()}

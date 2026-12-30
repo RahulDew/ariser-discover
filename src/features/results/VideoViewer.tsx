@@ -286,7 +286,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
           <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 text-xs font-semibold truncate max-w-[200px]">{provider}</span>
         </div>
         <div className="flex items-center gap-2">
-          <a href={activeVideo.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-lg transition">
+          <a href={activeVideo.link} rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-lg transition">
             <span>Open {provider}</span><FaExternalLinkAlt className="text-[10px]" />
           </a>
           <button ref={closeButtonRef} type="button" onClick={requestClose} aria-label="Close video viewer" className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition">
