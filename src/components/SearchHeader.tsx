@@ -28,8 +28,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   const searchHistory = useAppStore((state) => state.searchHistory);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
-  const desktopInputRef = useRef<HTMLInputElement>(null);
-  const mobileInputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const trimmed = inputVal.trim();
@@ -64,180 +63,161 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       }
       if (document.querySelector('[role="dialog"]')) return;
       e.preventDefault();
-      const target = window.innerWidth >= 768 ? desktopInputRef.current : mobileInputRef.current;
-      target?.focus();
-      target?.select();
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
     };
     window.addEventListener("keydown", onGlobalKey);
     return () => window.removeEventListener("keydown", onGlobalKey);
   }, []);
 
-  const renderSwitcherPill = (isMobile: boolean) => {
-    const layoutId = isMobile ? "activeHeaderTabMobile" : "activeHeaderTabDesktop";
-    return (
-      <div className="flex p-0.5 bg-theme-card/80 border border-theme-border rounded-full shadow-2xs relative flex-shrink-0">
-        <button
-          type="button"
-          onClick={() => setScrapeMode(false)}
-          className={`flex-shrink-0 flex items-center justify-center gap-1 px-2 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
-            !scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
-          }`}
-        >
-          {!scrapeMode && (
-            <motion.div
-              layoutId={layoutId}
-              transition={{ type: "spring", stiffness: 550, damping: 36 }}
-              className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-xs"
-            />
-          )}
-          <FaSearch className="text-[9px] md:text-[10px]" />
-          <span>Search</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setScrapeMode(true)}
-          className={`flex-shrink-0 flex items-center justify-center gap-1 px-2 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
-            scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
-          }`}
-        >
-          {scrapeMode && (
-            <motion.div
-              layoutId={layoutId}
-              transition={{ type: "spring", stiffness: 550, damping: 36 }}
-              className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-xs"
-            />
-          )}
-          <FaGlobe className="text-[9px] md:text-[10px]" />
-          <span>Scrape</span>
-        </button>
-      </div>
-    );
+  const handleDockSubmit = (e: React.FormEvent) => {
+    setShowDropdown(false);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    onSubmit(e);
   };
 
-  const renderSearchForm = (isMobile: boolean) => (
-    <form
-      className={isMobile ? "w-full" : "w-full max-w-2xl flex-grow"}
-      onSubmit={(e) => {
-        setShowDropdown(false);
-        if (document.activeElement instanceof HTMLElement) {
-          document.activeElement.blur();
-        }
-        onSubmit(e);
-      }}
-    >
-      <div className="relative group flex items-center">
-        <div className="relative flex items-center gap-1.5 w-full py-1 pl-3 sm:pl-4 pr-1 rounded-full border border-theme-border/45 bg-theme-input shadow-xs group-hover:border-theme-accent/45 focus-within:border-theme-accent/70 focus-within:shadow-md transition-all duration-200 min-w-0">
-          <input
-            ref={isMobile ? mobileInputRef : desktopInputRef}
-            type="text"
-            className="flex-1 min-w-0 py-1 bg-transparent text-theme-text placeholder:text-theme-muted/70 outline-none font-medium text-xs sm:text-sm"
-            placeholder={scrapeMode ? "Enter URL to scrape..." : isMobile ? "Search softly..." : "Search the web softly...  (press /)"}
-            value={inputVal}
-            onChange={(e) => setInputVal(e.target.value)}
-            onFocus={() => setShowDropdown(true)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setShowDropdown(false);
-            }}
-            onBlur={() => setTimeout(() => setShowDropdown(false), 180)}
-          />
-
-          {inputVal && (
-            <button
-              type="button"
-              onClick={() => setInputVal("")}
-              aria-label="Clear search query"
-              className="flex-shrink-0 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition p-1.5"
-            >
-              <FaTimes className="text-2xs" />
-            </button>
-          )}
-
-          {renderSwitcherPill(isMobile)}
-        </div>
-
-        <AnimatePresence>
-          {showDropdown && suggestions.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: -6, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.99 }}
-              transition={{ type: "spring", stiffness: 550, damping: 36 }}
-              className="absolute top-[112%] left-0 right-0 border border-theme-border/45 bg-theme-card/95 backdrop-blur-xl rounded-2xl shadow-xl z-50 overflow-hidden py-1.5 select-none origin-top"
-            >
-              {suggestions.slice(0, 7).map((item, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    setInputVal(item);
-                    setShowDropdown(false);
-                    router.navigate({
-                      to: "/search",
-                      search: {
-                        q: item.trim(),
-                        type,
-                      },
-                    });
-                  }}
-                  className="w-full text-left px-4 py-2 hover:bg-theme-accent/10 hover:text-theme-accent text-xs sm:text-sm text-theme-text font-semibold transition-colors duration-150 flex items-center gap-3"
-                >
-                  <FaSearch className="text-[10px] text-theme-accent/70 flex-shrink-0" />
-                  <span className="truncate">{item}</span>
-                </button>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </form>
-  );
-
-  const renderQuickThemeControls = () => <ThemeSwitcher compact />;
-
   return (
-    <header className="border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-4 py-2.5 md:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex md:hidden flex-col gap-2 w-full">
-          <div className="flex items-center justify-between gap-2 w-full">
-            <div className="flex items-center gap-2 min-w-0">
-              <Link
-                to="/"
-                className="p-1.5 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition duration-150 flex-shrink-0"
-                title="Go back to Home"
-              >
-                <FaArrowLeft className="text-xs" />
-              </Link>
-              <Link to="/" className="truncate pr-1.5 focus-visible:outline-none">
-                <Brand size="sm" />
-              </Link>
-            </div>
-            {renderQuickThemeControls()}
-          </div>
-
-          <div className="w-full min-w-0">{renderSearchForm(true)}</div>
-        </div>
-
-        <div className="hidden md:flex items-center justify-between gap-6 w-full">
-          <div className="flex items-center gap-3 flex-shrink-0">
+    <>
+      <header className="border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-xl sticky top-0 z-40 px-3 sm:px-4 py-2.5 md:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 w-full">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               to="/"
-              className="p-2 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition duration-150"
+              className="p-2 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition duration-150 flex-shrink-0"
               title="Go back to Home"
             >
-              <FaArrowLeft className="text-sm" />
+              <FaArrowLeft className="text-xs sm:text-sm" />
             </Link>
-            <Link to="/" className="focus-visible:outline-none">
+            <Link to="/" className="truncate pr-1.5 focus-visible:outline-none">
               <Brand size="sm" />
             </Link>
           </div>
 
-          <div className="flex items-center gap-3 flex-grow justify-end max-w-2xl">
-            {renderSearchForm(false)}
-            {renderQuickThemeControls()}
-          </div>
+          <ThemeSwitcher compact />
         </div>
+      </header>
+
+      {/* Bottom Floating Glassmorphic Search Dock */}
+      <div className="fixed bottom-3 sm:bottom-5 inset-x-0 z-30 px-3 sm:px-6 pointer-events-none pb-[env(safe-area-inset-bottom)]">
+        <form
+          onSubmit={handleDockSubmit}
+          aria-label="Floating search dock"
+          className="max-w-2xl mx-auto pointer-events-auto relative"
+        >
+          <AnimatePresence>
+            {showDropdown && suggestions.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 6, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 6, scale: 0.99 }}
+                transition={{ type: "spring", stiffness: 550, damping: 36 }}
+                className="absolute bottom-[calc(100%+10px)] left-0 right-0 border border-theme-border/45 bg-theme-card/95 backdrop-blur-2xl rounded-2xl shadow-2xl z-50 overflow-hidden py-1.5 select-none origin-bottom"
+              >
+                {suggestions.slice(0, 7).map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setInputVal(item);
+                      setShowDropdown(false);
+                      router.navigate({
+                        to: "/search",
+                        search: {
+                          q: item.trim(),
+                          type,
+                        },
+                      });
+                    }}
+                    className="w-full text-left px-4 py-2 hover:bg-theme-accent/10 hover:text-theme-accent text-xs sm:text-sm text-theme-text font-semibold transition-colors duration-150 flex items-center gap-3"
+                  >
+                    <FaSearch className="text-[10px] text-theme-accent/70 flex-shrink-0" />
+                    <span className="truncate">{item}</span>
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div className="relative flex items-center gap-1.5 w-full py-1.5 pl-3.5 sm:pl-4 pr-1.5 rounded-full bg-theme-input/90 backdrop-blur-2xl ring-1 ring-inset ring-theme-border/45 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.28)] hover:ring-theme-accent/45 focus-within:ring-2 focus-within:ring-theme-accent/70 transition-all duration-200 min-w-0">
+            <span className="text-theme-accent/75 flex-shrink-0 hidden sm:inline-flex" aria-hidden="true">
+              {scrapeMode ? <FaGlobe className="text-xs" /> : <FaSearch className="text-xs" />}
+            </span>
+
+            <input
+              ref={searchInputRef}
+              type="text"
+              className="flex-1 min-w-0 py-1 bg-transparent text-theme-text placeholder:text-theme-muted/70 outline-none font-medium text-xs sm:text-sm"
+              placeholder={scrapeMode ? "Enter URL to scrape..." : "Search anything...  (press /)"}
+              value={inputVal}
+              onChange={(e) => setInputVal(e.target.value)}
+              onFocus={() => setShowDropdown(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setShowDropdown(false);
+              }}
+              onBlur={() => setTimeout(() => setShowDropdown(false), 180)}
+            />
+
+            {inputVal && (
+              <button
+                type="button"
+                onClick={() => setInputVal("")}
+                aria-label="Clear search query"
+                className="flex-shrink-0 text-theme-muted hover:text-theme-text hover:bg-theme-card rounded-full transition p-1.5"
+              >
+                <FaTimes className="text-2xs" />
+              </button>
+            )}
+
+            <div className="flex p-0.5 bg-theme-card/85 ring-1 ring-inset ring-theme-border/35 rounded-full relative flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => setScrapeMode(false)}
+                className={`flex-shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
+                  !scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
+                }`}
+              >
+                {!scrapeMode && (
+                  <motion.div
+                    layoutId="activeFloatingDockMode"
+                    transition={{ type: "spring", stiffness: 550, damping: 36 }}
+                    className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-xs"
+                  />
+                )}
+                <FaSearch className="text-[9px] md:text-[10px]" />
+                <span className="hidden sm:inline">Search</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setScrapeMode(true)}
+                className={`flex-shrink-0 flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[10px] md:text-xs font-bold transition-colors relative duration-200 z-10 ${
+                  scrapeMode ? "text-white" : "text-theme-muted hover:text-theme-text"
+                }`}
+              >
+                {scrapeMode && (
+                  <motion.div
+                    layoutId="activeFloatingDockMode"
+                    transition={{ type: "spring", stiffness: 550, damping: 36 }}
+                    className="absolute inset-0 bg-theme-accent rounded-full -z-10 shadow-xs"
+                  />
+                )}
+                <FaGlobe className="text-[9px] md:text-[10px]" />
+                <span className="hidden sm:inline">Scrape</span>
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              aria-label={scrapeMode ? "Scrape webpage" : "Run search"}
+              className="w-8 h-8 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white flex items-center justify-center shadow-xs transition flex-shrink-0"
+            >
+              <FaSearch className="text-xs" />
+            </button>
+          </div>
+        </form>
       </div>
-    </header>
+    </>
   );
 };
