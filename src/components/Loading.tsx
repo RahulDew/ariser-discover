@@ -249,9 +249,14 @@ function renderSkeletons(type: string) {
             <div className="space-y-2">
               <div className={`h-2 w-20 ${shimmer} mb-3`} />
               <div className="border border-theme-border rounded-3xl overflow-hidden">
-                <div className="aspect-video w-full bg-theme-accent/12" />
+                <div className="px-5 py-4 border-b border-theme-border bg-theme-accent/5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-theme-accent/15 flex-shrink-0" />
+                    <div className={`h-4 w-32 ${shimmerAccent}`} style={{ borderRadius: "6px" }} />
+                  </div>
+                  <div className="h-4 w-16 rounded-full bg-theme-accent/10" />
+                </div>
                 <div className="p-5 space-y-4">
-                  <div className={`h-5 w-2/3 ${shimmerAccent}`} style={{ borderRadius: "6px" }} />
                   <div className="space-y-1.5">
                     <div className={`h-3 w-full ${shimmer}`} />
                     <div className={`h-3 w-4/5 ${shimmer}`} />

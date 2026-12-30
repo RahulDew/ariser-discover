@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaCopy, FaMinus, FaPlus, FaRegClock, FaRegStar, FaSearch } from "react-icons/fa";
+import { FaBookOpen, FaCopy, FaMinus, FaPlus, FaRegClock, FaRegStar, FaSearch } from "react-icons/fa";
 import { NoData } from "../../components/NoData";
 
 interface OrganicResult {
@@ -69,6 +69,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
   const relatedSearches = data?.relatedSearches || [];
 
   const [openAccordionIdx, setOpenAccordionIdx] = useState<number | null>(0);
+  const [failedFactsImageUrl, setFailedFactsImageUrl] = useState<string | null>(null);
 
   if (organicList.length === 0) {
     return <NoData resultType="search" />;
@@ -130,11 +131,12 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
         description: kg.description || `${kg.title || "This subject"} is the primary topic of this search query.`,
         facts: factsArray.length > 0 ? factsArray : [
           { key: "Source", value: kg.descriptionSource || "Google Panel" },
-          { key: "Website", value: kg.website ? new URL(kg.website).hostname : "Official Portal" }
+          { key: "Website", value: kg.website ? getDomainHost(kg.website).replace(/^www\./, "") : "Official Portal" }
         ],
         imageUrl: kg.imageUrl,
         website: kg.website,
-        link: kg.descriptionLink
+        link: kg.descriptionLink,
+        descriptionSource: kg.descriptionSource,
       };
     }
 
@@ -213,67 +215,99 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
   const factsCard  = getQuickFacts();
   const paaList    = getPAAList();
   const citations  = getCitations();
+  const trimmedFactsImage = factsCard.imageUrl?.trim();
+  const hasFactsImage = Boolean(trimmedFactsImage && trimmedFactsImage !== failedFactsImageUrl);
 
   const renderQuickFactsCard = () => (
     <div className="space-y-2.5">
       <h4 className="text-[10px] font-extrabold uppercase tracking-widest text-theme-text opacity-45 pl-1.5 leading-none select-none">
         Quick Facts
       </h4>
-      <div className="border border-theme-border bg-theme-card/30 rounded-3xl overflow-hidden shadow-2xs">
-        <div className="relative aspect-video w-full bg-theme-accent overflow-hidden flex items-center justify-center select-none">
-          {factsCard.imageUrl ? (
+      <div className="border border-theme-border bg-theme-card/75 rounded-3xl overflow-hidden shadow-xs">
+        {hasFactsImage ? (
+          <div className="relative h-44 sm:h-48 lg:h-auto lg:aspect-video w-full bg-theme-card overflow-hidden select-none">
             <img
-              src={factsCard.imageUrl}
+              src={trimmedFactsImage}
               alt={factsCard.title}
               loading="lazy"
               className="absolute inset-0 w-full h-full object-cover transition duration-300"
-              onError={(e) => { e.currentTarget.style.display = "none"; }}
+              onError={() => setFailedFactsImageUrl(trimmedFactsImage ?? null)}
             />
-          ) : (
-            <div
-              className="absolute inset-0 opacity-20"
-              style={{ backgroundImage: "repeating-linear-gradient(45deg,#000 0px,#000 10px,transparent 10px,transparent 20px)" }}
-            />
-          )}
-          {/* Overlay shading gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-          <span className="absolute bottom-4 left-5 font-serif-lumen italic text-white text-xl drop-shadow-md font-bold z-10 leading-none">
-            {factsCard.title}
-          </span>
-        </div>
-        <div className="p-5 space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <h3 className="text-lg font-bold font-serif-lumen text-theme-accent leading-none">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2 z-10">
+              <h3 className="font-serif-lumen italic text-white text-xl drop-shadow-md font-bold leading-tight">
                 {factsCard.title}
               </h3>
               {factsCard.type && (
-                <span className="text-[9px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full bg-theme-accent/10 text-theme-accent select-none">
+                <span className="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-xs text-white/95 border border-white/20 flex-shrink-0">
                   {factsCard.type}
                 </span>
               )}
             </div>
+          </div>
+        ) : (
+          <div className="px-5 py-4 border-b border-theme-border/70 bg-gradient-to-br from-theme-accent/10 via-theme-card/55 to-transparent">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-xl bg-theme-accent/15 border border-theme-accent/25 text-theme-accent flex items-center justify-center flex-shrink-0 font-serif-lumen font-bold text-base select-none">
+                  {factsCard.title.charAt(0).toUpperCase() || <FaBookOpen className="text-sm" />}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-lg font-bold font-serif-lumen text-theme-text leading-snug break-words">
+                    {factsCard.title}
+                  </h3>
+                  {factsCard.website && (
+                    <p className="text-[11px] font-medium text-theme-muted truncate">
+                      {getDomainHost(factsCard.website).replace(/^www\./, "")}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {factsCard.type && (
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-theme-accent/15 text-theme-accent border border-theme-accent/20 flex-shrink-0 select-none">
+                  {factsCard.type}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+        <div className="p-5 space-y-4">
+          <div>
             <p className="text-xs md:text-sm text-theme-text/80 leading-relaxed">
               {factsCard.description}
             </p>
-            {factsCard.link && (
-              <a
-                href={factsCard.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 text-3xs font-bold text-theme-accent hover:underline mt-2 select-none"
-              >
-                Read more on Wikipedia →
-              </a>
+            {(factsCard.link || factsCard.website) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 select-none">
+                {factsCard.link && (
+                  <a
+                    href={factsCard.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-0.5 text-3xs font-bold text-theme-accent hover:underline"
+                  >
+                    Read more on {factsCard.descriptionSource || "Source"} →
+                  </a>
+                )}
+                {factsCard.website && factsCard.website !== factsCard.link && (
+                  <a
+                    href={factsCard.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-0.5 text-3xs font-bold text-theme-muted hover:text-theme-accent hover:underline"
+                  >
+                    Official website →
+                  </a>
+                )}
+              </div>
             )}
           </div>
-          <div className="border-t border-theme-border pt-4 space-y-2.5">
+          <div className="border-t border-theme-border pt-3.5 space-y-2.5">
             {factsCard.facts.map((fact, idx) => (
-              <div key={idx} className="flex items-start justify-between text-xs md:text-sm gap-2">
-                <span className="text-theme-text opacity-45 font-semibold flex-shrink-0 select-none">
+              <div key={idx} className="flex items-baseline justify-between text-xs md:text-sm gap-4">
+                <span className="text-theme-muted font-semibold flex-shrink-0 select-none">
                   {fact.key}
                 </span>
-                <span className="text-theme-text/90 font-bold text-right">{fact.value}</span>
+                <span className="text-theme-text/90 font-bold text-right break-words">{fact.value}</span>
               </div>
             ))}
           </div>

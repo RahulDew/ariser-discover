@@ -1,0 +1,78 @@
+import React from "react";
+import { describe, it, expect, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { WebResults } from "../WebResults";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, to, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to?: string }) => (
+    <a href={typeof to === "string" ? to : "#"} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+describe("WebResults Quick Facts", () => {
+  it("renders a compact typographic Quick Facts header without any empty image placeholder when imageUrl is missing", () => {
+    render(
+      <WebResults
+        data={{
+          organic: [
+            {
+              title: "Arashiyama in Spring",
+              link: "https://example.com/arashiyama",
+              snippet: "Bamboo groves and cherry blossoms in western Kyoto.",
+            },
+          ],
+          knowledgeGraph: {
+            title: "Arashiyama (Kyoto)",
+            type: "Neighborhood",
+            description: "Tourist district on the western outskirts of Kyoto.",
+            website: "https://arashiyama.example.jp/guide",
+            descriptionSource: "Wikipedia",
+            descriptionLink: "https://en.wikipedia.org/wiki/Arashiyama",
+            attributes: {
+              Location: "Kyoto, Japan",
+            },
+          },
+        }}
+        cardVariants={{}}
+      />
+    );
+
+    expect(screen.queryByRole("img", { name: "Arashiyama (Kyoto)" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { name: "Arashiyama (Kyoto)" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Neighborhood").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Kyoto, Japan").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/arashiyama\.example\.jp/i).length).toBeGreaterThan(0);
+  });
+
+  it("collapses broken Quick Facts images back into the typographic header cleanly on error", () => {
+    render(
+      <WebResults
+        data={{
+          organic: [
+            {
+              title: "Kyoto Overview",
+              link: "https://example.com/kyoto",
+              snippet: "Historic city in Kansai region.",
+            },
+          ],
+          knowledgeGraph: {
+            title: "Kyoto",
+            type: "City",
+            description: "Former imperial capital of Japan.",
+            imageUrl: "https://broken.example.com/kyoto.jpg",
+          },
+        }}
+        cardVariants={{}}
+      />
+    );
+
+    const imgs = screen.getAllByRole("img", { name: "Kyoto" });
+    expect(imgs.length).toBeGreaterThan(0);
+
+    fireEvent.error(imgs[0]);
+    expect(screen.queryByRole("img", { name: "Kyoto" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { name: "Kyoto" }).length).toBeGreaterThan(0);
+  });
+});
