@@ -43,10 +43,6 @@ export function isFinePointerDevice(): boolean {
   return window.matchMedia(MEDIA_QUERIES.finePointer).matches;
 }
 
-export function createMotionMatchMedia(): gsap.MatchMedia {
-  return gsap.matchMedia();
-}
-
 export interface MotionCapabilities {
   reducedMotion: boolean;
   finePointer: boolean;

@@ -21,7 +21,6 @@ const shimmerAccent = "bg-theme-accent/15 rounded-full";
 function renderSkeletons(type: string) {
   switch (type) {
 
-    /* ── IMAGES ─────────────────────────────────────────── */
     case "images":
       return (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 grid-flow-dense auto-rows-[138px] sm:auto-rows-[152px] lg:auto-rows-[160px] gap-2.5 sm:gap-3">
@@ -50,7 +49,6 @@ function renderSkeletons(type: string) {
         </div>
       );
 
-    /* ── VIDEOS ─────────────────────────────────────────── */
     case "videos":
       return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-flow-dense gap-3 md:gap-4">
@@ -94,7 +92,6 @@ function renderSkeletons(type: string) {
         </div>
       );
 
-    /* ── SHOPPING ───────────────────────────────────────── */
     case "shopping":
       return (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
@@ -114,7 +111,6 @@ function renderSkeletons(type: string) {
         </div>
       );
 
-    /* ── MAPS / PLACES ──────────────────────────────────── */
     case "maps":
     case "places":
       return (
@@ -162,7 +158,6 @@ function renderSkeletons(type: string) {
         </div>
       );
 
-    /* ── WEB / ALL ───────────────────────────────────────── */
     case "search":
     default:
       return (

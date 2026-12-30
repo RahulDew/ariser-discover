@@ -21,10 +21,6 @@ interface ScholarResultsProps {
   cardVariants: any;
 }
 
-/**
- * Senior Developer Component: ScholarResults
- * Renders structured academic citation entries with premium layouts.
- */
 export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVariants }) => {
   const articles = data?.organic || [];
 

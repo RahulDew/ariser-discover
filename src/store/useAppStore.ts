@@ -399,8 +399,6 @@ export interface AppState {
   mode: "light" | "dark";
   searchHistory: string[];
   hasCompletedOnboarding: boolean;
-  themeCustomizeOpen: boolean;
-  setThemeCustomizeOpen: (val: boolean) => void;
   setTheme: (themeId: string) => void;
   toggleMode: () => void;
   completeOnboarding: () => void;
@@ -417,8 +415,6 @@ export const useAppStore = create<AppState>()(
       mode: "light",
       searchHistory: [],
       hasCompletedOnboarding: false,
-      themeCustomizeOpen: false,
-      setThemeCustomizeOpen: (val) => set({ themeCustomizeOpen: val }),
       completeOnboarding: () => set({ hasCompletedOnboarding: true }),
       resetOnboarding: () => set({ hasCompletedOnboarding: false }),
 
