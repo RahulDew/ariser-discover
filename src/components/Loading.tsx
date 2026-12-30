@@ -131,6 +131,30 @@ function renderSkeletons(type: string) {
         </div>
       );
 
+    /* ── MAPS / PLACES ──────────────────────────────────── */
+    case "maps":
+    case "places":
+      return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="p-5 rounded-3xl border border-theme-border bg-theme-card/20 space-y-4">
+              <div className="flex justify-between gap-4">
+                <div className="space-y-2 flex-1">
+                  <div className={`h-4 w-24 ${shimmerAccent}`} />
+                  <div className={`h-5 w-3/4 ${shimmer}`} style={{ borderRadius: "6px" }} />
+                  <div className={`h-3 w-5/6 ${shimmer}`} />
+                </div>
+                <div className="w-20 h-20 rounded-2xl bg-theme-accent/10 shrink-0" />
+              </div>
+              <div className="flex gap-2 pt-2 border-t border-theme-border/40">
+                <div className={`h-8 w-28 rounded-full ${shimmerAccent}`} />
+                <div className={`h-8 w-24 rounded-full ${shimmer}`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+
     /* ── SCHOLAR ────────────────────────────────────────── */
     case "scholar":
       return (
