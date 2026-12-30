@@ -6,6 +6,12 @@
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
+  <!-- Get Started Tour -->
+  <url>
+    <loc>https://ariser-discover.web.app/get-started</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <!-- Help Page -->
   <url>
     <loc>https://ariser-discover.web.app/help</loc>

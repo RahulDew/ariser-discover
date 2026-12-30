@@ -20,7 +20,6 @@ describe("ScraperReaderBody GFM renderer", () => {
         markdown={md}
         baseUrl="https://en.wikipedia.org/wiki/Thor_(film)"
         stats={{ wordCount: 15, readTimeMins: 1, headingCount: 1, linkCount: 1, imageCount: 0, tableCount: 1 }}
-        outline={[{ id: "main-overview", level: 1, text: "Main Overview" }]}
         expanded={false}
         onToggleExpanded={() => {}}
       />

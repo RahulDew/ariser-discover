@@ -1,17 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import { createRoute, useRouter } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { useSearchQuery } from "../hooks/useSearchQuery";
 import { SearchHeader } from "../components/SearchHeader";
 import { SearchTabs } from "../components/SearchTabs";
-import { WebResults } from "../features/results/WebResults";
-import { ImageResults } from "../features/results/ImageResults";
-import { VideoResults } from "../features/results/VideoResults";
-import { NewsResults } from "../features/results/NewsResults";
-import { ShoppingResults } from "../features/results/ShoppingResults";
-import { ScholarResults } from "../features/results/ScholarResults";
-import { ScraperResults } from "../features/results/ScraperResults";
-import { PlaceResults } from "../features/results/PlaceResults";
 import { extractMapsViewportLl } from "../lib/maps";
 import { prefersReducedMotion } from "../lib/motion";
 import { isLikelyUrl } from "../lib/url";
@@ -21,6 +13,31 @@ import Loading from "../components/Loading";
 import { NoData } from "../components/NoData";
 import { QuotaExceeded } from "../components/QuotaExceeded";
 import Footer from "../components/Footer";
+
+const WebResults = lazy(() =>
+  import("../features/results/WebResults").then((m) => ({ default: m.WebResults }))
+);
+const ImageResults = lazy(() =>
+  import("../features/results/ImageResults").then((m) => ({ default: m.ImageResults }))
+);
+const VideoResults = lazy(() =>
+  import("../features/results/VideoResults").then((m) => ({ default: m.VideoResults }))
+);
+const NewsResults = lazy(() =>
+  import("../features/results/NewsResults").then((m) => ({ default: m.NewsResults }))
+);
+const ShoppingResults = lazy(() =>
+  import("../features/results/ShoppingResults").then((m) => ({ default: m.ShoppingResults }))
+);
+const ScholarResults = lazy(() =>
+  import("../features/results/ScholarResults").then((m) => ({ default: m.ScholarResults }))
+);
+const ScraperResults = lazy(() =>
+  import("../features/results/ScraperResults").then((m) => ({ default: m.ScraperResults }))
+);
+const PlaceResults = lazy(() =>
+  import("../features/results/PlaceResults").then((m) => ({ default: m.PlaceResults }))
+);
 
 export const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -165,34 +182,36 @@ function SearchComponent() {
   };
 
   const renderResultsDispatcher = () => {
-    if (shouldScrape) {
-      return <ScraperResults url={q} cardVariants={cardVariants} />;
-    }
+    const view = (() => {
+      if (shouldScrape) {
+        return <ScraperResults url={q} cardVariants={cardVariants} />;
+      }
 
-    if (!data) return <NoData resultType={type} />;
+      if (!data) return <NoData resultType={type} />;
+      const activeData = Array.isArray(data) ? data[activeBatchIndex] : data;
+      if (!activeData) return <NoData resultType={type} />;
 
-    const activeData = Array.isArray(data) ? data[activeBatchIndex] : data;
+      switch (type) {
+        case "images":
+          return <ImageResults data={activeData} cardVariants={cardVariants} />;
+        case "videos":
+          return <VideoResults data={activeData} cardVariants={cardVariants} />;
+        case "news":
+          return <NewsResults data={activeData} cardVariants={cardVariants} />;
+        case "shopping":
+          return <ShoppingResults data={activeData} cardVariants={cardVariants} />;
+        case "scholar":
+          return <ScholarResults data={activeData} cardVariants={cardVariants} />;
+        case "maps":
+        case "places":
+          return <PlaceResults data={activeData} cardVariants={cardVariants} resultType={type} />;
+        case "search":
+        default:
+          return <WebResults data={activeData} cardVariants={cardVariants} />;
+      }
+    })();
 
-    if (!activeData) return <NoData resultType={type} />;
-
-    switch (type) {
-      case "images":
-        return <ImageResults data={activeData} cardVariants={cardVariants} />;
-      case "videos":
-        return <VideoResults data={activeData} cardVariants={cardVariants} />;
-      case "news":
-        return <NewsResults data={activeData} cardVariants={cardVariants} />;
-      case "shopping":
-        return <ShoppingResults data={activeData} cardVariants={cardVariants} />;
-      case "scholar":
-        return <ScholarResults data={activeData} cardVariants={cardVariants} />;
-      case "maps":
-      case "places":
-        return <PlaceResults data={activeData} cardVariants={cardVariants} resultType={type} />;
-      case "search":
-      default:
-        return <WebResults data={activeData} cardVariants={cardVariants} />;
-    }
+    return <Suspense fallback={<Loading />}>{view}</Suspense>;
   };
 
   const activeDataForStats = Array.isArray(data) ? data[activeBatchIndex] : data;
