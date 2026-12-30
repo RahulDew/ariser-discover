@@ -3,31 +3,47 @@ module.exports = {
   content: [
     "./src/**/*.{js,jsx,ts,tsx}",
   ],
-  darkMode: 'class', // or 'media' or 'class'
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-family-theme)', 'sans-serif'],
+        sans: ['var(--font-family-ui)', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        display: ['var(--font-family-display)', 'Georgia', 'serif'],
       },
       colors: {
         theme: {
-          bg: 'var(--color-bg)',
-          text: 'var(--color-text)',
-          accent: 'var(--color-accent)',
-          'accent-hover': 'var(--color-accent-hover)',
-          border: 'var(--color-border)',
-          card: 'var(--color-card-bg)',
-          input: 'var(--color-input-bg)',
-          muted: 'var(--color-muted-text)',
-        }
+          bg: 'rgb(var(--rgb-bg) / <alpha-value>)',
+          text: 'rgb(var(--rgb-text) / <alpha-value>)',
+          accent: 'rgb(var(--rgb-accent) / <alpha-value>)',
+          'accent-hover': 'rgb(var(--rgb-accent-hover) / <alpha-value>)',
+          border: 'rgb(var(--rgb-border) / <alpha-value>)',
+          card: 'rgb(var(--rgb-card-bg) / <alpha-value>)',
+          input: 'rgb(var(--rgb-input-bg) / <alpha-value>)',
+          muted: 'rgb(var(--rgb-muted-text) / <alpha-value>)',
+        },
       },
       fontSize: {
         '2xs': '0.625rem',   // 10px
         '3xs': '0.5625rem',  // 9px
         '4xs': '0.5rem',     // 8px
-      }
+      },
+      boxShadow: {
+        'xs': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        '2xs': '0 1px 2px 0 rgb(0 0 0 / 0.04)',
+        '3xs': '0 1px 1px 0 rgb(0 0 0 / 0.03)',
+        '4xs': '0 1px 1px 0 rgb(0 0 0 / 0.02)',
+      },
+      backdropBlur: {
+        'xs': '2px',
+      },
+      scale: {
+        '97': '0.97',
+        '98': '0.98',
+        '102': '1.02',
+        '103': '1.03',
+        '104': '1.04',
+      },
     },
   },
   plugins: [],
-}
-
+};

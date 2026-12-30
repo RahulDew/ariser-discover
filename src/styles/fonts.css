@@ -1,12 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Outfit:wght@300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@400..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Outfit:wght@300..800&family=Playfair+Display:ital,wght@0,400..800;1,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@500..800&display=swap');
 
 :root {
-  font-family: var(--font-family-theme, 'Plus Jakarta Sans', sans-serif);
+  font-family: var(--font-family-ui, 'Plus Jakarta Sans', system-ui, sans-serif);
 }
 
 body {
   margin: 0;
-  font-family: var(--font-family-theme, 'Plus Jakarta Sans', sans-serif);
+  font-family: var(--font-family-ui, 'Plus Jakarta Sans', system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-bg);
@@ -14,17 +14,17 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Serif font helper classes for elegant Ariser brand look */
+/* Editorial display font pairing for headings, Brand, and summaries */
 .font-serif-lumen {
-  font-family: var(--font-family-theme, 'Plus Jakarta Sans', sans-serif);
+  font-family: var(--font-family-display, var(--font-family-theme, 'Playfair Display', Georgia, serif));
 }
 
 ::selection {
   background-color: var(--color-accent);
-  color: var(--color-bg);
+  color: #ffffff;
 }
 
-/* Custom premium scrollbars adjusted for dynamic theme colors */
+/* Custom subtle scrollbars tuned for active theme tokens */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -35,18 +35,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.2);
+  background: rgb(var(--rgb-border) / 0.85);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent);
-  opacity: 0.3;
-}
-
-/* Mobile-only font weight increase for headings and bold text */
-@media (max-width: 767px) {
-  h1, h2, h3, .font-serif-lumen, .font-bold {
-    font-weight: 800 !important;
-  }
+  background: rgb(var(--rgb-accent) / 0.6);
 }
