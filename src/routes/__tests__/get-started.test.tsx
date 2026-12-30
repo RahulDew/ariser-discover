@@ -22,10 +22,19 @@ describe("GetStarted onboarding flow", () => {
     });
   });
 
-  it("walks across all 3 steps, plays walkthrough video, updates theme, and persists completion", () => {
+  it("switches interactive search/media SVG showcase tabs on Step 1 and completes full 3-step flow", () => {
     render(<GetStartedComponent />);
 
     expect(screen.getByText(/Discover the web/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /^Photos$/i }));
+    expect(screen.getByText(/Full-bleed galleries that breathe on hover/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Videos$/i }));
+    expect(screen.getByText(/Hover to preview playback without leaving the grid/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Search Types$/i }));
+    expect(screen.getByText(/Switch seamlessly between Maps, Shopping, Scholar, and Scrape/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: /See How Search Works/i }));
 
     const demoVideo = screen.getByLabelText(/Ariser Discover search walkthrough demo/i);

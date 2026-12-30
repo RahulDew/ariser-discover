@@ -2,11 +2,19 @@ import React, { useRef, useState } from "react";
 import { FaArrowLeft, FaArrowRight, FaPause, FaPlay, FaVideo } from "react-icons/fa";
 import { DEMO_SEARCH_VIDEO_URL, DEMO_WALKTHROUGH_CHAPTERS } from "../../lib/demoMedia";
 import { gsap, useGSAP, prefersReducedMotion } from "../../lib/motion";
+import {
+  AriserHorizonMarkSvg,
+  SearchArtworkSvg,
+  VideosArtworkSvg,
+  SearchTypesArtworkSvg,
+} from "./svg/OnboardingSvgs";
 
 interface DemoStepProps {
   onBack: () => void;
   onNext: () => void;
 }
+
+const CHAPTER_ARTWORK = [SearchArtworkSvg, VideosArtworkSvg, SearchTypesArtworkSvg];
 
 export default function DemoStep({ onBack, onNext }: DemoStepProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -65,7 +73,7 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
   };
 
   return (
-    <div ref={containerRef} className="space-y-6">
+    <div ref={containerRef} className="space-y-5">
       <div className="text-center max-w-2xl mx-auto space-y-2.5">
         <div
           data-gsap="demo-header"
@@ -86,8 +94,25 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
 
       <div
         data-gsap="demo-player"
-        className="rounded-3xl overflow-hidden border border-theme-border/40 bg-theme-card/60 shadow-xl relative group"
+        className="rounded-3xl overflow-hidden border border-theme-border/45 bg-theme-card/75 backdrop-blur-xl shadow-[0_22px_54px_-14px_rgba(0,0,0,0.42)]"
       >
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-theme-border/35 bg-theme-bg/70 select-none">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="w-2.5 h-2.5 rounded-full bg-theme-text/20" />
+            <span className="w-2.5 h-2.5 rounded-full bg-theme-text/20" />
+            <span className="w-2.5 h-2.5 rounded-full bg-theme-accent/70" />
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-theme-input/80 border border-theme-border/35 text-[11px] font-medium text-theme-muted max-w-[260px] truncate">
+            <AriserHorizonMarkSvg className="w-3.5 h-3.5 text-theme-text shrink-0" />
+            <span className="truncate">ariser.discover/search?q=kyoto</span>
+          </div>
+
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-theme-accent">
+            HD Tour
+          </span>
+        </div>
+
         <div className="aspect-video bg-black/90 relative overflow-hidden">
           {videoFailed ? (
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/80 p-6 text-center">
@@ -130,23 +155,29 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {DEMO_WALKTHROUGH_CHAPTERS.map((chapter, idx) => {
           const isActive = idx === activeChapter;
+          const ChapterSvg = CHAPTER_ARTWORK[idx] || SearchArtworkSvg;
           return (
             <button
               key={chapter.id}
               type="button"
               data-gsap="demo-chapter"
               onClick={() => selectChapter(idx)}
-              className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+              className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                 isActive
-                  ? "bg-theme-card border-theme-accent/50 shadow-xs"
-                  : "bg-theme-card/40 border-theme-border/30 hover:bg-theme-card/70"
+                  ? "bg-theme-card border-theme-accent/55 shadow-xs"
+                  : "bg-theme-card/45 border-theme-border/35 hover:bg-theme-card/75"
               }`}
             >
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-extrabold text-theme-accent">{chapter.step}</span>
-                <span className="text-xs font-bold text-theme-text truncate">{chapter.title}</span>
+              <div className="w-12 h-9 rounded-lg bg-theme-bg/75 border border-theme-border/30 p-1 shrink-0 mt-0.5">
+                <ChapterSvg className="w-full h-full" />
               </div>
-              <p className="text-[11px] text-theme-muted leading-relaxed">{chapter.detail}</p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <span className="text-[10px] font-extrabold text-theme-accent">{chapter.step}</span>
+                  <span className="text-xs font-bold text-theme-text truncate">{chapter.title}</span>
+                </div>
+                <p className="text-[11px] text-theme-muted leading-relaxed line-clamp-2">{chapter.detail}</p>
+              </div>
             </button>
           );
         })}
