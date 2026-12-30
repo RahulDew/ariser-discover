@@ -24,16 +24,29 @@ function renderSkeletons(type: string) {
     /* ── IMAGES ─────────────────────────────────────────── */
     case "images":
       return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-          {Array.from({ length: 15 }).map((_, i) => (
-            <div key={i} className="rounded-xl overflow-hidden border border-theme-border bg-theme-card/20">
-              <div className="w-full bg-theme-accent/10" style={{ aspectRatio: "4/3" }} />
-              <div className="px-2 py-1.5 space-y-1">
-                <div className={`h-2 w-1/2 ${shimmer}`} />
-                <div className={`h-2.5 w-5/6 ${shimmer}`} />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 grid-flow-dense auto-rows-[138px] sm:auto-rows-[152px] lg:auto-rows-[160px] gap-2.5 sm:gap-3">
+          {Array.from({ length: 12 }).map((_, i) => {
+            const spanClass =
+              i === 0 || i === 9
+                ? "col-span-2 row-span-2"
+                : i % 7 === 2
+                ? "col-span-1 row-span-2"
+                : i % 5 === 4
+                ? "col-span-1 sm:col-span-2 row-span-1"
+                : "col-span-1 row-span-1";
+            return (
+              <div
+                key={i}
+                className={`rounded-2xl overflow-hidden border border-theme-border bg-theme-card/20 flex flex-col ${spanClass}`}
+              >
+                <div className="w-full flex-1 bg-theme-accent/10" />
+                <div className="px-2.5 py-2 space-y-1.5 shrink-0 border-t border-theme-border/30">
+                  <div className={`h-2 w-1/2 ${shimmer}`} />
+                  <div className={`h-2.5 w-5/6 ${shimmer}`} />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       );
 
