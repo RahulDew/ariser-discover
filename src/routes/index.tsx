@@ -80,14 +80,6 @@ function HomeComponent() {
     });
   };
 
-  const getHistoryMeta = (query: string, index: number) => {
-    const times = ["2 min ago", "45 min ago", "2 hours ago", "1 day ago", "3 days ago"];
-    const results = ["12.4M results", "4.2M results", "28.1M results", "840K results", "1.5M results"];
-    const time = times[index % times.length];
-    const count = results[index % results.length];
-    return `${time} · web · ${count}`;
-  };
-
   const suggestionChips = [
     "kyoto in spring",
     "matcha latte",
@@ -355,7 +347,7 @@ function HomeComponent() {
                           {query}
                         </span>
                         <span className="text-[9px] md:text-[10px] font-semibold text-theme-text/40 group-hover/row:text-theme-accent/65">
-                          {getHistoryMeta(query, index)}
+                          Recent search
                         </span>
                       </div>
                     </div>

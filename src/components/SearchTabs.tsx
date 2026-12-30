@@ -10,7 +10,6 @@ interface SearchTabsProps {
   tbs: string;
   batch: boolean;
   onFiltersChange: (filters: { hl?: string; gl?: string; tbs?: string; batch?: boolean }) => void;
-  totalResults?: string;
 }
 
 export const SearchTabs: React.FC<SearchTabsProps> = ({
@@ -21,21 +20,8 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
   tbs,
   batch,
   onFiltersChange,
-  totalResults,
 }) => {
   const [showDrawer, setShowDrawer] = useState(false);
-
-  const formatCount = (countStr?: string) => {
-    if (!countStr) return "";
-    const num = parseInt(countStr.replace(/,/g, ""), 10);
-    if (isNaN(num)) return "";
-    if (num >= 1000000) return `${(num / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
-    if (num >= 1000) return `${(num / 1000).toFixed(1).replace(/\.0$/, "")}K`;
-    return num.toString();
-  };
-
-  const allCount = formatCount(totalResults);
-  const imagesCount = totalResults ? formatCount((parseInt(totalResults.replace(/,/g, ""), 10) * 0.65).toString()) : "";
 
   const tabs = [
     { id: "search", label: "All",      icon: <FaGlobe className="text-xs" /> },
@@ -67,9 +53,6 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
           <div className="flex items-center gap-1 p-1 bg-theme-card/60 border border-theme-border/35 rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none shadow-2xs">
             {tabs.map((tab) => {
               const isActive = type === tab.id;
-              let displayLabel = tab.label;
-              if (tab.id === "search" && allCount) displayLabel = `All ${allCount}`;
-              if (tab.id === "images" && imagesCount) displayLabel = `Images ${imagesCount}`;
               
               return (
                 <button
@@ -89,7 +72,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
                     />
                   )}
                   {tab.icon}
-                  <span>{displayLabel}</span>
+                  <span>{tab.label}</span>
                 </button>
               );
             })}
