@@ -1,7 +1,8 @@
 import React from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { GetStartedComponent } from "../get-started";
+import { gsap } from "../../lib/motion";
 import { useAppStore } from "../../store/useAppStore";
 
 const navigateMock = vi.fn();
@@ -22,6 +23,11 @@ describe("GetStarted onboarding flow", () => {
     });
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+    gsap.globalTimeline.clear();
+  });
+
   it("renders architectural search workspace SVG skeleton and completes 3-step timeline flow", () => {
     render(<GetStartedComponent />);
 
@@ -35,7 +41,6 @@ describe("GetStarted onboarding flow", () => {
     ).toBeInTheDocument();
 
     const ctaBtn = screen.getByRole("button", { name: "See how search works" });
-    expect(ctaBtn).toBeInTheDocument();
     fireEvent.click(ctaBtn);
     expect(progress).toHaveAttribute("aria-valuenow", "2");
     expect(screen.queryByText(/HD TOUR/i)).not.toBeInTheDocument();
@@ -61,5 +66,42 @@ describe("GetStarted onboarding flow", () => {
     fireEvent.click(screen.getByRole("button", { name: /Skip tour/i }));
     expect(useAppStore.getState().hasCompletedOnboarding).toBe(true);
     expect(navigateMock).toHaveBeenCalledWith({ to: "/", replace: true });
+  });
+
+  it("skips infinite CTA animations when reduced motion is preferred", () => {
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }),
+    });
+
+    try {
+      const { container } = render(<GetStartedComponent />);
+      const haloEl = container.querySelector("[data-gsap='cta-halo']");
+      const shimmerEl = container.querySelector("[data-gsap='cta-shimmer']");
+      expect(haloEl).not.toBeNull();
+      expect(shimmerEl).not.toBeNull();
+      expect(gsap.getTweensOf(haloEl)).toHaveLength(0);
+      expect(gsap.getTweensOf(shimmerEl)).toHaveLength(0);
+
+      fireEvent.click(screen.getByRole("button", { name: "See how search works" }));
+      expect(screen.getByRole("progressbar", { name: /Onboarding progress/i })).toHaveAttribute("aria-valuenow", "2");
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
   });
 });

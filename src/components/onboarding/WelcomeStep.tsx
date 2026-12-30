@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaArrowRight } from "react-icons/fa";
-import { gsap, useGSAP, prefersReducedMotion } from "../../lib/motion";
+import { gsap, useGSAP, useMotionCapabilities } from "../../lib/motion";
 import { SearchSkeletonSvg, SKELETON_ZONES } from "./svg/SearchSkeletonSvg";
+
+const CTA_BEACON_CYCLE_SEC = 3.2;
+const CTA_BEACON_DELAY_SEC = 0.75;
 
 interface WelcomeStepProps {
   onNext: () => void;
@@ -11,6 +14,7 @@ interface WelcomeStepProps {
 export default function WelcomeStep({ onNext }: WelcomeStepProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const leaveTimerRef = useRef<number | null>(null);
+  const { reducedMotion } = useMotionCapabilities();
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
   const activeInfo = hoveredZone ? SKELETON_ZONES[hoveredZone] : null;
 
@@ -38,7 +42,7 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
+      if (reducedMotion) return;
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.fromTo(
         "[data-gsap='welcome-hero']",
@@ -51,7 +55,6 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
         "-=0.4",
       );
 
-      gsap.set("[data-gsap='cta-shimmer']", { xPercent: -140, opacity: 1 });
       gsap.fromTo(
         "[data-gsap='cta-halo']",
         { scale: 1, opacity: 0.58 },
@@ -59,30 +62,33 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
           scale: 1.18,
           opacity: 0,
           duration: 1.45,
-          delay: 0.75,
+          delay: CTA_BEACON_DELAY_SEC,
           ease: "power2.out",
           repeat: -1,
-          repeatDelay: 1.75,
+          repeatDelay: CTA_BEACON_CYCLE_SEC - 1.45,
+          immediateRender: false,
         },
       );
       gsap.fromTo(
         "[data-gsap='cta-shimmer']",
-        { xPercent: -140 },
+        { xPercent: -140, opacity: 1 },
         {
           xPercent: 460,
+          opacity: 1,
           duration: 1.0,
-          delay: 0.75,
+          delay: CTA_BEACON_DELAY_SEC,
           ease: "power2.inOut",
           repeat: -1,
-          repeatDelay: 2.2,
+          repeatDelay: CTA_BEACON_CYCLE_SEC - 1.0,
+          immediateRender: false,
         },
       );
       gsap
-        .timeline({ repeat: -1, repeatDelay: 2.35, delay: 1.0 })
+        .timeline({ repeat: -1, repeatDelay: CTA_BEACON_CYCLE_SEC - 0.6, delay: CTA_BEACON_DELAY_SEC + 0.25 })
         .to("[data-gsap='cta-arrow']", { x: 4, duration: 0.28, ease: "sine.out" })
         .to("[data-gsap='cta-arrow']", { x: 0, duration: 0.32, ease: "sine.inOut" });
     },
-    { scope: containerRef },
+    { scope: containerRef, dependencies: [reducedMotion], revertOnUpdate: true },
   );
 
   return (
@@ -146,8 +152,10 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
               className="opacity-0 pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
             />
             <span className="relative z-10">See how search works</span>
-            <span data-gsap="cta-arrow" className="relative z-10 inline-flex transition-transform duration-300 group-hover:translate-x-1">
-              <FaArrowRight className="text-xs" />
+            <span aria-hidden="true" data-gsap="cta-arrow" className="relative z-10 inline-flex">
+              <span className="inline-flex transition-transform duration-300 group-hover:translate-x-1">
+                <FaArrowRight className="text-xs" />
+              </span>
             </span>
           </button>
         </div>
