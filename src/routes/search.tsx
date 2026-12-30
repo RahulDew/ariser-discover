@@ -237,23 +237,39 @@ function SearchComponent() {
           setScrapeMode={handleScrapeModeToggle}
         />
 
-        <SearchTabs 
-          type={type} 
-          onTabChange={handleTabChange} 
-          hl={hl}
-          gl={gl}
-          tbs={tbs}
-          batch={batch}
-          onFiltersChange={(nextFilters) => {
-            navigateSearch({
-              hl: nextFilters.hl ?? hl,
-              gl: nextFilters.gl ?? gl,
-              tbs: nextFilters.tbs ?? tbs,
-              batch: nextFilters.batch ?? batch,
-              page: 1,
-            });
-          }}
-        />
+        {shouldScrape ? (
+          <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-theme-border/35 text-xs select-none">
+            <span className="inline-flex items-center gap-2 text-theme-muted font-semibold">
+              <span className="w-2 h-2 rounded-full bg-theme-accent animate-pulse" />
+              Deep Reader Active — Markdown, Schema &amp; Links extracted directly
+            </span>
+            <button
+              type="button"
+              onClick={() => handleScrapeModeToggle(false)}
+              className="px-3.5 py-1 rounded-full border border-theme-border/40 bg-theme-card/55 hover:border-theme-accent/60 text-theme-text hover:text-theme-accent font-bold transition"
+            >
+              Switch to Web Search
+            </button>
+          </div>
+        ) : (
+          <SearchTabs 
+            type={type} 
+            onTabChange={handleTabChange} 
+            hl={hl}
+            gl={gl}
+            tbs={tbs}
+            batch={batch}
+            onFiltersChange={(nextFilters) => {
+              navigateSearch({
+                hl: nextFilters.hl ?? hl,
+                gl: nextFilters.gl ?? gl,
+                tbs: nextFilters.tbs ?? tbs,
+                batch: nextFilters.batch ?? batch,
+                page: 1,
+              });
+            }}
+          />
+        )}
       </div>
 
       <main className="flex-grow w-full max-w-7xl mx-auto px-4 pt-6 pb-10 md:px-8 z-10 min-w-0">
