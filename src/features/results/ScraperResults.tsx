@@ -1,234 +1,92 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  FaGlobe,
+  FaBookOpen,
   FaCheckCircle,
-  FaFileAlt,
-  FaExternalLinkAlt,
-  FaTag,
-  FaChevronDown,
-  FaChevronUp,
   FaDownload,
-  FaImage,
-  FaExclamationTriangle
+  FaExclamationTriangle,
+  FaExternalLinkAlt,
+  FaGlobe,
+  FaLink,
+  FaListUl,
+  FaTag,
 } from "react-icons/fa";
 import { useWebpageQuery } from "../../hooks/useWebpageQuery";
 import { QuotaExceeded } from "../../components/QuotaExceeded";
+import { SiteFavicon } from "../../components/SiteFavicon";
+import { extractStructuredFacts, normalizeScrapeUrl, resolveScrapeHero } from "../../lib/scraperHero";
+import {
+  computeReaderStats,
+  extractKeyInsights,
+  extractMarkdownImages,
+  extractMarkdownLinks,
+  parseMarkdownOutline,
+} from "../../lib/scraperMarkdown";
+import { ScraperReaderBody } from "./ScraperReaderBody";
+import { LinksAndMediaPanel, SchemaAndMetaPanel } from "./ScraperSidePanels";
 
 interface ScraperResultsProps {
   url: string;
   cardVariants: any;
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-const cleanKey = (key: string) =>
-  key
-    .replace(/^(og:|twitter:|fb:)/i, "")
-    .replace(/[_:]/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .trim();
-
-const groupMeta = (meta: Record<string, string>) => {
-  const skip = new Set([
-    "og:image",
-    "og:image:alt",
-    "og:url",
-    "og:description",
-    "og:title",
-    "twitter:description",
-    "twitter:title",
-  ]);
-  const og: [string, string][] = [];
-  const twitter: [string, string][] = [];
-  const other: [string, string][] = [];
-
-  for (const [k, v] of Object.entries(meta)) {
-    if (!v || typeof v !== "string" || skip.has(k)) continue;
-    if (k.startsWith("og:")) og.push([k, v]);
-    else if (k.startsWith("twitter:")) twitter.push([k, v]);
-    else other.push([k, v]);
-  }
-  return { og, twitter, other };
-};
-
-// ─── MetaBadge ────────────────────────────────────────────────────────────────
-
-const MetaBadge: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="flex flex-col gap-1.5 p-3.5 bg-theme-card/65 border border-theme-border/35 rounded-2xl hover:border-theme-accent/50 transition-colors duration-200 shadow-4xs">
-    <span className="text-[9px] font-extrabold uppercase tracking-widest text-theme-accent leading-none">
-      {label}
-    </span>
-    <span className="text-xs font-medium text-theme-text/80 leading-relaxed break-all line-clamp-3">
-      {value}
-    </span>
-  </div>
-);
-
-// ─── TextContent ──────────────────────────────────────────────────────────────
-
-const TextContent: React.FC<{ text: string; pageTitle?: string }> = ({ text, pageTitle }) => {
-  const [open, setOpen] = useState(false);
-
-  type Block = { type: "heading" | "paragraph"; content: string };
-
-  const blocks = useMemo<Block[]>(() => {
-    if (!text) return [];
-    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
-
-    return lines.reduce<Block[]>((acc, line) => {
-      // Skip: separator dashes, repeating page title, very short noise
-      if (/^-{4,}$/.test(line)) return acc;
-      if (pageTitle && line === pageTitle) return acc;
-      if (line.length < 15) return acc;
-
-      // Skip image alt-text lines — usually start with "A " and describe animations/screenshots
-      if (/^A (demonstration|screenshot|photo|video|gif|graphic|diagram|image|preview|animation)/i.test(line)) return acc;
-
-      // Detect heading: short line (≤12 words), no trailing punctuation, starts capital
-      const words = line.split(" ").length;
-      const isHeading = words <= 12 && !/[.!?,;:]$/.test(line) && /^[A-Z0-9]/.test(line) && line.length < 100;
-
-      acc.push({ type: isHeading ? "heading" : "paragraph", content: line });
-      return acc;
-    }, []);
-  }, [text, pageTitle]);
-
-  const preview = blocks.slice(0, 7);
-  const rest = blocks.slice(7);
-  const wordCount = blocks.map((b) => b.content).join(" ").split(/\s+/).length;
-  const readMins = Math.max(1, Math.round(wordCount / 200));
-
-  return (
-    <div className="border border-theme-border bg-theme-card/30 rounded-3xl overflow-hidden shadow-sm">
-      <div className="px-6 py-4 border-b border-theme-border/40 bg-theme-card/50 flex items-center justify-between select-none">
-        <div>
-          <h3 className="text-sm font-bold text-theme-text/90">Extracted Webpage Content</h3>
-          <p className="text-[10px] text-theme-text/40 mt-0.5 font-medium">
-            {wordCount.toLocaleString()} words · ~{readMins} min read
-          </p>
-        </div>
-      </div>
-      <div className="relative px-6 py-8 md:px-8 space-y-5">
-        <div className="space-y-4">
-          {preview.map((block, i) =>
-            block.type === "heading" ? (
-              <h4 key={i} className="text-lg md:text-xl font-bold font-serif-lumen text-theme-accent pt-4 first:pt-0 leading-snug tracking-tight">
-                {block.content}
-              </h4>
-            ) : (
-              <p key={i} className="text-sm md:text-base text-theme-text/85 leading-[1.85] font-serif-lumen tracking-wide">
-                {block.content}
-              </p>
-            )
-          )}
-        </div>
-        
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="space-y-4 overflow-hidden pt-2"
-            >
-              {rest.map((block, i) =>
-                block.type === "heading" ? (
-                  <h4 key={i} className="text-lg md:text-xl font-bold font-serif-lumen text-theme-accent pt-4 leading-snug tracking-tight">
-                    {block.content}
-                  </h4>
-                ) : (
-                  <p key={i} className="text-sm md:text-base text-theme-text/85 leading-[1.85] font-serif-lumen tracking-wide">
-                    {block.content}
-                  </p>
-                )
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Dynamic visual fade when collapsed */}
-        {!open && rest.length > 0 && (
-          <div 
-            className="absolute bottom-[44px] left-0 right-0 h-28 pointer-events-none transition-all duration-300"
-            style={{
-              background: `linear-gradient(to top, var(--color-card-bg) 0%, transparent 100%)`
-            }}
-          />
-        )}
-
-        {rest.length > 0 && (
-          <div className="pt-2 z-10 relative">
-            <button 
-              onClick={() => setOpen(!open)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-theme-accent/5 hover:bg-theme-accent/15 border border-theme-accent/15 hover:border-theme-accent text-xs font-bold text-theme-accent rounded-full transition-all select-none shadow-3xs"
-            >
-              {open
-                ? <><FaChevronUp className="text-[9px]" /> Close Reader Mode</>
-                : <><FaChevronDown className="text-[9px]" /> Read all {rest.length} sections</>
-              }
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-// ─── Main Component ───────────────────────────────────────────────────────────
+type ReaderTab = "reader" | "schema" | "links";
 
 export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariants }) => {
-  const normalizedUrl = url.startsWith("http") ? url : `https://${url}`;
-  let domain = url;
-  try { domain = new URL(normalizedUrl).hostname; } catch { /* keep raw */ }
-
+  const normalizedUrl = normalizeScrapeUrl(url);
   const { data, isLoading, isError, error } = useWebpageQuery(normalizedUrl, true);
-  const [showMeta, setShowMeta] = useState(false);
+  const [activeTab, setActiveTab] = useState<ReaderTab>("reader");
+  const [heroImgError, setHeroImgError] = useState(false);
+  const [articleExpanded, setArticleExpanded] = useState(false);
 
-  const handleDownload = () => {
+  useEffect(() => {
+    setActiveTab("reader");
+    setHeroImgError(false);
+    setArticleExpanded(false);
+  }, [normalizedUrl]);
+
+  const hero = useMemo(() => resolveScrapeHero(data, normalizedUrl), [data, normalizedUrl]);
+  const facts = useMemo(() => extractStructuredFacts(data?.jsonld), [data?.jsonld]);
+  const outline = useMemo(() => parseMarkdownOutline(data?.markdown), [data?.markdown]);
+  const links = useMemo(
+    () => extractMarkdownLinks(data?.markdown, hero.pageUrl || normalizedUrl),
+    [data?.markdown, hero.pageUrl, normalizedUrl]
+  );
+  const images = useMemo(
+    () => extractMarkdownImages(data?.markdown, hero.pageUrl || normalizedUrl, hero.imageUrl),
+    [data?.markdown, hero.pageUrl, normalizedUrl, hero.imageUrl]
+  );
+  const insights = useMemo(() => extractKeyInsights(data, hero.description), [data, hero.description]);
+  const stats = useMemo(
+    () => computeReaderStats(data, outline.length, links.length, images.length),
+    [data, outline.length, links.length, images.length]
+  );
+
+  const meta = data?.metadata || {};
+  const hasContent = Boolean(data?.markdown?.trim() || data?.text?.trim() || hero.description || facts);
+  const metaCount = Object.keys(meta).length;
+
+  const handleDownloadJson = () => {
     if (!data) return;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = Object.assign(document.createElement("a"), {
       href: URL.createObjectURL(blob),
-      download: `${domain.replace(/\./g, "_")}_scraped.json`,
+      download: `${hero.domain.replace(/\./g, "_")}_scraped.json`,
     });
     a.click();
     URL.revokeObjectURL(a.href);
   };
 
-  const meta: Record<string, string> = data?.metadata || {};
-  const title: string = data?.title || meta["og:title"] || `Content from ${domain}`;
-  const description: string = meta["og:description"] || meta["twitter:description"] || meta["description"] || "";
-  const ogImage: string = meta["og:image"] || "";
-  const ogImageAlt: string = meta["og:image:alt"] || title;
-  const siteName: string = meta["og:site_name"] || domain;
-  const pageUrl: string = meta["og:url"] || normalizedUrl;
-  const rawText: string = data?.text || "";
-
-  const { og, twitter, other } = useMemo(() => groupMeta(meta), [meta]);
-
-  // Extract dynamic takeaways
-  const takeaways = useMemo(() => {
-    if (!rawText) return [];
-    const lines = rawText
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l.length > 40 && !l.includes("---") && !/^A (demonstration|screenshot)/i.test(l));
-    
-    if (lines.length >= 3) {
-      return lines.slice(0, 3);
-    }
-    return [
-      description || "No description tags available for summary key takeaways.",
-      "Lumen parsed the core page structure, social markup metadata, and image assets.",
-      "Real-time DOM rendering proxy bypass successfully retrieved static text contents."
-    ];
-  }, [rawText, description]);
-
-  const hasData = !!(title || description || rawText);
+  const handleOutlineJump = (id: string) => {
+    setActiveTab("reader");
+    setArticleExpanded(true);
+    setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in pb-12">
+    <div className="max-w-6xl mx-auto space-y-6 animate-fade-in pb-12">
       <AnimatePresence mode="wait">
         {isLoading ? (
           <motion.div
@@ -245,9 +103,12 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
               </div>
             </div>
             <div>
-              <p className="text-sm font-extrabold uppercase tracking-widest text-theme-accent animate-pulse">Deep Scanning Webpage...</p>
-              <p className="text-xs text-theme-text/50 mt-1.5 leading-normal">
-                Resolving DNS, proxying CORS, and extracting body copy from <span className="text-theme-accent font-semibold">{domain}</span>
+              <p className="text-xs font-extrabold uppercase tracking-widest text-theme-accent animate-pulse">
+                Deep Scanning Webpage...
+              </p>
+              <p className="text-xs text-theme-muted mt-1.5">
+                Extracting structured Markdown, Schema.org data, and assets from{" "}
+                <span className="text-theme-accent font-semibold">{hero.domain}</span>
               </p>
             </div>
           </motion.div>
@@ -264,8 +125,10 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
               <span className="w-14 h-14 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center">
                 <FaExclamationTriangle className="text-2xl text-red-500" />
               </span>
-              <p className="text-base font-bold text-theme-text/80">Deep Scrape Failed</p>
-              <p className="text-sm text-theme-text/50 max-w-sm">{(error as Error)?.message || "The website rejected our scraper requests or has anti-bot firewalls."}</p>
+              <p className="text-base font-bold text-theme-text">Deep Scrape Failed</p>
+              <p className="text-sm text-theme-muted max-w-md">
+                {(error as Error)?.message || "The target website blocked automated extraction."}
+              </p>
               <a
                 href={normalizedUrl}
                 rel="noopener noreferrer"
@@ -275,7 +138,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
               </a>
             </motion.div>
           )
-        ) : !hasData ? (
+        ) : !hasContent ? (
           <motion.div
             key="empty"
             initial={{ opacity: 0 }}
@@ -285,7 +148,7 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
             <span className="w-14 h-14 rounded-full bg-theme-accent/10 border border-theme-accent/25 flex items-center justify-center">
               <FaGlobe className="text-2xl text-theme-accent" />
             </span>
-            <p className="text-base font-bold text-theme-text/80">No Content Extracted</p>
+            <p className="text-base font-bold text-theme-text">No Content Extracted</p>
             <a
               href={normalizedUrl}
               rel="noopener noreferrer"
@@ -299,52 +162,46 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
             key="content"
             initial="hidden"
             animate="visible"
-            variants={{
-              hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { staggerChildren: 0.08 } }
-            }}
+            variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06 } } }}
             className="space-y-6"
           >
-            {/* ── 1. Floating Toolbar ── */}
+            {/* Floating Toolbar */}
             <motion.div
               variants={cardVariants}
-              className="p-4 border border-theme-border/35 bg-theme-card/30 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 select-none shadow-sm"
+              className="p-4 border border-theme-border/35 bg-theme-card/45 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <img
-                  src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
-                  alt=""
-                  className="w-8 h-8 rounded-lg flex-shrink-0 bg-white/95 p-1 border border-theme-border/35 shadow-3xs"
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                />
+                <SiteFavicon urlOrDomain={hero.domain} size="md" />
                 <div className="min-w-0">
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest text-theme-accent block leading-none mb-1">Ariser Web Reader</span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent block leading-none mb-1">
+                    Ariser Deep Reader
+                  </span>
                   <a
-                    href={pageUrl}
+                    href={hero.pageUrl}
                     rel="noopener noreferrer"
-                    className="text-xs font-bold text-theme-text/80 hover:text-theme-accent truncate block max-w-[240px] md:max-w-md transition-colors"
+                    className="text-xs font-bold text-theme-text/85 hover:text-theme-accent truncate block max-w-[260px] md:max-w-lg transition-colors"
                   >
-                    {pageUrl}
+                    {hero.pageUrl}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 flex-wrap flex-shrink-0 self-start md:self-auto">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-accent/10 border border-theme-accent/25 rounded-full text-[9px] font-extrabold uppercase tracking-widest text-theme-accent">
-                  <FaCheckCircle className="text-[9px]" /> Deep Scanned
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-accent/10 border border-theme-accent/25 rounded-full text-[10px] font-extrabold uppercase tracking-widest text-theme-accent">
+                  <FaCheckCircle className="text-[9px]" /> {stats.wordCount.toLocaleString()} words · ~{stats.readTimeMins}m
                 </span>
                 <button
-                  onClick={handleDownload}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-card hover:bg-theme-accent/10 border border-theme-border/40 hover:border-theme-accent text-theme-text/70 hover:text-theme-accent rounded-full text-xs font-bold transition-all shadow-3xs"
-                  title="Download Raw Extracted JSON Data"
+                  type="button"
+                  onClick={handleDownloadJson}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-bg/70 hover:bg-theme-accent/10 border border-theme-border/40 hover:border-theme-accent text-theme-text hover:text-theme-accent rounded-full text-xs font-bold transition"
                 >
                   <FaDownload className="text-[10px]" />
                   <span>JSON</span>
                 </button>
                 <a
-                  href={normalizedUrl}
+                  href={hero.pageUrl}
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-theme-accent hover:bg-theme-accent-hover text-white rounded-full text-xs font-bold shadow-3xs hover:scale-102 transition-all duration-200"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-theme-accent hover:bg-theme-accent-hover text-white rounded-full text-xs font-bold shadow-xs transition"
                 >
                   <span>Open Live</span>
                   <FaExternalLinkAlt className="text-[9px]" />
@@ -352,131 +209,192 @@ export const ScraperResults: React.FC<ScraperResultsProps> = ({ url, cardVariant
               </div>
             </motion.div>
 
-            {/* ── 2. Hero Card ── */}
+            {/* Adaptive Hero Card (Split portrait card vs full-bleed landscape banner vs typographic) */}
             <motion.div
               variants={cardVariants}
-              className="border border-theme-border/35 bg-theme-card/30 rounded-3xl overflow-hidden shadow-sm"
+              className="border border-theme-border/35 bg-theme-card/40 rounded-3xl overflow-hidden shadow-xs"
             >
-              {ogImage ? (
-                <div className="relative w-full aspect-[16/9] md:aspect-[21/9] bg-theme-card/50 overflow-hidden border-b border-theme-border/30">
-                  <img
-                    src={ogImage}
-                    alt={ogImageAlt}
-                    className="w-full h-full object-cover"
-                    onError={(e) => { (e.target as HTMLImageElement).parentElement!.style.display = "none"; }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
+              {hero.imageUrl && !heroImgError && hero.isPortrait ? (
+                <div className="grid grid-cols-1 md:grid-cols-[190px_minmax(0,1fr)] gap-6 p-6 sm:p-8 items-center">
+                  <div className="mx-auto md:mx-0 w-40 md:w-full aspect-[2/3] rounded-2xl overflow-hidden bg-theme-bg/70 border border-theme-border/35 shadow-sm">
+                    <img
+                      src={hero.imageUrl}
+                      alt={hero.imageAlt}
+                      onError={() => setHeroImgError(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="space-y-3 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <SiteFavicon urlOrDomain={hero.domain} />
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-muted">
+                        {hero.siteName}
+                      </span>
+                      {facts?.entityTypes[0] && (
+                        <span className="px-2 py-0.5 rounded-full bg-theme-accent/15 text-theme-accent text-[10px] font-bold">
+                          {facts.entityTypes[0]}
+                        </span>
+                      )}
+                      {hero.quickBadge && (
+                        <span className="px-2 py-0.5 rounded-full bg-theme-bg/75 border border-theme-border/35 text-[10px] font-semibold text-theme-text/80">
+                          {hero.quickBadge}
+                        </span>
+                      )}
+                    </div>
+                    <h1 className="text-2xl sm:text-3xl font-bold font-serif-lumen text-theme-text leading-tight">
+                      {hero.title}
+                    </h1>
+                    {hero.description && (
+                      <p className="text-sm sm:text-[15px] text-theme-text/75 leading-relaxed">{hero.description}</p>
+                    )}
+                  </div>
                 </div>
-              ) : null}
-              
-              <div className="p-6 md:p-8 space-y-4">
-                <div className="flex items-center gap-2 select-none">
-                  <img
-                    src={`https://www.google.com/s2/favicons?domain=${domain}&sz=16`}
-                    alt=""
-                    className="w-4 h-4 rounded"
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                  />
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-text/50">{siteName}</span>
-                </div>
-                
-                <h1 className="text-xl md:text-3xl font-bold font-serif-lumen text-theme-text leading-snug tracking-tight">
-                  {title}
-                </h1>
-                
-                {description && (
-                  <p className="text-sm md:text-[15px] text-theme-text/65 leading-relaxed font-medium">
-                    {description}
-                  </p>
-                )}
-              </div>
+              ) : (
+                <>
+                  {hero.imageUrl && !heroImgError && (
+                    <div className="relative w-full aspect-[16/9] md:aspect-[21/9] bg-theme-card/60 overflow-hidden border-b border-theme-border/30">
+                      <img
+                        src={hero.imageUrl}
+                        alt={hero.imageAlt}
+                        onError={() => setHeroImgError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
+                    </div>
+                  )}
+                  <div className="p-6 sm:p-8 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <SiteFavicon urlOrDomain={hero.domain} />
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-muted">
+                        {hero.siteName}
+                      </span>
+                      {facts?.entityTypes[0] && (
+                        <span className="px-2 py-0.5 rounded-full bg-theme-accent/15 text-theme-accent text-[10px] font-bold">
+                          {facts.entityTypes[0]}
+                        </span>
+                      )}
+                      {hero.quickBadge && (
+                        <span className="px-2 py-0.5 rounded-full bg-theme-bg/75 border border-theme-border/35 text-[10px] font-semibold text-theme-text/80">
+                          {hero.quickBadge}
+                        </span>
+                      )}
+                    </div>
+                    <h1 className="text-xl sm:text-3xl font-bold font-serif-lumen text-theme-text leading-snug">
+                      {hero.title}
+                    </h1>
+                    {hero.description && (
+                      <p className="text-sm sm:text-[15px] text-theme-text/75 leading-relaxed">{hero.description}</p>
+                    )}
+                  </div>
+                </>
+              )}
             </motion.div>
 
-            {/* ── 3. AI Takeaways Card ── */}
-            {takeaways.length > 0 && (
-              <motion.div
-                variants={cardVariants}
-                className="border border-theme-accent/15 bg-theme-accent/5 p-6 rounded-3xl relative overflow-hidden shadow-3xs"
-              >
-                <div className="absolute top-0 right-0 w-20 h-20 bg-theme-accent/5 rounded-full blur-lg pointer-events-none" />
-                <h4 className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent mb-3.5 flex items-center gap-1.5 select-none leading-none">
-                  <span>✨</span> Deep Scrape Key Takeaways
-                </h4>
-                <ul className="space-y-3">
-                  {takeaways.map((item, ti) => (
-                    <li key={ti} className="text-xs md:text-sm text-theme-text/80 flex items-start gap-2.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-theme-accent mt-2 flex-shrink-0" />
-                      <span className="leading-relaxed">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            )}
+            {/* Sub-Navigation Pills */}
+            <div className="flex flex-wrap items-center gap-2 select-none">
+              {(
+                [
+                  { id: "reader", label: "Reader View", icon: FaBookOpen, count: outline.length },
+                  { id: "schema", label: "Facts & Schema", icon: FaTag, count: metaCount + (facts ? 1 : 0) },
+                  { id: "links", label: "Links & Media", icon: FaLink, count: links.length + images.length },
+                ] as const
+              ).map(({ id, label, icon: Icon, count }) => {
+                const active = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveTab(id)}
+                    aria-pressed={active}
+                    className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition ${
+                      active
+                        ? "text-white"
+                        : "text-theme-text/75 bg-theme-card/45 border border-theme-border/35 hover:border-theme-accent/50 hover:text-theme-accent"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="activeDeepReaderTab"
+                        transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                        className="absolute inset-0 rounded-full bg-theme-accent -z-10 shadow-sm"
+                      />
+                    )}
+                    <Icon className="text-[11px]" />
+                    <span>{label}</span>
+                    {count > 0 && (
+                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${active ? "bg-white/20 text-white" : "bg-theme-bg/75 text-theme-muted"}`}>
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-            {/* ── 4. Collapsible Metadata Accordion ── */}
-            {(og.length > 0 || twitter.length > 0 || other.length > 0) && (
-              <motion.div
-                variants={cardVariants}
-                className="border border-theme-border/35 bg-theme-card/30 rounded-3xl overflow-hidden shadow-3xs"
-              >
-                <button
-                  onClick={() => setShowMeta(!showMeta)}
-                  className="w-full px-6 py-4 bg-theme-card/50 flex items-center gap-2 select-none hover:bg-theme-card/70 transition duration-200 text-left border-none outline-none focus:outline-none"
-                >
-                  <FaTag className="text-theme-accent text-xs" />
-                  <h3 className="text-sm font-bold text-theme-text/90">Page Metadata Tags Explorer</h3>
-                  <span className="px-2 py-0.5 bg-theme-accent/10 border border-theme-accent/20 rounded-full text-[9px] font-extrabold uppercase tracking-widest text-theme-accent ml-2">
-                    {og.length + twitter.length + other.length} Tags Detected
-                  </span>
-                  <span className="text-theme-accent ml-auto">
-                    {showMeta ? <FaChevronUp className="text-xs" /> : <FaChevronDown className="text-xs" />}
-                  </span>
-                </button>
-                <AnimatePresence>
-                  {showMeta && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="p-6 space-y-6 border-t border-theme-border/20 bg-theme-card/10">
-                        {og.length > 0 && (
-                          <div>
-                            <p className="text-[9px] font-extrabold uppercase tracking-widest text-theme-accent/60 mb-3 select-none">Open Graph Protocol</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                              {og.map(([k, v]) => <MetaBadge key={k} label={cleanKey(k)} value={v} />)}
-                            </div>
-                          </div>
-                        )}
-                        {twitter.length > 0 && (
-                          <div>
-                            <p className="text-[9px] font-extrabold uppercase tracking-widest text-theme-accent/60 mb-3 select-none">Twitter Card Properties</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                              {twitter.map(([k, v]) => <MetaBadge key={k} label={cleanKey(k)} value={v} />)}
-                            </div>
-                          </div>
-                        )}
-                        {other.length > 0 && (
-                          <div>
-                            <p className="text-[9px] font-extrabold uppercase tracking-widest text-theme-accent/60 mb-3 select-none">Additional Metadata</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                              {other.map(([k, v]) => <MetaBadge key={k} label={cleanKey(k)} value={v} />)}
-                            </div>
-                          </div>
-                        )}
+            {activeTab === "reader" ? (
+              <div className="space-y-6">
+                {insights.length > 0 && (
+                  <motion.div
+                    variants={cardVariants}
+                    className="border border-theme-accent/20 bg-theme-accent/5 p-5 sm:p-6 rounded-3xl"
+                  >
+                    <h2 className="text-[10px] font-extrabold uppercase tracking-widest text-theme-accent mb-3 flex items-center gap-1.5">
+                      <span>✨</span> Key Highlights from Article
+                    </h2>
+                    <ul className="space-y-2.5">
+                      {insights.map((item, idx) => (
+                        <li key={idx} className="text-xs sm:text-sm text-theme-text/85 flex items-start gap-2.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-theme-accent mt-2 flex-shrink-0" />
+                          <span className="leading-relaxed">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                )}
+
+                <div className={outline.length > 1 ? "grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-6 items-start" : ""}>
+                  <ScraperReaderBody
+                    markdown={data?.markdown}
+                    plainText={data?.text}
+                    baseUrl={hero.pageUrl || normalizedUrl}
+                    stats={stats}
+                    outline={outline}
+                    expanded={articleExpanded}
+                    onToggleExpanded={() => setArticleExpanded((prev) => !prev)}
+                  />
+
+                  {outline.length > 1 && (
+                    <aside className="hidden lg:block sticky top-6 p-5 rounded-3xl border border-theme-border/35 bg-theme-card/35 space-y-3">
+                      <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-theme-accent">
+                        <FaListUl className="text-[10px]" />
+                        <span>Section Outline</span>
                       </div>
-                    </motion.div>
+                      <nav aria-label="Article outline" className="max-h-[420px] overflow-y-auto space-y-1 pr-1">
+                        {outline.slice(0, 32).map((h) => (
+                          <button
+                            key={h.id}
+                            type="button"
+                            onClick={() => handleOutlineJump(h.id)}
+                            className={`w-full text-left py-1.5 px-2.5 rounded-xl text-xs transition hover:bg-theme-accent/10 hover:text-theme-accent truncate ${
+                              h.level === 1
+                                ? "font-bold text-theme-text"
+                                : h.level === 2
+                                ? "pl-4 font-semibold text-theme-text/80"
+                                : "pl-6 text-theme-muted"
+                            }`}
+                          >
+                            {h.text}
+                          </button>
+                        ))}
+                      </nav>
+                    </aside>
                   )}
-                </AnimatePresence>
-              </motion.div>
-            )}
-
-            {/* ── 5. Page Text Content ── */}
-            {rawText && (
-              <motion.div variants={cardVariants}>
-                <TextContent text={rawText} pageTitle={title} />
-              </motion.div>
+                </div>
+              </div>
+            ) : activeTab === "schema" ? (
+              <SchemaAndMetaPanel facts={facts} meta={meta} />
+            ) : (
+              <LinksAndMediaPanel links={links} images={images} />
             )}
           </motion.div>
         )}
