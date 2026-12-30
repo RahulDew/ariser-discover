@@ -223,7 +223,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
       <h4 className="text-[10px] font-extrabold uppercase tracking-widest text-theme-text opacity-45 pl-1.5 leading-none select-none">
         Quick Facts
       </h4>
-      <div className="border border-theme-border bg-theme-card/75 rounded-3xl overflow-hidden shadow-xs">
+      <div className="border border-theme-border/35 bg-theme-card/65 rounded-3xl overflow-hidden shadow-xs">
         {hasFactsImage ? (
           <div className="relative h-44 sm:h-48 lg:h-auto lg:aspect-video w-full bg-theme-card overflow-hidden select-none">
             <img
@@ -246,7 +246,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
             </div>
           </div>
         ) : (
-          <div className="px-5 py-4 border-b border-theme-border/70 bg-gradient-to-br from-theme-accent/10 via-theme-card/55 to-transparent">
+          <div className="px-5 py-4 border-b border-theme-border/30 bg-gradient-to-br from-theme-accent/10 via-theme-card/55 to-transparent">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-9 h-9 rounded-xl bg-theme-accent/15 border border-theme-accent/25 text-theme-accent flex items-center justify-center flex-shrink-0 font-serif-lumen font-bold text-base select-none">
@@ -301,7 +301,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
               </div>
             )}
           </div>
-          <div className="border-t border-theme-border pt-3.5 space-y-2.5">
+          <div className="border-t border-theme-border/30 pt-3.5 space-y-2.5">
             {factsCard.facts.map((fact, idx) => (
               <div key={idx} className="flex items-baseline justify-between text-xs md:text-sm gap-4">
                 <span className="text-theme-muted font-semibold flex-shrink-0 select-none">
@@ -381,7 +381,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                 href={source.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1 bg-theme-card hover:bg-theme-accent/10 border border-theme-border rounded-full text-3xs font-bold text-theme-text hover:text-theme-accent transition-all duration-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-theme-card/80 hover:bg-theme-accent/10 border border-theme-border/40 rounded-full text-3xs font-bold text-theme-text hover:text-theme-accent transition-all duration-200"
               >
                 <span className="w-3.5 h-3.5 rounded-full bg-theme-accent/15 text-theme-accent flex items-center justify-center font-extrabold text-[9px]">
                   {source.id}
@@ -448,7 +448,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
         </div>
 
         {/* Organic Results — no card boxes, just clean content rows */}
-        <div className="divide-y divide-theme-border">
+        <div className="divide-y divide-theme-border/35">
           {organicList.map((item, i) => {
             const domain        = getDomainHost(item.link);
             const displayDomain = domain.replace("www.", "");
@@ -470,7 +470,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                         ? "bg-theme-accent/15 text-theme-accent border-theme-accent/25"
                         : isNatGeo
                         ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25"
-                        : "bg-theme-text/5 text-theme-text/55 border-theme-border"
+                        : "bg-theme-text/5 text-theme-text/55 border-theme-border/40"
                     }`}>
                       {faviconLetter}
                     </span>
@@ -516,7 +516,7 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
                         href={sl.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1 rounded-full border border-theme-border bg-theme-card/40 text-xs text-theme-accent font-semibold hover:bg-theme-accent/10 transition"
+                        className="px-3 py-1 rounded-full border border-theme-border/40 bg-theme-card/40 text-xs text-theme-accent font-semibold hover:bg-theme-accent/10 transition"
                       >
                         {sl.title}
                       </a>
@@ -553,13 +553,13 @@ export const WebResults: React.FC<WebResultsProps> = ({ data, cardVariants }) =>
           <h4 className="text-[10px] font-extrabold uppercase tracking-widest text-theme-text opacity-45 pl-1.5 leading-none select-none">
             People Also Ask
           </h4>
-          <div className="border border-theme-border bg-theme-card/30 rounded-3xl overflow-hidden p-1 shadow-2xs">
+          <div className="border border-theme-border/35 bg-theme-card/30 rounded-3xl overflow-hidden p-1 shadow-2xs">
             {paaList.map((item, idx) => {
               const isOpen = openAccordionIdx === idx;
               return (
                 <div
                   key={idx}
-                  className={`border-theme-border ${idx !== paaList.length - 1 ? "border-b" : ""}`}
+                  className={`border-theme-border/30 ${idx !== paaList.length - 1 ? "border-b" : ""}`}
                 >
                   <button
                     onClick={() => setOpenAccordionIdx(isOpen ? null : idx)}

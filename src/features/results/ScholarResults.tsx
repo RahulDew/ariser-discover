@@ -36,7 +36,7 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
         <motion.div
           key={idx}
           variants={cardVariants}
-          className="p-6 border border-theme-border bg-theme-card/30 rounded-3xl hover:border-theme-accent/30 hover:shadow-2xs transition-all duration-200"
+          className="p-6 border border-theme-border/35 bg-theme-card/30 rounded-3xl hover:border-theme-accent/35 hover:shadow-2xs transition-all duration-200"
         >
           {/* Header row */}
           <div className="flex items-start justify-between gap-4 mb-3.5 select-none">

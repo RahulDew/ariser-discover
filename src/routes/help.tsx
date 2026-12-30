@@ -124,7 +124,7 @@ function HelpComponent() {
         />
       </div>
 
-      <header className="border-b border-theme-border bg-theme-bg/85 backdrop-blur-md sticky top-0 z-40 px-4 py-3.5 md:px-8 flex items-center justify-between gap-4 transition-colors duration-300">
+      <header className="border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-md sticky top-0 z-40 px-4 py-3.5 md:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link 
             to="/" 
@@ -159,7 +159,7 @@ function HelpComponent() {
             </p>
           </motion.div>
 
-          <hr className="border-theme-border/60" />
+          <hr className="border-theme-border/30" />
 
           <motion.div variants={itemVariants} className="space-y-6">
             <h2 className="text-lg md:text-xl font-bold font-serif-lumen text-theme-accent flex items-center gap-2 select-none">
@@ -170,7 +170,7 @@ function HelpComponent() {
               {guides.map((item, idx) => (
                 <div 
                   key={idx} 
-                  className="p-5 border border-theme-border bg-theme-card/35 rounded-3xl space-y-3.5 shadow-sm hover:border-theme-accent/40 transition-colors duration-300"
+                  className="p-5 border border-theme-border/35 bg-theme-card/35 rounded-3xl space-y-3.5 shadow-sm hover:border-theme-accent/40 transition-colors duration-300"
                 >
                   <div className="w-10 h-10 rounded-2xl bg-theme-accent/10 border border-theme-accent/20 flex items-center justify-center">
                     {item.icon}
@@ -182,14 +182,14 @@ function HelpComponent() {
             </div>
           </motion.div>
 
-          <hr className="border-theme-border/60" />
+          <hr className="border-theme-border/30" />
 
           <motion.div variants={itemVariants} className="space-y-6">
             <h2 className="text-lg md:text-xl font-bold font-serif-lumen text-theme-accent flex items-center gap-2 select-none">
               <FaTerminal className="text-xs" />
               <span>API Details & Integration Specifications</span>
             </h2>
-            <div className="border border-theme-border bg-theme-card/20 rounded-3xl overflow-hidden divide-y divide-theme-border/60 shadow-sm">
+            <div className="border border-theme-border/35 bg-theme-card/20 rounded-3xl overflow-hidden divide-y divide-theme-border/30 shadow-sm">
               {specs.map((spec, idx) => (
                 <div key={idx} className="p-5 md:p-6 flex flex-col md:flex-row gap-2.5 md:items-start justify-between">
                   <div className="flex items-center gap-2 font-bold text-xs md:text-sm text-theme-text min-w-[200px]">
@@ -204,7 +204,7 @@ function HelpComponent() {
             </div>
           </motion.div>
 
-          <hr className="border-theme-border/60" />
+          <hr className="border-theme-border/30" />
 
           <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="p-6 border border-theme-border/80 bg-theme-card/15 rounded-3xl space-y-4 shadow-3xs">

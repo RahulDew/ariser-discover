@@ -60,11 +60,11 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
   const isLocationMode = type === "maps" || type === "places";
 
   return (
-    <div className="border-b border-theme-border bg-theme-bg/70 backdrop-blur-md px-4 md:px-8 py-2 md:py-2.5 transition-colors duration-300">
+    <div className="border-b border-theme-border/30 bg-theme-bg/70 backdrop-blur-md px-4 md:px-8 py-2 md:py-2.5">
       <div className="max-w-7xl mx-auto flex flex-col">
         
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 xl:gap-3">
-          <div className="flex items-center gap-1 p-1 bg-theme-card/75 border border-theme-border rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none shadow-2xs">
+          <div className="flex items-center gap-1 p-1 bg-theme-card/60 border border-theme-border/35 rounded-full w-fit max-w-full overflow-x-auto scrollbar-none select-none shadow-2xs">
             {tabs.map((tab) => {
               const isActive = type === tab.id;
               let displayLabel = tab.label;
@@ -119,8 +119,8 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
                       onClick={() => onFiltersChange({ tbs: filter.id })}
                       className={`px-3 py-1 rounded-full border text-xs font-semibold relative transition-all duration-150 flex-shrink-0 z-10 ${
                         isSelected
-                          ? "border-theme-accent text-theme-accent font-bold"
-                          : "border-theme-border bg-theme-card/45 hover:border-theme-accent text-theme-text/80 hover:text-theme-accent"
+                          ? "border-theme-accent/60 text-theme-accent font-bold"
+                          : "border-theme-border/40 bg-theme-card/45 hover:border-theme-accent/55 text-theme-text/80 hover:text-theme-accent"
                       }`}
                     >
                       {isSelected && (
@@ -137,14 +137,14 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
               </div>
             </div>
 
-            <span className="w-px h-6 bg-theme-border" />
+            <span className="w-px h-6 bg-theme-border/40" />
 
             <button
               onClick={() => setShowDrawer(!showDrawer)}
               className={`relative px-3.5 py-1 rounded-full border text-xs font-bold transition-all duration-200 flex items-center gap-1.5 flex-shrink-0 ${
                 showDrawer
                   ? "border-theme-accent bg-theme-accent text-white shadow-sm"
-                  : "border-theme-border bg-theme-card/55 hover:border-theme-accent text-theme-text/85 hover:text-theme-accent"
+                  : "border-theme-border/40 bg-theme-card/55 hover:border-theme-accent/55 text-theme-text/85 hover:text-theme-accent"
               }`}
               title="Toggle Advanced Search Filters"
             >
@@ -167,7 +167,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
               transition={{ type: "spring", stiffness: 450, damping: 32 }}
               className="overflow-hidden"
             >
-              <div className="border border-theme-border/80 bg-theme-card/50 rounded-2xl mt-2.5 px-4 py-3 flex flex-wrap items-center gap-5">
+              <div className="border border-theme-border/35 bg-theme-card/45 rounded-2xl mt-2.5 px-4 py-3 flex flex-wrap items-center gap-5">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-theme-text opacity-45 select-none">
                   Language
@@ -176,7 +176,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
                   <select
                     value={hl}
                     onChange={(e) => onFiltersChange({ hl: e.target.value })}
-                    className="appearance-none pl-4 pr-8 py-1.5 rounded-full border border-theme-border bg-theme-card/50 text-theme-text text-xs font-bold outline-none hover:border-theme-accent/50 focus:border-theme-accent transition cursor-pointer select-none"
+                    className="appearance-none pl-4 pr-8 py-1.5 rounded-full border border-theme-border/40 bg-theme-card/50 text-theme-text text-xs font-bold outline-none hover:border-theme-accent/45 focus:border-theme-accent transition cursor-pointer select-none"
                   >
                     <option value="en">English (US)</option>
                     <option value="hi">Hindi (India)</option>
@@ -197,7 +197,7 @@ export const SearchTabs: React.FC<SearchTabsProps> = ({
                   <select
                     value={gl}
                     onChange={(e) => onFiltersChange({ gl: e.target.value })}
-                    className="appearance-none pl-4 pr-8 py-1.5 rounded-full border border-theme-border bg-theme-card/50 text-theme-text text-xs font-bold outline-none hover:border-theme-accent/50 focus:border-theme-accent transition cursor-pointer select-none"
+                    className="appearance-none pl-4 pr-8 py-1.5 rounded-full border border-theme-border/40 bg-theme-card/50 text-theme-text text-xs font-bold outline-none hover:border-theme-accent/45 focus:border-theme-accent transition cursor-pointer select-none"
                   >
                     <option value="us">United States</option>
                     <option value="in">India</option>

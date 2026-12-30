@@ -76,7 +76,7 @@ function CustomizeComponent() {
         />
       </div>
 
-      <header className="border-b border-theme-border bg-theme-bg/85 backdrop-blur-md sticky top-0 z-40 px-4 py-3.5 md:px-8 flex items-center justify-between gap-4 transition-colors duration-300">
+      <header className="border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-md sticky top-0 z-40 px-4 py-3.5 md:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button 
             onClick={handleBack} 
@@ -114,7 +114,7 @@ function CustomizeComponent() {
           </motion.div>
 
           <motion.div variants={itemVariants} className="flex justify-center select-none pt-2">
-            <div className="flex p-1 bg-theme-card/60 backdrop-blur-md border border-theme-border rounded-full shadow-md relative">
+            <div className="flex p-1 bg-theme-card/60 backdrop-blur-md border border-theme-border/35 rounded-full shadow-md relative">
               <button
                 type="button"
                 onClick={() => { if (mode === "dark") toggleMode(); }}
@@ -153,9 +153,9 @@ function CustomizeComponent() {
             </div>
           </motion.div>
 
-          <hr className="border-theme-border/60" />
+          <hr className="border-theme-border/30" />
 
-          <motion.div variants={itemVariants} className="border border-theme-border bg-theme-card/50 rounded-3xl p-5 md:p-6 shadow-sm">
+          <motion.div variants={itemVariants} className="border border-theme-border/35 bg-theme-card/50 rounded-3xl p-5 md:p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
               <div className="flex items-center gap-2.5">
                 <span className="font-serif-lumen italic text-lg text-theme-text">
@@ -173,7 +173,7 @@ function CustomizeComponent() {
                 Apply & Return
               </button>
             </div>
-            <div className="rounded-2xl border border-theme-border bg-theme-bg/85 p-4 flex flex-col gap-2">
+            <div className="rounded-2xl border border-theme-border/35 bg-theme-bg/85 p-4 flex flex-col gap-2">
               <div className="flex items-center gap-2">
                 <span className="px-3 py-1 rounded-full bg-theme-accent text-white text-[11px] font-bold">All</span>
                 <span className="px-3 py-1 rounded-full bg-theme-card text-theme-muted text-[11px] font-semibold">Images</span>
@@ -201,7 +201,7 @@ function CustomizeComponent() {
                   key={theme.id}
                   onClick={() => setTheme(theme.id)}
                   style={{
-                    borderColor: isSelected ? "var(--color-accent)" : "var(--color-border)",
+                    borderColor: isSelected ? "var(--color-accent)" : "rgb(var(--rgb-border) / 0.35)",
                     boxShadow: isSelected ? "0 10px 25px -5px color-mix(in srgb, var(--color-accent) 20%, transparent)" : "none",
                   }}
                   className={`group relative text-left p-6 bg-theme-card/35 hover:bg-theme-card/65 border rounded-3xl transition-all duration-300 flex flex-col justify-between gap-5 cursor-pointer outline-none ${

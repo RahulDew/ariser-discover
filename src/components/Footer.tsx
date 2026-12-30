@@ -8,7 +8,7 @@ interface FooterProps {
 
 const Footer: React.FC<FooterProps> = ({ className = "mt-auto" }) => {
   return (
-    <footer className={`w-full border-t border-theme-border bg-theme-bg/40 backdrop-blur-sm transition duration-300 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] px-4 md:px-12 ${className}`}>
+    <footer className={`w-full border-t border-theme-border/30 bg-theme-bg/40 backdrop-blur-sm py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] px-4 md:px-12 ${className}`}>
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs md:text-sm text-theme-text opacity-70">
         
         {/* Left Side: Attribution and Help link */}

@@ -76,7 +76,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
   return (
     <motion.article
       variants={variants}
-      className="group flex flex-col justify-between gap-4 p-5 rounded-3xl border border-theme-border bg-theme-card/65 backdrop-blur-sm shadow-xs hover:shadow-lg hover:border-theme-accent/50 transition-all duration-200 min-w-0"
+      className="group flex flex-col justify-between gap-4 p-5 rounded-3xl border border-theme-border/35 bg-theme-card/60 backdrop-blur-sm shadow-xs hover:shadow-lg hover:border-theme-accent/45 transition-all duration-200 min-w-0"
     >
       <div className="flex items-start justify-between gap-4 min-w-0">
         <div className="space-y-2 min-w-0 flex-1">
@@ -88,7 +88,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
                 </span>
               )}
               {place.priceLevel && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-theme-text/5 border border-theme-border text-theme-text/70 text-[10px] font-bold">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-theme-text/5 border border-theme-border/40 text-theme-text/70 text-[10px] font-bold">
                   {place.priceLevel}
                 </span>
               )}
@@ -135,7 +135,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
         </div>
 
         {hasThumb && (
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-theme-border bg-theme-card/50 shrink-0">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-theme-border/35 bg-theme-card/50 shrink-0">
             <img
               src={rawThumb}
               alt={title}
@@ -148,7 +148,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-theme-border/70">
+      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-theme-border/35">
         <a
           href={googleDirectionsUrl}
           target="_blank"
@@ -163,7 +163,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
           href={appleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border bg-theme-bg/70 hover:border-theme-accent text-theme-text hover:text-theme-accent text-xs font-bold transition"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border/40 bg-theme-bg/70 hover:border-theme-accent/60 text-theme-text hover:text-theme-accent text-xs font-bold transition"
         >
           <FaCompass className="text-xs" />
           <span>Apple Maps</span>
@@ -174,7 +174,7 @@ const PlaceCard: React.FC<{ place: PlaceResult; index: number; variants: any }> 
             href={validWebsite}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border bg-theme-bg/70 hover:border-theme-accent text-theme-text hover:text-theme-accent text-xs font-bold transition ml-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-theme-border/40 bg-theme-bg/70 hover:border-theme-accent/60 text-theme-text hover:text-theme-accent text-xs font-bold transition ml-auto"
           >
             <FaGlobe className="text-[11px]" />
             <span>Website</span>
