@@ -62,8 +62,8 @@ function HelpComponent() {
     },
     {
       icon: <FaGlobe className="text-theme-accent text-lg" />,
-      title: "2. Deep Web Scrape",
-      description: "Switch the floating dock to Scrape mode and paste a URL to extract clean article text, links, and metadata."
+      title: "2. Deep Reader Scrape",
+      description: "Click Deep Read on any search result or switch the dock to Scrape mode to extract formatted Markdown, section outlines, Schema.org data, and links."
     },
     {
       icon: <FaPalette className="text-theme-accent text-lg" />,
@@ -87,7 +87,7 @@ function HelpComponent() {
       title: "Deep Scraper API",
       value: (
         <span>
-          <a href="https://serper.dev" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> /webpage endpoint proxy extracting structured article markdown and links.
+          <a href="https://serper.dev" rel="noopener noreferrer" className="text-theme-accent hover:underline font-bold">Serper.dev</a> /webpage proxy extracting structured GFM Markdown, Schema.org JSON-LD entities, Open Graph metadata, and outbound links.
         </span>
       )
     },

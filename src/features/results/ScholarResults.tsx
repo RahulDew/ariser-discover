@@ -1,6 +1,7 @@
 import React from "react";
+import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { FaGraduationCap, FaQuoteRight, FaBook, FaExternalLinkAlt } from "react-icons/fa";
+import { FaBookOpen, FaGraduationCap, FaQuoteRight, FaBook, FaExternalLinkAlt } from "react-icons/fa";
 import { NoData } from "../../components/NoData";
 
 interface ScholarArticle {
@@ -82,7 +83,7 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={item.link}
               rel="noopener noreferrer"
@@ -91,6 +92,14 @@ export const ScholarResults: React.FC<ScholarResultsProps> = ({ data, cardVarian
               <span>View Source</span>
               <FaExternalLinkAlt className="text-[9px]" />
             </a>
+            <Link
+              to="/search"
+              search={{ q: item.link, type: "search", scrape: true }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-theme-border/40 bg-theme-card/65 hover:border-theme-accent/60 hover:bg-theme-accent/10 text-theme-text hover:text-theme-accent rounded-full text-xs font-bold transition-all duration-200 select-none"
+            >
+              <FaBookOpen className="text-[10px] text-theme-accent" />
+              <span>Deep Read</span>
+            </Link>
           </div>
         </motion.div>
       ))}

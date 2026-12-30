@@ -4,11 +4,24 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { WebResults } from "../WebResults";
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to?: string }) => (
-    <a href={typeof to === "string" ? to : "#"} {...rest}>
-      {children}
-    </a>
-  ),
+  Link: ({
+    children,
+    to,
+    search,
+    ...rest
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to?: string; search?: Record<string, unknown> }) => {
+    const qs = search
+      ? "?" +
+        Object.entries(search)
+          .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
+          .join("&")
+      : "";
+    return (
+      <a href={typeof to === "string" ? `${to}${qs}` : "#"} {...rest}>
+        {children}
+      </a>
+    );
+  },
 }));
 
 describe("WebResults Quick Facts", () => {
@@ -35,6 +48,10 @@ describe("WebResults Quick Facts", () => {
     expect(screen.queryByText(/Updated recently|Published this year/i)).not.toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
     expect(screen.getByText("(910,000)")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Deep Read/i })).toHaveAttribute(
+      "href",
+      expect.stringContaining("scrape=true")
+    );
     expect(screen.getByRole("link", { name: /What was Thor the god of\?/i })).toBeInTheDocument();
   });
 
