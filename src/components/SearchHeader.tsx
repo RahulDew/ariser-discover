@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
-import { useAppStore } from "../store/useAppStore";
-import { FaSearch, FaTimes, FaArrowLeft, FaGlobe, FaSun, FaMoon, FaPalette } from "react-icons/fa";
+import { FaSearch, FaTimes, FaArrowLeft, FaGlobe } from "react-icons/fa";
 import { Brand } from "./Brand";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface SearchHeaderProps {
@@ -23,8 +23,6 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   setScrapeMode,
 }) => {
   const router = useRouter();
-  const mode = useAppStore((state) => state.mode);
-  const toggleMode = useAppStore((state) => state.toggleMode);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const desktopInputRef = useRef<HTMLInputElement>(null);
@@ -197,32 +195,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     </form>
   );
 
-  const renderQuickThemeControls = () => (
-    <div className="flex items-center gap-1.5 flex-shrink-0">
-      <button
-        type="button"
-        onClick={toggleMode}
-        aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-        title={mode === "dark" ? "Light Mode" : "Dark Mode"}
-        className="w-8 h-8 md:w-9 md:h-9 rounded-full border border-theme-border/40 bg-theme-card/60 hover:bg-theme-accent/10 hover:border-theme-accent/45 text-theme-text flex items-center justify-center transition-all duration-150"
-      >
-        {mode === "dark" ? (
-          <FaSun className="text-amber-400 text-xs" />
-        ) : (
-          <FaMoon className="text-theme-accent text-xs" />
-        )}
-      </button>
-
-      <Link
-        to="/customize"
-        aria-label="Customize theme"
-        title="Customize Theme"
-        className="w-8 h-8 md:w-9 md:h-9 rounded-full border border-theme-border/40 bg-theme-card/60 hover:bg-theme-accent/10 hover:border-theme-accent/45 text-theme-accent flex items-center justify-center transition-all duration-150"
-      >
-        <FaPalette className="text-xs" />
-      </Link>
-    </div>
-  );
+  const renderQuickThemeControls = () => <ThemeSwitcher compact />;
 
   return (
     <header className="border-b border-theme-border/30 bg-theme-bg/85 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-4 py-2.5 md:px-8">

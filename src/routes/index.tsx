@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { createRoute, useRouter, Link } from "@tanstack/react-router";
+import { createRoute, useRouter } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { useAppStore, THEMES } from "../store/useAppStore";
-import { FaSearch, FaHistory, FaTimes, FaGlobe, FaPalette, FaSun, FaMoon } from "react-icons/fa";
+import { FaSearch, FaHistory, FaTimes, FaGlobe } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brand } from "../components/Brand";
 import Footer from "../components/Footer";
+import { ThemeSwitcher } from "../components/ThemeSwitcher";
 
 export const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -15,7 +16,7 @@ export const indexRoute = createRoute({
 
 function HomeComponent() {
   const router = useRouter();
-  const { searchHistory, clearHistory, removeFromHistory, themeId, mode, toggleMode } = useAppStore();
+  const { searchHistory, clearHistory, removeFromHistory, themeId, mode } = useAppStore();
   const [localSearch, setLocalSearch] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -113,23 +114,9 @@ function HomeComponent() {
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between items-center relative bg-theme-bg transition-colors duration-300">
-      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 pt-4 flex items-center justify-end gap-2 z-20">
-        <button
-          type="button"
-          onClick={toggleMode}
-          aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          className="w-9 h-9 rounded-full border border-theme-border/40 bg-theme-card/65 hover:bg-theme-accent/10 hover:border-theme-accent/45 text-theme-text flex items-center justify-center transition-all duration-150 shadow-2xs"
-        >
-          {mode === "dark" ? <FaSun className="text-amber-400 text-xs" /> : <FaMoon className="text-theme-accent text-xs" />}
-        </button>
-        <Link
-          to="/customize"
-          className="inline-flex items-center gap-2 px-3.5 py-2 bg-theme-card/65 hover:bg-theme-accent/10 border border-theme-border/40 hover:border-theme-accent/45 rounded-full text-xs font-bold text-theme-text hover:text-theme-accent transition-all duration-150 shadow-2xs"
-        >
-          <FaPalette className="text-theme-accent text-xs" />
-          <span>{activeTheme.name}</span>
-        </Link>
+    <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between items-center relative bg-theme-bg">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 pt-4 flex items-center justify-end z-30">
+        <ThemeSwitcher showThemeName />
       </div>
       
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
@@ -342,7 +329,7 @@ function HomeComponent() {
                 <span className="flex items-center gap-1.5"><FaHistory className="text-theme-accent" /> RECENT</span>
                 <button 
                   onClick={clearHistory}
-                  className="text-red-500/70 hover:text-red-500 transition font-bold text-[9px] md:text-[10px]"
+                  className="text-red-600/80 dark:text-red-400/90 hover:text-red-500 transition font-bold text-[9px] md:text-[10px]"
                   title="Clear All History"
                 >
                   Clear all
