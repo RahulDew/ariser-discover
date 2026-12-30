@@ -363,11 +363,11 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
           </div>
         </div>
 
-        <button type="button" onClick={() => navigateBy(-1)} disabled={!canPrev} aria-label="Previous video" className="hidden sm:flex absolute left-2 z-30 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white items-center justify-center disabled:opacity-25"><PrevIcon className="text-sm" /></button>
-        <button type="button" onClick={() => navigateBy(1)} disabled={!canNext} aria-label="Next video" className="hidden sm:flex absolute right-2 z-30 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white items-center justify-center disabled:opacity-25"><NextIcon className="text-sm" /></button>
+        <button type="button" onClick={() => navigateBy(-1)} disabled={!canPrev} aria-label="Previous video" className="hidden sm:flex absolute left-2 z-30 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/10 text-white items-center justify-center disabled:opacity-25"><PrevIcon className="text-sm" /></button>
+        <button type="button" onClick={() => navigateBy(1)} disabled={!canNext} aria-label="Next video" className="hidden sm:flex absolute right-2 z-30 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/10 text-white items-center justify-center disabled:opacity-25"><NextIcon className="text-sm" /></button>
       </div>
 
-      <div className="relative z-20 max-w-3xl w-full mx-auto bg-neutral-900/90 border border-white/15 backdrop-blur-md rounded-2xl px-4 py-3 text-white shadow-2xl flex items-center justify-between gap-3">
+      <div className="relative z-20 max-w-3xl w-full mx-auto bg-neutral-900/90 border border-white/10 backdrop-blur-md rounded-2xl px-4 py-3 text-white shadow-2xl flex items-center justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
           <h2 className="text-xs sm:text-sm font-bold text-white line-clamp-1">{activeVideo.title}</h2>
           <p className="text-[11px] text-white/70 truncate">{activeVideo.channel ? `${activeVideo.channel} · ${activeVideo.source}` : activeVideo.source}{activeVideo.date && ` · ${activeVideo.date}`}</p>
