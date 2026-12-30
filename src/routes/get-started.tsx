@@ -40,13 +40,13 @@ export function GetStartedComponent() {
       }
       gsap.to(progressFillRef.current, {
         width: progressPercent,
-        duration: 0.5,
+        duration: 0.58,
         ease: "power3.out",
       });
       gsap.fromTo(
         stepPanelRef.current,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.38, ease: "power2.out", clearProps: "transform" },
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out", clearProps: "transform,opacity" },
       );
     },
     { dependencies: [step], scope: stepPanelRef },
