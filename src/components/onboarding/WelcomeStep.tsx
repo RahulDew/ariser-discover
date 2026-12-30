@@ -1,31 +1,16 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { gsap, useGSAP, prefersReducedMotion } from "../../lib/motion";
+import { SearchSkeletonSvg, SKELETON_ZONES } from "./svg/SearchSkeletonSvg";
 
 interface WelcomeStepProps {
   onNext: () => void;
 }
 
-const EDITORIAL_PILLARS = [
-  {
-    code: "01",
-    title: "Answer Calmly",
-    detail: "Structured highlights, Knowledge Graph facts, and real favicons without ad noise.",
-  },
-  {
-    code: "02",
-    title: "Browse Visually",
-    detail: "Full-bleed photos and instant video previews whose overlays clear on hover.",
-  },
-  {
-    code: "03",
-    title: "Make It Yours",
-    detail: "Eight Light and Dark palettes anchored around a floating bottom search bar.",
-  },
-];
-
 export default function WelcomeStep({ onNext }: WelcomeStepProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
+  const activeInfo = hoveredZone ? SKELETON_ZONES[hoveredZone] : null;
 
   useGSAP(
     () => {
@@ -33,55 +18,48 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.fromTo(
         "[data-gsap='welcome-hero']",
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.48, stagger: 0.08, clearProps: "transform" },
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, stagger: 0.07, clearProps: "transform" },
       ).fromTo(
-        "[data-gsap='welcome-pillar']",
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.42, stagger: 0.08, clearProps: "transform" },
-        "-=0.22",
+        "[data-skel]",
+        { y: 8, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.35, stagger: 0.06, clearProps: "transform" },
+        "-=0.2",
       );
     },
     { scope: containerRef },
   );
 
   return (
-    <div ref={containerRef} className="space-y-9 sm:space-y-11 py-2">
-      <div className="text-center max-w-xl mx-auto space-y-3.5">
+    <div ref={containerRef} className="space-y-5">
+      <div className="text-center max-w-xl mx-auto space-y-2">
         <h1
           data-gsap="welcome-hero"
-          className="text-4xl sm:text-5xl md:text-6xl font-bold font-serif-lumen text-theme-text leading-[1.08] tracking-tight"
+          className="text-3xl sm:text-5xl font-bold font-serif-lumen text-theme-text leading-tight tracking-tight"
         >
           Discover the web, <span className="italic text-theme-accent">softly curated.</span>
         </h1>
 
-        <p data-gsap="welcome-hero" className="text-sm sm:text-base text-theme-muted max-w-md mx-auto leading-relaxed">
-          Editorial clarity across Search, Photos, Videos, and News — designed to stay uncluttered.
+        <p data-gsap="welcome-hero" className="text-xs sm:text-sm text-theme-muted max-w-md mx-auto leading-relaxed min-h-[2.5rem] sm:min-h-[2.75rem]">
+          {activeInfo ? (
+            <>
+              <span className="font-bold text-theme-accent">{activeInfo.label}:</span> {activeInfo.detail}
+            </>
+          ) : (
+            "Hover any section of the workspace blueprint below to explore how every page fits together."
+          )}
         </p>
       </div>
 
-      <div
-        data-gsap="welcome-hero"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 pt-6 border-t border-theme-border/35 text-left"
-      >
-        {EDITORIAL_PILLARS.map((pillar) => (
-          <div key={pillar.code} data-gsap="welcome-pillar" className="space-y-1.5">
-            <div className="text-[11px] font-extrabold tracking-widest text-theme-accent uppercase">
-              {pillar.code}
-            </div>
-            <h2 className="text-base sm:text-lg font-bold font-serif-lumen text-theme-text">
-              {pillar.title}
-            </h2>
-            <p className="text-xs sm:text-sm text-theme-muted leading-relaxed">{pillar.detail}</p>
-          </div>
-        ))}
+      <div data-gsap="welcome-hero" className="w-full max-w-[560px] lg:max-w-[640px] mx-auto">
+        <SearchSkeletonSvg activeZone={hoveredZone} onZoneHover={setHoveredZone} />
       </div>
 
-      <div data-gsap="welcome-hero" className="flex justify-center">
+      <div data-gsap="welcome-hero" className="flex justify-center pt-1">
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-sm font-bold shadow-lg shadow-theme-accent/25 transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
+          className="inline-flex items-center gap-2.5 px-8 py-3 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-sm font-bold shadow-lg shadow-theme-accent/25 transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
         >
           <span>See How Search Works</span>
           <FaArrowRight className="text-xs" />
