@@ -34,16 +34,7 @@ export default function ThemeStep({ onBack, onFinish }: ThemeStepProps) {
 
   return (
     <div ref={containerRef} className="space-y-5">
-      <div className="text-center max-w-2xl mx-auto space-y-2.5">
-        <div
-          data-gsap="theme-header"
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-theme-accent/10 border border-theme-accent/25 text-theme-accent text-[11px] font-bold uppercase tracking-widest"
-        >
-          <span>Step 3 of 3</span>
-          <span className="opacity-40">&bull;</span>
-          <span>Color & Tone</span>
-        </div>
-
+      <div className="text-center max-w-xl mx-auto space-y-2">
         <h1
           data-gsap="theme-header"
           className="text-2xl sm:text-4xl font-bold font-serif-lumen text-theme-text leading-tight"

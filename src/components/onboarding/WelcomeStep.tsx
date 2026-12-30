@@ -106,16 +106,7 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
 
   return (
     <div ref={containerRef} className="space-y-6">
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div
-          data-gsap="welcome-hero"
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-theme-accent/10 border border-theme-accent/25 text-theme-accent text-[11px] font-bold uppercase tracking-widest"
-        >
-          <span>Step 1 of 3</span>
-          <span className="opacity-40">&bull;</span>
-          <span>Overview</span>
-        </div>
-
+      <div className="text-center max-w-xl mx-auto space-y-2.5">
         <h1
           data-gsap="welcome-hero"
           className="text-3xl sm:text-5xl font-bold font-serif-lumen text-theme-text leading-tight tracking-tight"

@@ -3,7 +3,6 @@ import { FaArrowLeft, FaArrowRight, FaPause, FaPlay, FaVideo } from "react-icons
 import { DEMO_SEARCH_VIDEO_URL, DEMO_WALKTHROUGH_CHAPTERS } from "../../lib/demoMedia";
 import { gsap, useGSAP, prefersReducedMotion } from "../../lib/motion";
 import {
-  AriserHorizonMarkSvg,
   SearchArtworkSvg,
   VideosArtworkSvg,
   SearchTypesArtworkSvg,
@@ -29,20 +28,20 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.fromTo(
         "[data-gsap='demo-header']",
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.07, clearProps: "transform" },
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.42, clearProps: "transform" },
       )
         .fromTo(
           "[data-gsap='demo-player']",
-          { scale: 0.97, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.45, clearProps: "transform" },
+          { y: 92, opacity: 0, scale: 0.9, rotationX: 14, transformOrigin: "50% 100%" },
+          { y: 0, opacity: 1, scale: 1, rotationX: 0, duration: 0.85, ease: "power3.out", clearProps: "transform" },
           "-=0.2",
         )
         .fromTo(
           "[data-gsap='demo-chapter']",
-          { y: 10, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.35, stagger: 0.06, clearProps: "transform" },
-          "-=0.2",
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.4, stagger: 0.08, clearProps: "transform" },
+          "-=0.35",
         );
     },
     { scope: containerRef },
@@ -73,17 +72,8 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
   };
 
   return (
-    <div ref={containerRef} className="space-y-5">
-      <div className="text-center max-w-2xl mx-auto space-y-2.5">
-        <div
-          data-gsap="demo-header"
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-theme-accent/10 border border-theme-accent/25 text-theme-accent text-[11px] font-bold uppercase tracking-widest"
-        >
-          <span>Step 2 of 3</span>
-          <span className="opacity-40">&bull;</span>
-          <span>Live Walkthrough</span>
-        </div>
-
+    <div ref={containerRef} className="space-y-5" style={{ perspective: "1200px" }}>
+      <div className="text-center max-w-xl mx-auto">
         <h1
           data-gsap="demo-header"
           className="text-2xl sm:text-4xl font-bold font-serif-lumen text-theme-text leading-tight"
@@ -94,26 +84,9 @@ export default function DemoStep({ onBack, onNext }: DemoStepProps) {
 
       <div
         data-gsap="demo-player"
-        className="rounded-3xl overflow-hidden border border-theme-border/45 bg-theme-card/75 backdrop-blur-xl shadow-[0_22px_54px_-14px_rgba(0,0,0,0.42)]"
+        className="rounded-3xl overflow-hidden border border-theme-border/45 bg-black/95 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.5)] relative"
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-theme-border/35 bg-theme-bg/70 select-none">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-theme-text/20" />
-            <span className="w-2.5 h-2.5 rounded-full bg-theme-text/20" />
-            <span className="w-2.5 h-2.5 rounded-full bg-theme-accent/70" />
-          </div>
-
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-theme-input/80 border border-theme-border/35 text-[11px] font-medium text-theme-muted max-w-[260px] truncate">
-            <AriserHorizonMarkSvg className="w-3.5 h-3.5 text-theme-text shrink-0" />
-            <span className="truncate">ariser.discover/search?q=kyoto</span>
-          </div>
-
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-theme-accent">
-            HD Tour
-          </span>
-        </div>
-
-        <div className="aspect-video bg-black/90 relative overflow-hidden">
+        <div className="aspect-video bg-black relative overflow-hidden">
           {videoFailed ? (
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/80 p-6 text-center">
               <FaVideo className="text-2xl text-theme-accent" />
