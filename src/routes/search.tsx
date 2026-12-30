@@ -15,8 +15,7 @@ import { ScraperResults } from "../features/results/ScraperResults";
 import { PlaceResults } from "../features/results/PlaceResults";
 import { extractMapsViewportLl } from "../lib/maps";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaSearch, FaGlobe, FaImage, FaRegNewspaper, FaVideo, FaShoppingCart, FaGraduationCap, FaTimes, FaArrowLeft, FaPalette } from "react-icons/fa";
-import { Link } from "@tanstack/react-router";
+import { FaSearch } from "react-icons/fa";
 import Loading from "../components/Loading";
 import { NoData } from "../components/NoData";
 import { QuotaExceeded } from "../components/QuotaExceeded";
@@ -243,7 +242,7 @@ function SearchComponent() {
         />
       </div>
 
-      <main className="flex-grow w-full max-w-7xl mx-auto px-4 pt-6 pb-24 md:pb-6 md:px-8 z-10 min-w-0">
+      <main className="flex-grow w-full max-w-7xl mx-auto px-4 pt-6 pb-10 md:px-8 z-10 min-w-0">
         {scrape && !isUrl ? (
           <motion.div
             key="invalid-url-scrape"
@@ -412,16 +411,6 @@ function SearchComponent() {
           </>
         )}
       </main>
-
-      <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 flex justify-center w-full max-w-[95vw] md:hidden px-4">
-        <Link
-          to="/customize"
-          className="flex items-center gap-2.5 px-5 py-3 bg-theme-accent/15 hover:bg-theme-accent/25 border border-theme-accent/25 backdrop-blur-md rounded-full shadow-md text-theme-accent hover:scale-105 active:scale-95 transition-all duration-200 font-bold text-sm tracking-wide select-none"
-        >
-          <FaPalette className="text-base text-theme-accent" />
-          <span className="text-theme-accent">Customize</span>
-        </Link>
-      </div>
 
       <Footer />
     </motion.div>

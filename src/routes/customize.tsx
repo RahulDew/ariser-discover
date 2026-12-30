@@ -155,9 +155,42 @@ function CustomizeComponent() {
 
           <hr className="border-theme-border/60" />
 
+          <motion.div variants={itemVariants} className="border border-theme-border bg-theme-card/50 rounded-3xl p-5 md:p-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+              <div className="flex items-center gap-2.5">
+                <span className="font-serif-lumen italic text-lg text-theme-text">
+                  Ariser Discov<span className="text-theme-accent">e</span>r
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-theme-accent/15 border border-theme-accent/25 text-theme-accent text-[10px] font-extrabold uppercase tracking-wider">
+                  Live Preview · {activeTheme.name}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleBack}
+                className="px-4 py-1.5 rounded-full bg-theme-accent hover:bg-theme-accent-hover text-white text-xs font-bold shadow-xs transition w-fit"
+              >
+                Apply & Return
+              </button>
+            </div>
+            <div className="rounded-2xl border border-theme-border bg-theme-bg/85 p-4 flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-theme-accent text-white text-[11px] font-bold">All</span>
+                <span className="px-3 py-1 rounded-full bg-theme-card text-theme-muted text-[11px] font-semibold">Images</span>
+                <span className="px-3 py-1 rounded-full bg-theme-card text-theme-muted text-[11px] font-semibold">Maps</span>
+              </div>
+              <p className="font-serif-lumen text-base md:text-lg font-bold text-theme-accent">
+                Discover the web, softly.
+              </p>
+              <p className="text-xs text-theme-muted leading-relaxed">
+                Clean editorial typography paired with balanced contrast across surfaces, borders, and interactive controls.
+              </p>
+            </div>
+          </motion.div>
+
           <motion.div 
             variants={itemVariants}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
           >
             {Object.values(THEMES).map((theme) => {
               const isSelected = theme.id === themeId;

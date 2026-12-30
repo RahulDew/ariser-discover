@@ -32,13 +32,13 @@ const Footer: React.FC<FooterProps> = ({ className = "mt-auto" }) => {
           </Link>
         </div>
         
-        {/* Right Side: Customize Button (Hidden on Mobile, Visible on Desktop) */}
-        <div className="hidden md:flex items-center justify-end flex-shrink-0 z-40">
+        {/* Right Side: Customize Button */}
+        <div className="flex items-center justify-center md:justify-end flex-shrink-0 z-40">
           <Link
             to="/customize"
-            className="flex items-center gap-2 px-4 py-2 bg-theme-accent/10 hover:bg-theme-accent/20 border border-theme-accent/20 rounded-full text-theme-accent hover:scale-103 active:scale-97 transition-all duration-200 font-bold text-xs select-none"
+            className="flex items-center gap-2 px-4 py-1.5 bg-theme-accent/10 hover:bg-theme-accent/20 border border-theme-accent/25 rounded-full text-theme-accent hover:scale-103 active:scale-97 transition-all duration-200 font-bold text-xs select-none"
           >
-            <FaPalette className="text-sm" />
+            <FaPalette className="text-xs" />
             <span>Customize Theme</span>
           </Link>
         </div>

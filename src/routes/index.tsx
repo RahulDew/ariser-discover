@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { createRoute, useRouter, Link } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { useAppStore, THEMES } from "../store/useAppStore";
-import { FaSearch, FaHistory, FaTrashAlt, FaTimes, FaGlobe, FaPalette } from "react-icons/fa";
+import { FaSearch, FaHistory, FaTimes, FaGlobe, FaPalette, FaSun, FaMoon } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brand } from "../components/Brand";
 import Footer from "../components/Footer";
@@ -15,7 +15,7 @@ export const indexRoute = createRoute({
 
 function HomeComponent() {
   const router = useRouter();
-  const { searchHistory, clearHistory, removeFromHistory, themeId, mode } = useAppStore();
+  const { searchHistory, clearHistory, removeFromHistory, themeId, mode, toggleMode } = useAppStore();
   const [localSearch, setLocalSearch] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -42,12 +42,13 @@ function HomeComponent() {
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(`https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(localSearch)}`);
+        if (!res.ok) return;
         const data = await res.json();
         setSuggestions(data[1] || []);
-      } catch (e) {
-        console.error("Autocomplete failed:", e);
+      } catch {
+        // Ignore CORS or aborted autocomplete failures
       }
-    }, 150);
+    }, 180);
     return () => clearTimeout(timer);
   }, [localSearch]);
 
@@ -112,7 +113,24 @@ function HomeComponent() {
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] flex flex-col justify-center items-center relative bg-theme-bg transition-colors duration-300">
+    <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between items-center relative bg-theme-bg transition-colors duration-300">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 pt-4 flex items-center justify-end gap-2 z-20">
+        <button
+          type="button"
+          onClick={toggleMode}
+          aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          className="w-9 h-9 rounded-full border border-theme-border bg-theme-card/65 hover:bg-theme-accent/10 hover:border-theme-accent/50 text-theme-text flex items-center justify-center transition-all duration-150 shadow-2xs"
+        >
+          {mode === "dark" ? <FaSun className="text-amber-400 text-xs" /> : <FaMoon className="text-theme-accent text-xs" />}
+        </button>
+        <Link
+          to="/customize"
+          className="inline-flex items-center gap-2 px-3.5 py-2 bg-theme-card/65 hover:bg-theme-accent/10 border border-theme-border hover:border-theme-accent/50 rounded-full text-xs font-bold text-theme-text hover:text-theme-accent transition-all duration-150 shadow-2xs"
+        >
+          <FaPalette className="text-theme-accent text-xs" />
+          <span>{activeTheme.name}</span>
+        </Link>
+      </div>
       
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <motion.div
@@ -151,7 +169,7 @@ function HomeComponent() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="flex flex-col items-center justify-center text-center w-full px-4 pb-16 md:pb-0 z-10"
+        className="flex flex-col items-center justify-center text-center w-full px-4 py-8 z-10 my-auto"
       >
         <motion.div variants={itemVariants} className="mb-3 flex items-start justify-start gap-3 relative">
           <Brand size="xl" className="drop-shadow-[0_4px_16px_rgba(var(--color-accent),0.15)] hidden md:inline-block" />
@@ -368,17 +386,7 @@ function HomeComponent() {
           )}
         </AnimatePresence>
       </motion.div>
-      <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 flex justify-center w-full max-w-[95vw] md:hidden px-4">
-        <Link
-          to="/customize"
-          className="flex items-center gap-2.5 px-5 py-3 bg-theme-accent/15 hover:bg-theme-accent/25 border border-theme-accent/25 backdrop-blur-md rounded-full shadow-md text-theme-accent hover:scale-105 active:scale-95 transition-all duration-200 font-bold text-sm tracking-wide select-none"
-        >
-          <FaPalette className="text-base text-theme-accent" />
-          <span className="text-theme-accent">Customize</span>
-        </Link>
-      </div>
-
-      <Footer className="absolute bottom-0 left-0 right-0 z-30" />
+      <Footer className="w-full z-30" />
     </div>
   );
 }
