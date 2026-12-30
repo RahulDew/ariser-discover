@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Outfit:wght@300..800&family=Playfair+Display:ital,wght@0,400..800;1,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@500..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500..700;1,500..700&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Outfit:wght@300..800&family=Playfair+Display:ital,wght@0,400..800;1,400..800&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap');
 
 :root {
   font-family: var(--font-family-ui, 'Plus Jakarta Sans', system-ui, sans-serif);
@@ -34,10 +34,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--rgb-border) / 0.85);
+  background: rgb(var(--rgb-text) / 0.16);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--rgb-accent) / 0.6);
+  background: rgb(var(--rgb-accent) / 0.55);
 }
