@@ -9,7 +9,11 @@ const navigateMock = vi.fn();
 vi.mock("@tanstack/react-router", () => ({
   createRootRoute: (opts: unknown) => opts,
   createRoute: (opts: unknown) => opts,
-  Link: ({ children, to, ...props }: any) => (
+  Link: ({
+    children,
+    to,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to?: string }) => (
     <a href={typeof to === "string" ? to : "/"} {...props}>
       {children}
     </a>
@@ -24,9 +28,16 @@ vi.mock("../../lib/autocomplete", () => ({
 }));
 
 describe("HomeComponent mobile keyboard search suggestions", () => {
+  const originalScrollIntoView = Element.prototype.scrollIntoView;
+  const originalInnerWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
+  const originalInnerHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
+  const originalVisualViewport = Object.getOwnPropertyDescriptor(window, "visualViewport");
+  const initialStoreState = useAppStore.getState();
+
   beforeEach(() => {
     navigateMock.mockReset();
     useAppStore.setState({
+      ...initialStoreState,
       hasCompletedOnboarding: true,
       searchHistory: ["kyoto temples", "kyoto coffee", "kyoto gardens", "kyoto food"],
     });
@@ -35,9 +46,16 @@ describe("HomeComponent mobile keyboard search suggestions", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    Element.prototype.scrollIntoView = originalScrollIntoView;
+    if (originalInnerWidth) Object.defineProperty(window, "innerWidth", originalInnerWidth);
+    if (originalInnerHeight) Object.defineProperty(window, "innerHeight", originalInnerHeight);
+    if (originalVisualViewport) {
+      Object.defineProperty(window, "visualViewport", originalVisualViewport);
+    }
+    useAppStore.setState(initialStoreState, true);
   });
 
-  it("compacts layout, scrolls into view, and bounds scrollable suggestions above mobile keyboard", async () => {
+  it("compacts layout, scrolls into view, updates height on visualViewport resize, and navigates on suggestion click", async () => {
     const vvTarget = new EventTarget();
     const mockVisualViewport = Object.assign(vvTarget, {
       width: 390,
@@ -56,7 +74,6 @@ describe("HomeComponent mobile keyboard search suggestions", () => {
     const input = screen.getByPlaceholderText("Search the web");
     const main = screen.getByRole("main");
 
-    // Simulate input position near top after focus compaction (bottom = 140px)
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       x: 16,
       y: 96,
@@ -69,10 +86,8 @@ describe("HomeComponent mobile keyboard search suggestions", () => {
       toJSON: () => {},
     });
 
-    act(() => {
-      fireEvent.focus(input);
-      fireEvent.change(input, { target: { value: "kyoto" } });
-    });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "kyoto" } });
 
     await waitFor(() => {
       expect(main.className).toContain("justify-start");
@@ -85,13 +100,45 @@ describe("HomeComponent mobile keyboard search suggestions", () => {
     const dropdown = suggestionBtn.parentElement as HTMLElement;
     expect(dropdown.className).toContain("overflow-y-auto");
     expect(dropdown.className).toContain("touch-pan-y");
-    // Available space = 360 - 140 - 14 = 206px
-    expect(dropdown.style.maxHeight).toBe("206px");
+    expect(dropdown.style.maxHeight).toBe("208px");
+
+    // Simulate landscape phone height or deeper virtual keyboard shrinking visualViewport
+    act(() => {
+      mockVisualViewport.height = 300;
+      vvTarget.dispatchEvent(new Event("resize"));
+    });
+    await waitFor(() => {
+      expect(dropdown.style.maxHeight).toBe("148px");
+    });
 
     fireEvent.click(suggestionBtn);
     expect(navigateMock).toHaveBeenCalledWith({
       to: "/search",
       search: { q: "kyoto suggestion 1", type: "search", scrape: false },
+    });
+  });
+
+  it("dismisses focus and dropdown cleanly when Escape is pressed from a suggestion item", async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 844 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 390 });
+
+    render(<HomeComponent />);
+    const input = screen.getByPlaceholderText("Search the web");
+    const main = screen.getByRole("main");
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "kyoto" } });
+
+    await waitFor(() => {
+      expect(main.className).toContain("justify-start");
+    });
+
+    const suggestionBtn = await screen.findByRole("button", { name: "kyoto suggestion 1" });
+    fireEvent.keyDown(suggestionBtn, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "kyoto suggestion 1" })).not.toBeInTheDocument();
+      expect(main.className).toContain("justify-center");
     });
   });
 });

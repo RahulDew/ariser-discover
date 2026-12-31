@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createRoute, useRouter } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { useAppStore } from "../store/useAppStore";
@@ -28,10 +28,11 @@ export function HomeComponent() {
   const [localSearch, setLocalSearch] = useState("");
   const [scrapeMode, setScrapeMode] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
   const [dropdownMaxHeight, setDropdownMaxHeight] = useState(280);
   const mainRef = useRef<HTMLElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
-  const isDropdownPointerRef = useRef(false);
+  const focusRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!hasCompletedOnboarding) {
@@ -58,16 +59,27 @@ export function HomeComponent() {
     disabled: isLikelyUrl(localSearch),
   });
 
+  const dismissSearch = useCallback(
+    (blurActive = false) => {
+      if (focusRafRef.current !== null) {
+        cancelAnimationFrame(focusRafRef.current);
+        focusRafRef.current = null;
+      }
+      setIsSearchFocused(false);
+      closeDropdown();
+      if (blurActive && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    },
+    [closeDropdown]
+  );
+
   const handleSearchSubmit = (e: React.FormEvent) => {
-     e.preventDefault();
-     if (!localSearch.trim() || isValidationError) return;
-     setIsSearchFocused(false);
-     closeDropdown();
-     if (document.activeElement instanceof HTMLElement) {
-       document.activeElement.blur();
-     }
-     executeSearch(localSearch.trim());
-   };
+    e.preventDefault();
+    if (!localSearch.trim() || isValidationError) return;
+    dismissSearch(true);
+    executeSearch(localSearch.trim());
+  };
 
   const executeSearch = (query: string) => {
     router.navigate({
@@ -81,30 +93,30 @@ export function HomeComponent() {
   };
 
   useEffect(() => {
-    if (typeof window === "undefined" || (!isSearchFocused && !showDropdown)) return;
+    if (typeof window === "undefined") return;
+    if (!isSearchFocused && !showDropdown) {
+      setIsCompactViewport(false);
+      return;
+    }
 
     const updateDropdownSpace = () => {
+      const vv = window.visualViewport;
+      const vw = vv?.width ?? window.innerWidth;
+      const vh = vv?.height ?? window.innerHeight;
+      setIsCompactViewport(vw < 768 || vh < 520);
+
       const rect = searchBoxRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const vv = window.visualViewport;
       const visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-      setDropdownMaxHeight(Math.max(120, Math.min(300, Math.floor(visibleBottom - rect.bottom - 14))));
+      setDropdownMaxHeight(Math.max(88, Math.min(300, Math.floor(visibleBottom - rect.bottom - 12))));
     };
 
-    const onOutsidePointerDown = (e: PointerEvent) => {
-      if (!searchBoxRef.current?.contains(e.target as Node | null)) {
-        isDropdownPointerRef.current = false;
-        setIsSearchFocused(false);
-        closeDropdown();
-      }
+    const handleTransitionEnd = (e: TransitionEvent) => {
+      if (e.target === mainRef.current) updateDropdownSpace();
     };
 
-    let resetTimerId: number | undefined;
-    const clearDropdownPointer = () => {
-      window.clearTimeout(resetTimerId);
-      resetTimerId = window.setTimeout(() => {
-        isDropdownPointerRef.current = false;
-      }, 0);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismissSearch(true);
     };
 
     const rafId = requestAnimationFrame(updateDropdownSpace);
@@ -113,23 +125,24 @@ export function HomeComponent() {
     vv?.addEventListener("resize", updateDropdownSpace);
     vv?.addEventListener("scroll", updateDropdownSpace);
     window.addEventListener("resize", updateDropdownSpace);
-    mainEl?.addEventListener("transitionend", updateDropdownSpace);
-    document.addEventListener("pointerdown", onOutsidePointerDown);
-    window.addEventListener("pointerup", clearDropdownPointer);
-    window.addEventListener("pointercancel", clearDropdownPointer);
+    window.addEventListener("scroll", updateDropdownSpace, { passive: true });
+    mainEl?.addEventListener("transitionend", handleTransitionEnd);
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.clearTimeout(resetTimerId);
+      if (focusRafRef.current !== null) {
+        cancelAnimationFrame(focusRafRef.current);
+        focusRafRef.current = null;
+      }
       vv?.removeEventListener("resize", updateDropdownSpace);
       vv?.removeEventListener("scroll", updateDropdownSpace);
       window.removeEventListener("resize", updateDropdownSpace);
-      mainEl?.removeEventListener("transitionend", updateDropdownSpace);
-      document.removeEventListener("pointerdown", onOutsidePointerDown);
-      window.removeEventListener("pointerup", clearDropdownPointer);
-      window.removeEventListener("pointercancel", clearDropdownPointer);
+      window.removeEventListener("scroll", updateDropdownSpace);
+      mainEl?.removeEventListener("transitionend", handleTransitionEnd);
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isSearchFocused, showDropdown, suggestions.length, closeDropdown]);
+  }, [isSearchFocused, showDropdown, suggestions.length, dismissSearch]);
 
   const searchChips = [
     { label: "kyoto in spring", value: "kyoto in spring" },
@@ -186,16 +199,16 @@ export function HomeComponent() {
         initial="hidden"
         animate="visible"
         className={`flex flex-col items-center text-center w-full px-4 z-10 scroll-mt-1 transition-[padding,margin] duration-200 ${
-          isSearchFocused
-            ? "justify-start pt-1 pb-6 mt-1 mb-auto md:justify-center md:py-8 md:my-auto"
+          isCompactViewport
+            ? "justify-start pt-1 pb-6 mt-1 mb-auto"
             : "justify-center py-8 my-auto"
         }`}
       >
         <h1 className="sr-only">Ariser Discover</h1>
         <motion.div
           variants={itemVariants}
-          className={`flex items-start justify-start gap-3 relative transition-all duration-200 ${
-            isSearchFocused ? "mb-1 md:mb-3 scale-90 md:scale-100 origin-bottom" : "mb-3"
+          className={`flex items-start justify-start gap-3 relative transition-[margin] duration-200 ${
+            isCompactViewport ? "mb-1" : "mb-3"
           }`}
         >
           <Brand size="xl" className="drop-shadow-[0_4px_16px_rgb(var(--rgb-accent)/0.15)] hidden md:inline-block" />
@@ -204,8 +217,8 @@ export function HomeComponent() {
 
         <motion.p 
           variants={itemVariants}
-          className={`font-editorial italic text-theme-text opacity-70 select-none transition-all duration-200 ${
-            isSearchFocused ? "text-sm md:text-lg mb-3 md:mb-8" : "text-base md:text-lg mb-8"
+          className={`font-editorial italic text-theme-text opacity-70 select-none transition-[margin] duration-200 ${
+            isCompactViewport ? "text-sm mb-3" : "text-base md:text-lg mb-8"
           }`}
         >
           Discover the web, softly.
@@ -219,12 +232,7 @@ export function HomeComponent() {
           <div
             ref={searchBoxRef}
             onBlur={(e) => {
-              if (
-                isDropdownPointerRef.current ||
-                searchBoxRef.current?.contains(e.relatedTarget as Node | null)
-              ) {
-                return;
-              }
+              if (searchBoxRef.current?.contains(e.relatedTarget as Node | null)) return;
               setIsSearchFocused(false);
               handleInputBlur();
             }}
@@ -238,6 +246,7 @@ export function HomeComponent() {
 
             <input
               type="text"
+              autoComplete="off"
               placeholder={scrapeMode ? "Enter URL to scrape..." : "Search the web"}
               className={`relative w-full py-2.5 pl-10 pr-[100px] md:py-4 md:pl-12 md:pr-[120px] rounded-full border bg-theme-input text-theme-text shadow-lg outline-none focus:outline-none focus-visible:outline-none transition-all duration-300 text-sm md:text-lg font-medium ${
                 isValidationError 
@@ -249,21 +258,18 @@ export function HomeComponent() {
               onFocus={() => {
                 setIsSearchFocused(true);
                 handleInputFocus();
-                const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
-                if (viewportWidth < 768) {
-                  requestAnimationFrame(() => {
+                const vv = window.visualViewport;
+                const vw = vv?.width ?? window.innerWidth;
+                const vh = vv?.height ?? window.innerHeight;
+                if (vw < 768 || vh < 520) {
+                  if (focusRafRef.current !== null) cancelAnimationFrame(focusRafRef.current);
+                  focusRafRef.current = requestAnimationFrame(() => {
+                    focusRafRef.current = null;
                     mainRef.current?.scrollIntoView({
                       behavior: reducedMotion ? "auto" : "smooth",
                       block: "start",
                     });
                   });
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  closeDropdown();
-                  setIsSearchFocused(false);
-                  e.currentTarget.blur();
                 }
               }}
               autoFocus={finePointer}
@@ -286,9 +292,6 @@ export function HomeComponent() {
                   exit={{ opacity: 0, y: -8, scale: 0.99 }}
                   transition={{ type: "spring", stiffness: 550, damping: 36 }}
                   style={{ maxHeight: `${dropdownMaxHeight}px` }}
-                  onPointerDown={() => {
-                    isDropdownPointerRef.current = true;
-                  }}
                   className="absolute top-[110%] left-0 right-0 border border-theme-border/40 bg-theme-card/95 backdrop-blur-md rounded-2xl md:rounded-3xl shadow-lg z-50 overflow-y-auto overscroll-contain touch-pan-y py-1.5 md:py-2.5 select-none origin-top"
                 >
                   {suggestions.slice(0, 7).map((item, idx) => (
@@ -296,10 +299,8 @@ export function HomeComponent() {
                       key={idx}
                       type="button"
                       onClick={() => {
-                        isDropdownPointerRef.current = false;
                         setLocalSearch(item);
-                        setIsSearchFocused(false);
-                        closeDropdown();
+                        dismissSearch();
                         executeSearch(item);
                       }}
                       className="w-full text-left px-4 md:px-6 py-2 md:py-2.5 hover:bg-theme-accent/10 hover:text-theme-accent text-xs md:text-sm text-theme-text font-bold transition-colors duration-150 flex items-center gap-2.5 md:gap-3.5"
