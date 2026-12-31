@@ -1,6 +1,6 @@
 import React from "react";
-import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ImageResults } from "../ImageResults";
 import { resetScrollLockForTests } from "../../../lib/a11y";
 
@@ -32,6 +32,11 @@ const sampleImages = [
 describe("ImageResults and ImageViewer", () => {
   beforeEach(() => {
     resetScrollLockForTests();
+    window.history.replaceState({ __TSR_index: 1 }, "", "/search?q=kyoto&type=images");
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("renders NoData when image array is empty", () => {
@@ -70,10 +75,36 @@ describe("ImageResults and ImageViewer", () => {
     expect(overlayCaption).toHaveClass("group-hover:opacity-0");
 
     // Close via Escape and verify scroll unlock
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("closes ImageViewer on browser back navigation without popping history twice", async () => {
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    render(<ImageResults data={{ images: sampleImages }} cardVariants={{}} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Inspect image: Kyoto Bamboo Grove/i })
+    );
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(typeof window.history.state.__ariserModal).toBe("string");
+
+    const prevState = { __TSR_index: 1 };
+    window.history.replaceState(prevState, "", "/search?q=kyoto&type=images");
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate", { state: prevState }));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(backSpy).not.toHaveBeenCalled();
     expect(document.body.style.overflow).toBe("");
   });
 });

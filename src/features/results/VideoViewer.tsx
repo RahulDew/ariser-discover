@@ -20,6 +20,7 @@ import {
   requestPreferredPlaybackQuality,
 } from "../../lib/video";
 import { useSwipeGesture } from "../../hooks/useSwipeGesture";
+import { useModalHistoryClose } from "../../hooks/useModalHistoryClose";
 import { sanitizeHttpUrl } from "../../lib/url";
 import { VideoEmbedFallback, VideoPlayerControls } from "./VideoPlayerControls";
 import { VideoThumbnail } from "./VideoThumbnail";
@@ -99,11 +100,17 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     };
   }, []);
 
+  const requestCloseRef = useRef<() => void>(() => {});
+  const { consumeHistoryOnClose } = useModalHistoryClose({
+    onBackClose: () => requestCloseRef.current(),
+  });
+
   const finalizeClose = useCallback(() => {
     const restoreTarget = getTriggerEl(selectedIndexRef.current) || previousFocusRef.current;
+    consumeHistoryOnClose();
     onCloseComplete();
     requestAnimationFrame(() => safeRestoreFocus(restoreTarget));
-  }, [getTriggerEl, onCloseComplete]);
+  }, [consumeHistoryOnClose, getTriggerEl, onCloseComplete]);
 
   const requestClose = useCallback(() => {
     if (isClosingRef.current) return;
@@ -143,6 +150,10 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     }
     finalizeClose();
   }, [finalizeClose, getFlipTargetEl, reducedMotion]);
+
+  useEffect(() => {
+    requestCloseRef.current = requestClose;
+  }, [requestClose]);
 
   const navigateBy = useCallback(
     (delta: -1 | 1) => {

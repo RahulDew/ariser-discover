@@ -20,6 +20,7 @@ import {
   trapFocusKeyDown,
 } from "../../lib/a11y";
 import { getHostname as getDomain, sanitizeHttpUrl } from "../../lib/url";
+import { useModalHistoryClose } from "../../hooks/useModalHistoryClose";
 
 export interface ImageViewerItem {
   title: string;
@@ -88,14 +89,20 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   const canGoPrev = selectedIndex > 0;
   const canGoNext = selectedIndex < images.length - 1;
 
+  const requestCloseRef = useRef<() => void>(() => {});
+  const { consumeHistoryOnClose } = useModalHistoryClose({
+    onBackClose: () => requestCloseRef.current(),
+  });
+
   const finalizeClose = useCallback(() => {
     const restoreTarget =
       getTriggerEl(selectedIndexRef.current) || previousFocusRef.current;
+    consumeHistoryOnClose();
     onCloseComplete();
     requestAnimationFrame(() => {
       safeRestoreFocus(restoreTarget);
     });
-  }, [getTriggerEl, onCloseComplete]);
+  }, [consumeHistoryOnClose, getTriggerEl, onCloseComplete]);
 
   const requestClose = useCallback(() => {
     if (isClosingRef.current) return;
@@ -184,6 +191,10 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
 
     finalizeClose();
   }, [finalizeClose, getFlipTargetEl, reducedMotion]);
+
+  useEffect(() => {
+    requestCloseRef.current = requestClose;
+  }, [requestClose]);
 
   const navigateBy = useCallback(
     (delta: -1 | 1) => {
