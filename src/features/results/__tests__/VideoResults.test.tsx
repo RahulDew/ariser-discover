@@ -1,6 +1,6 @@
 import React from "react";
-import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { VideoResults } from "../VideoResults";
 import { resetScrollLockForTests } from "../../../lib/a11y";
 
@@ -28,6 +28,11 @@ const sampleVideos = [
 describe("VideoResults and VideoViewer", () => {
   beforeEach(() => {
     resetScrollLockForTests();
+    window.history.replaceState({ __TSR_index: 1 }, "", "/search?q=kyoto&type=videos");
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("renders NoData when video array is empty", () => {
@@ -62,10 +67,52 @@ describe("VideoResults and VideoViewer", () => {
       "https://www.tiktok.com/@tea/video/98765"
     );
 
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("pops the modal history entry once when closed via Close button", async () => {
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    render(<VideoResults data={{ videos: sampleVideos }} cardVariants={{}} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Play video: Kyoto Morning Walk/i })
+    );
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Close video viewer/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(backSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes VideoViewer on browser back navigation without popping history twice", async () => {
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    render(<VideoResults data={{ videos: sampleVideos }} cardVariants={{}} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Play video: Kyoto Morning Walk/i })
+    );
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(typeof window.history.state.__ariserModal).toBe("string");
+
+    const prevState = { __TSR_index: 1 };
+    window.history.replaceState(prevState, "", "/search?q=kyoto&type=videos");
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate", { state: prevState }));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(backSpy).not.toHaveBeenCalled();
     expect(document.body.style.overflow).toBe("");
   });
 });
