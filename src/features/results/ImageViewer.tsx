@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import {
   FaChevronLeft,
@@ -89,10 +89,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   const canGoPrev = selectedIndex > 0;
   const canGoNext = selectedIndex < images.length - 1;
 
-  const requestCloseRef = useRef<() => void>(() => {});
-  const { consumeHistoryOnClose } = useModalHistoryClose({
-    onBackClose: () => requestCloseRef.current(),
-  });
+  const { consumeHistoryOnClose, bindBackClose } = useModalHistoryClose();
 
   const finalizeClose = useCallback(() => {
     const restoreTarget =
@@ -192,9 +189,9 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
     finalizeClose();
   }, [finalizeClose, getFlipTargetEl, reducedMotion]);
 
-  useEffect(() => {
-    requestCloseRef.current = requestClose;
-  }, [requestClose]);
+  useLayoutEffect(() => {
+    bindBackClose(requestClose);
+  }, [bindBackClose, requestClose]);
 
   const navigateBy = useCallback(
     (delta: -1 | 1) => {

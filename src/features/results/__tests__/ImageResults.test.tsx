@@ -84,6 +84,22 @@ describe("ImageResults and ImageViewer", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
+  it("pops the modal history entry once when closed via Close button", async () => {
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    render(<ImageResults data={{ images: sampleImages }} cardVariants={{}} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Inspect image: Kyoto Bamboo Grove/i })
+    );
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Close image viewer/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(backSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("closes ImageViewer on browser back navigation without popping history twice", async () => {
     const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
     render(<ImageResults data={{ images: sampleImages }} cardVariants={{}} />);

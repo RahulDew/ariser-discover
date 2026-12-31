@@ -76,6 +76,22 @@ describe("VideoResults and VideoViewer", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
+  it("pops the modal history entry once when closed via Close button", async () => {
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    render(<VideoResults data={{ videos: sampleVideos }} cardVariants={{}} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Play video: Kyoto Morning Walk/i })
+    );
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Close video viewer/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(backSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("closes VideoViewer on browser back navigation without popping history twice", async () => {
     const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
     render(<VideoResults data={{ videos: sampleVideos }} cardVariants={{}} />);

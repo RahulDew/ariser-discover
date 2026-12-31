@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ReactPlayer from "react-player";
 import {
@@ -100,10 +100,7 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     };
   }, []);
 
-  const requestCloseRef = useRef<() => void>(() => {});
-  const { consumeHistoryOnClose } = useModalHistoryClose({
-    onBackClose: () => requestCloseRef.current(),
-  });
+  const { consumeHistoryOnClose, bindBackClose } = useModalHistoryClose();
 
   const finalizeClose = useCallback(() => {
     const restoreTarget = getTriggerEl(selectedIndexRef.current) || previousFocusRef.current;
@@ -151,9 +148,9 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     finalizeClose();
   }, [finalizeClose, getFlipTargetEl, reducedMotion]);
 
-  useEffect(() => {
-    requestCloseRef.current = requestClose;
-  }, [requestClose]);
+  useLayoutEffect(() => {
+    bindBackClose(requestClose);
+  }, [bindBackClose, requestClose]);
 
   const navigateBy = useCallback(
     (delta: -1 | 1) => {
