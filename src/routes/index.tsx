@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createRoute, useRouter } from "@tanstack/react-router";
 import { Route as rootRoute } from "./__root";
 import { useAppStore } from "../store/useAppStore";
@@ -10,6 +10,7 @@ import Footer from "../components/Footer";
 import { ThemeSwitcher } from "../components/ThemeSwitcher";
 import { useAutocompleteDropdown } from "../hooks/useAutocompleteDropdown";
 import { isLikelyUrl } from "../lib/url";
+import { useMotionCapabilities } from "../lib/motion";
 
 export const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -17,14 +18,21 @@ export const indexRoute = createRoute({
   component: HomeComponent,
 });
 
-function HomeComponent() {
+export function HomeComponent() {
   const router = useRouter();
+  const { reducedMotion, finePointer } = useMotionCapabilities();
   const searchHistory = useAppStore((s) => s.searchHistory);
   const clearHistory = useAppStore((s) => s.clearHistory);
   const removeFromHistory = useAppStore((s) => s.removeFromHistory);
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
   const [localSearch, setLocalSearch] = useState("");
   const [scrapeMode, setScrapeMode] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const [dropdownMaxHeight, setDropdownMaxHeight] = useState(280);
+  const mainRef = useRef<HTMLElement>(null);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const focusRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!hasCompletedOnboarding) {
@@ -51,15 +59,27 @@ function HomeComponent() {
     disabled: isLikelyUrl(localSearch),
   });
 
+  const dismissSearch = useCallback(
+    (blurActive = false) => {
+      if (focusRafRef.current !== null) {
+        cancelAnimationFrame(focusRafRef.current);
+        focusRafRef.current = null;
+      }
+      setIsSearchFocused(false);
+      closeDropdown();
+      if (blurActive && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    },
+    [closeDropdown]
+  );
+
   const handleSearchSubmit = (e: React.FormEvent) => {
-     e.preventDefault();
-     if (!localSearch.trim() || isValidationError) return;
-     closeDropdown();
-     if (document.activeElement instanceof HTMLElement) {
-       document.activeElement.blur();
-     }
-     executeSearch(localSearch.trim());
-   };
+    e.preventDefault();
+    if (!localSearch.trim() || isValidationError) return;
+    dismissSearch(true);
+    executeSearch(localSearch.trim());
+  };
 
   const executeSearch = (query: string) => {
     router.navigate({
@@ -71,6 +91,58 @@ function HomeComponent() {
       },
     });
   };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!isSearchFocused && !showDropdown) {
+      setIsCompactViewport(false);
+      return;
+    }
+
+    const updateDropdownSpace = () => {
+      const vv = window.visualViewport;
+      const vw = vv?.width ?? window.innerWidth;
+      const vh = vv?.height ?? window.innerHeight;
+      setIsCompactViewport(vw < 768 || vh < 520);
+
+      const rect = searchBoxRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      setDropdownMaxHeight(Math.max(88, Math.min(300, Math.floor(visibleBottom - rect.bottom - 12))));
+    };
+
+    const handleTransitionEnd = (e: TransitionEvent) => {
+      if (e.target === mainRef.current) updateDropdownSpace();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismissSearch(true);
+    };
+
+    const rafId = requestAnimationFrame(updateDropdownSpace);
+    const vv = window.visualViewport;
+    const mainEl = mainRef.current;
+    vv?.addEventListener("resize", updateDropdownSpace);
+    vv?.addEventListener("scroll", updateDropdownSpace);
+    window.addEventListener("resize", updateDropdownSpace);
+    window.addEventListener("scroll", updateDropdownSpace, { passive: true });
+    mainEl?.addEventListener("transitionend", handleTransitionEnd);
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (focusRafRef.current !== null) {
+        cancelAnimationFrame(focusRafRef.current);
+        focusRafRef.current = null;
+      }
+      vv?.removeEventListener("resize", updateDropdownSpace);
+      vv?.removeEventListener("scroll", updateDropdownSpace);
+      window.removeEventListener("resize", updateDropdownSpace);
+      window.removeEventListener("scroll", updateDropdownSpace);
+      mainEl?.removeEventListener("transitionend", handleTransitionEnd);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSearchFocused, showDropdown, suggestions.length, dismissSearch]);
 
   const searchChips = [
     { label: "kyoto in spring", value: "kyoto in spring" },
@@ -122,20 +194,32 @@ function HomeComponent() {
       <AmbientBackdrop variant="home" />
 
       <motion.main 
+        ref={mainRef}
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="flex flex-col items-center justify-center text-center w-full px-4 py-8 z-10 my-auto"
+        className={`flex flex-col items-center text-center w-full px-4 z-10 scroll-mt-1 transition-[padding,margin] duration-200 ${
+          isCompactViewport
+            ? "justify-start pt-1 pb-6 mt-1 mb-auto"
+            : "justify-center py-8 my-auto"
+        }`}
       >
         <h1 className="sr-only">Ariser Discover</h1>
-        <motion.div variants={itemVariants} className="mb-3 flex items-start justify-start gap-3 relative">
+        <motion.div
+          variants={itemVariants}
+          className={`flex items-start justify-start gap-3 relative transition-[margin] duration-200 ${
+            isCompactViewport ? "mb-1" : "mb-3"
+          }`}
+        >
           <Brand size="xl" className="drop-shadow-[0_4px_16px_rgb(var(--rgb-accent)/0.15)] hidden md:inline-block" />
           <Brand size="lg" className="drop-shadow-[0_4px_16px_rgb(var(--rgb-accent)/0.15)] md:hidden" />
         </motion.div>
 
         <motion.p 
           variants={itemVariants}
-          className="font-editorial italic text-theme-text opacity-70 text-base md:text-lg mb-8 select-none"
+          className={`font-editorial italic text-theme-text opacity-70 select-none transition-[margin] duration-200 ${
+            isCompactViewport ? "text-sm mb-3" : "text-base md:text-lg mb-8"
+          }`}
         >
           Discover the web, softly.
         </motion.p>
@@ -145,7 +229,15 @@ function HomeComponent() {
           className="w-full max-w-xl mb-4 md:mb-6" 
           onSubmit={handleSearchSubmit}
         >
-          <div className="relative group">
+          <div
+            ref={searchBoxRef}
+            onBlur={(e) => {
+              if (searchBoxRef.current?.contains(e.relatedTarget as Node | null)) return;
+              setIsSearchFocused(false);
+              handleInputBlur();
+            }}
+            className="relative group"
+          >
             <div className="absolute -inset-0.5 bg-theme-accent rounded-full blur opacity-10 group-hover:opacity-20 group-focus-within:opacity-30 transition duration-300" />
             
             <div className="absolute left-4 md:left-5 top-1/2 -translate-y-1/2 text-theme-text opacity-40 select-none pointer-events-none">
@@ -154,6 +246,7 @@ function HomeComponent() {
 
             <input
               type="text"
+              autoComplete="off"
               placeholder={scrapeMode ? "Enter URL to scrape..." : "Search the web"}
               className={`relative w-full py-2.5 pl-10 pr-[100px] md:py-4 md:pl-12 md:pr-[120px] rounded-full border bg-theme-input text-theme-text shadow-lg outline-none focus:outline-none focus-visible:outline-none transition-all duration-300 text-sm md:text-lg font-medium ${
                 isValidationError 
@@ -162,9 +255,24 @@ function HomeComponent() {
               }`}
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              onFocus={handleInputFocus}
-              onBlur={handleInputBlur}
-              autoFocus
+              onFocus={() => {
+                setIsSearchFocused(true);
+                handleInputFocus();
+                const vv = window.visualViewport;
+                const vw = vv?.width ?? window.innerWidth;
+                const vh = vv?.height ?? window.innerHeight;
+                if (vw < 768 || vh < 520) {
+                  if (focusRafRef.current !== null) cancelAnimationFrame(focusRafRef.current);
+                  focusRafRef.current = requestAnimationFrame(() => {
+                    focusRafRef.current = null;
+                    mainRef.current?.scrollIntoView({
+                      behavior: reducedMotion ? "auto" : "smooth",
+                      block: "start",
+                    });
+                  });
+                }
+              }}
+              autoFocus={finePointer}
             />
 
             <button 
@@ -183,7 +291,8 @@ function HomeComponent() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.99 }}
                   transition={{ type: "spring", stiffness: 550, damping: 36 }}
-                  className="absolute top-[110%] left-0 right-0 border border-theme-border/40 bg-theme-card/95 backdrop-blur-md rounded-2xl md:rounded-3xl shadow-lg z-50 overflow-hidden py-1.5 md:py-2.5 select-none origin-top"
+                  style={{ maxHeight: `${dropdownMaxHeight}px` }}
+                  className="absolute top-[110%] left-0 right-0 border border-theme-border/40 bg-theme-card/95 backdrop-blur-md rounded-2xl md:rounded-3xl shadow-lg z-50 overflow-y-auto overscroll-contain touch-pan-y py-1.5 md:py-2.5 select-none origin-top"
                 >
                   {suggestions.slice(0, 7).map((item, idx) => (
                     <button
@@ -191,7 +300,7 @@ function HomeComponent() {
                       type="button"
                       onClick={() => {
                         setLocalSearch(item);
-                        closeDropdown();
+                        dismissSearch();
                         executeSearch(item);
                       }}
                       className="w-full text-left px-4 md:px-6 py-2 md:py-2.5 hover:bg-theme-accent/10 hover:text-theme-accent text-xs md:text-sm text-theme-text font-bold transition-colors duration-150 flex items-center gap-2.5 md:gap-3.5"

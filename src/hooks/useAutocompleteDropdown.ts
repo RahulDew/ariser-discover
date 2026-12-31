@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAutocompleteSuggestions } from "../lib/autocomplete";
 
 interface UseAutocompleteOptions {
@@ -76,13 +76,13 @@ export function useAutocompleteDropdown({
     }, 180);
   };
 
-  const closeDropdown = () => {
+  const closeDropdown = useCallback(() => {
     if (blurTimerRef.current !== undefined) {
       window.clearTimeout(blurTimerRef.current);
       blurTimerRef.current = undefined;
     }
     setShowDropdown(false);
-  };
+  }, []);
 
   return {
     suggestions,
