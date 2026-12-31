@@ -2,6 +2,7 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { GetStartedComponent } from "../get-started";
+import { DEFAULT_DEMO_VIDEO_URL, DEMO_SEARCH_VIDEO_URL, resolveDemoVideoUrl } from "../../lib/demoMedia";
 import { gsap } from "../../lib/motion";
 import { useAppStore } from "../../store/useAppStore";
 
@@ -46,7 +47,9 @@ describe("GetStarted onboarding flow", () => {
     expect(screen.queryByText(/HD TOUR/i)).not.toBeInTheDocument();
 
     const demoVideo = screen.getByLabelText(/Ariser Discover search walkthrough demo/i);
-    expect(demoVideo).toHaveAttribute("src", "/demo/ariser-search-demo.mp4");
+    expect(demoVideo).toHaveAttribute("src", DEMO_SEARCH_VIDEO_URL);
+    expect(resolveDemoVideoUrl(" https://cdn.sanity.io/demo.mp4 ")).toBe("https://cdn.sanity.io/demo.mp4");
+    expect(resolveDemoVideoUrl("   ")).toBe(DEFAULT_DEMO_VIDEO_URL);
     fireEvent.click(screen.getByRole("button", { name: /Pick Your Theme/i }));
     expect(progress).toHaveAttribute("aria-valuenow", "3");
 
